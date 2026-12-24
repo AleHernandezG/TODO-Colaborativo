@@ -360,6 +360,12 @@ Anthropic, declarados en `.claude/settings.json`, que se commitea. `silent-failu
 registrar cada error con su contexto; aquí un error lleva su operación y su código (ADR-0016), y
 nada de lo que escribe el usuario. Si chocan, manda este fichero.
 
+**Las páginas web se abren primero con `agent-browser`**, que gasta menos tokens: `agent-browser read
+<url> --outline` para ver los apartados y `--filter "<texto>"` para traer solo el que hace falta. Si
+falla, sale vacío o la página sale mal, se repite con el plugin de Playwright. Si los dos topan con un
+CAPTCHA o un bloqueo de bots, no se intenta esquivar: se busca otra fuente o se me pide el contenido.
+Nunca con mi perfil de Chrome. Detalle en `docs/tecnica/METODO-DE-TRABAJO.md`, apartado 11.
+
 **Los hooks hacen lo mecánico.** Cargan el estado al abrir la sesión, bloquean las escrituras en git
 y las publicaciones, protegen `.env`, `db.types.ts`, las migraciones ya en git y los ADR aceptados,
 paran los secretos, pasan Prettier al escribir y, al terminar el turno, los tests de `domain/` si
