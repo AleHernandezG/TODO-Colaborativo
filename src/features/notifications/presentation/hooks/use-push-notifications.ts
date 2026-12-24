@@ -1,11 +1,12 @@
 import Constants from 'expo-constants'
 import * as Device from 'expo-device'
 import * as Notifications from 'expo-notifications'
-import { useRouter } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { Platform } from 'react-native'
 
+import { type Tab, useGoToTab } from '@/shared/hooks/use-go-to-tab'
 import { captureError } from '@/shared/lib/observability'
+import { colors } from '@/theme'
 
 import { supabaseNotificationsRepository } from '../../data/supabase-notifications-repository'
 
@@ -20,11 +21,17 @@ Notifications.setNotificationHandler({
   }),
 })
 
+const tabs: readonly Tab[] = ['/list', '/expenses']
+
+function tabFor(url: string): Tab {
+  return tabs.find((tab) => tab === url) ?? '/list'
+}
+
 export function usePushNotifications(
   communityIds: readonly string[],
   onOpenCommunity?: (communityId: string) => boolean,
 ) {
-  const router = useRouter()
+  const goToTab = useGoToTab()
   const [currentToken, setCurrentToken] = useState<string | null>(null)
   const communityIdsKey = communityIds.join(',')
   const openCommunity = useRef(onOpenCommunity)
@@ -45,7 +52,7 @@ export function usePushNotifications(
             name: 'default',
             importance: Notifications.AndroidImportance.MAX,
             vibrationPattern: [0, 250, 250, 250],
-            lightColor: '#208AEF',
+            lightColor: colors.light.primary,
           })
         } catch (err) {
           captureError(err, { operation: 'setNotificationChannelAsync' })
@@ -118,14 +125,14 @@ export function usePushNotifications(
           return
         }
       }
-      router.push(data.url as any)
+      goToTab(tabFor(data.url))
     })
 
     return () => {
       isMounted = false
       subscription.remove()
     }
-  }, [communityIdsKey, router])
+  }, [communityIdsKey, goToTab])
 
   return {
     currentToken,

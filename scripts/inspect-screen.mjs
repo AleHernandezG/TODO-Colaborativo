@@ -66,7 +66,7 @@ function readDeviceSettings(adb) {
   })()
   if (state !== 'device') {
     throw new MeasureError(
-      `No hay ningún móvil listo para adb (${state}). Conecta el POCO por USB, acepta la depuración y mira «adb devices»`,
+      `No hay ningún Android listo para adb (${state}). Arranca el emulador agora-movil (docs/guias/e2e-con-maestro.md) y mira «adb devices»`,
     )
   }
   const density = Number(readDeviceValue(runAdb(adb, ['shell', 'wm', 'density']), 'density'))

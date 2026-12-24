@@ -8,7 +8,19 @@
   "common": {
     "cancel": "Cancel",
     "undo": "Undo",
-    "retry": "Try again"
+    "retry": "Try again",
+    "close": "Close",
+    "loading": "Loading…"
+  },
+  "tabs": {
+    "list": "List",
+    "expenses": "Expenses"
+  },
+  "connection": {
+    "offline": "No connection. What you change will be sent when it's back.",
+    "checking": "Checking the connection to the server.",
+    "unreachable": "Can't reach the server. What you change now may not get through.",
+    "channelDown": "Other people's changes aren't arriving on their own. Pull down to refresh."
   },
   "session": {
     "starting": "Getting the app ready",
@@ -51,7 +63,6 @@
     }
   },
   "list": {
-    "signedInAs": "You're in as {{username}}",
     "joinCodeLabel": "Code to invite people",
     "joinCodeAccessible": "Code to invite people: {{code}}",
     "joinCodeHint": "Pass it on to anyone you want sharing the list.",
@@ -61,12 +72,14 @@
     "joinCodeExpired": "Expired. Generate a new one to invite people.",
     "joinCodeLoading": "Loading the code…",
     "joinCodeUnavailable": "Couldn't load the code. Pull down to try again.",
+    "joinCodeOffline": "No connection. The code will show once it's back.",
     "rotate": {
       "action": "Generate a new code",
       "actionHint": "Changes this list's invite code",
       "title": "Generate a new code?",
       "body": "The current code stops working right away. Anyone already in the list stays in; anyone holding the old code who hasn't joined yet will have to ask you for the new one.",
       "confirm": "Generate",
+      "pending": "Generating…",
       "done": "New code generated",
       "failed": "Couldn't generate a new code. Try again."
     },
@@ -77,14 +90,7 @@
     "shareCodeHint": "Opens your phone's share menu",
     "shareMessage": "Join my shopping list \"{{name}}\" with the code {{code}}",
     "shareFailed": "Couldn't share the code.",
-    "realtime": {
-      "connecting": "Connecting to see changes as they happen…",
-      "disconnected": "Other people's changes aren't coming through on their own. Pull down to refresh."
-    },
     "offline": {
-      "viewingCached": "No connection. You're seeing the last saved list.",
-      "pending_one": "No connection. One change will be saved once it's back.",
-      "pending_other": "No connection. {{count}} changes will be saved once it's back.",
       "noList": "No connection, and no list has been saved on this phone yet."
     },
     "viewers": {
@@ -92,11 +98,14 @@
       "viewing_other": "{{names}} are viewing the list",
       "andMore_one": "{{names}} and one more person are viewing the list",
       "andMore_other": "{{names}} and {{count}} more people are viewing the list"
-    }
+    },
+    "joinCodeMayHaveChanged": "It may have changed",
+    "shareCodeOf": "Share the code for {{name}}",
+    "copyCodeOf": "Copy the code for {{name}}"
   },
   "lists": {
     "title": "Your lists",
-    "switcher": "List {{name}}",
+    "switcher": "{{name}}, current list. Switch list",
     "switcherHint": "Opens your lists so you can switch between them",
     "option": "{{name}}, you are {{username}}",
     "optionHint": "Opens this list",
@@ -172,7 +181,6 @@
       "queuedFailed": "A pending change couldn't be saved. Check the list."
     },
     "pdf": {
-      "button": "PDF",
       "buttonHint": "Generates a PDF document of the shopping list and shares it",
       "docTitle": "Shopping list",
       "shareTitle": "Shopping list: {{name}}",
@@ -181,10 +189,11 @@
       "totalSummary": "Total items",
       "emptyList": "No items in the list to export.",
       "sharingUnavailable": "Sharing is not available on this device.",
-      "error": "Could not generate or share the PDF. Please try again."
+      "error": "Could not generate or share the PDF. Please try again.",
+      "share": "Share the list as a PDF"
     },
     "shoppingMode": {
-      "button": "🛒 Shopping Mode",
+      "button": "Go shopping",
       "buttonHint": "Opens supermarket shopping mode with screen kept awake and optimized view"
     },
     "grouping": {
@@ -208,6 +217,10 @@
       "cleaning_home": "Household Cleaning",
       "personal_care": "Personal Care",
       "other": "Other / Misc"
+    },
+    "row": {
+      "checkHint": "Marks it as bought",
+      "uncheckHint": "Moves it back to the list"
     }
   },
   "shoppingMode": {
@@ -266,8 +279,6 @@
     "accessibleWithUpdate": "Version {{version}}, update {{updateId}}"
   },
   "expenses": {
-    "screenTitle": "Expense split",
-    "backToList": "List",
     "addExpenseButton": "Add expense",
     "totalSpent": "Total list spend",
     "myBalance": "My balance",
@@ -329,7 +340,6 @@
     "yesterday": "Yesterday",
     "unknownDate": "No date",
     "settlementKind": "Settlement",
-    "listButton": "Expenses",
     "errors": {
       "descriptionRequired": "Enter a description for the expense.",
       "invalidAmount": "Enter a valid amount greater than 0.",
@@ -345,8 +355,6 @@
     "back": "Back",
     "loading": "Loading members…",
     "loadError": "Couldn't load the members.",
-    "manageButton": "Manage members",
-    "manageHint": "View and manage who is part of this list",
     "badgeYou": "You",
     "badgeAdmin": "Admin",
     "badgeGuest": "Guest",
@@ -420,7 +428,8 @@
         "timeout": "We don't know if the change arrived. If retrying says the PIN doesn't match or that you already have one, the new one already works.",
         "failed": "Couldn't change the PIN."
       }
-    }
+    },
+    "open": "Members and invite code"
   },
   "notifications": {
     "itemAddedTitle": "New item on the list",
@@ -494,8 +503,8 @@
     }
   },
   "mealPlanner": {
-    "title": "Weekly menu",
     "menuButton": "Menu",
+    "title": "Weekly menu",
     "previousWeek": "Previous week",
     "nextWeek": "Next week",
     "goToCurrentWeek": "Back to this week",

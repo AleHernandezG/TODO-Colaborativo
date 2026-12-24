@@ -62,7 +62,7 @@ antes y tiene que fallar con el código viejo. En el informe se dice qué se rom
 
 ## 4. Prueba manual
 
-Los tests no ven la app. Si el móvil está conectado por USB, pruébalo tú por `adb` y Maestro (skill
+Los tests no ven la app. Pruébala tú en el emulador `agora-movil`, por `adb` y Maestro (skill
 `probar-en-android`). Lo que no se pueda así, déjalo escrito con pasos concretos. Lo que
 siempre entra en el guion (versión en el pie, sin red, botón atrás, TalkBack, fuente grande, área
 táctil) está en la skill `probar-en-android`:
@@ -75,8 +75,8 @@ táctil) está en la skill `probar-en-android`:
 5. Quita el modo avión → debe seguir marcada, sin duplicados
 ```
 
-Para cualquier cosa que toque sincronización, la prueba necesita **dos dispositivos** (o un
-emulador y el móvil). Un cambio de Realtime probado en un solo cliente no está probado.
+Para cualquier cosa que toque sincronización, la prueba necesita **dos dispositivos**: los
+emuladores `agora-movil` y `agora-tableta` a la vez. Un cambio de Realtime probado en un solo cliente no está probado.
 
 Comprueba también, si el cambio añadió UI: modo claro y oscuro, y con el tamaño de fuente
 del sistema subido. Un layout que revienta con fuente grande es un fallo de accesibilidad,

@@ -51,7 +51,7 @@ procedimiento entero llega al invocarla.
 | `documentar-cambio` | Plantilla genérica, con la tabla de este repo | Al terminar cualquier cambio |
 | `cerrar-paquete` | Plantilla genérica, con las órdenes y los revisores de aquí | Cerrar un paquete o una fase |
 | `prompt-de-paquete` | Plantilla genérica, con la forma de los prompts de DietMetric y de la auditoría | Dejar listo el siguiente incremento |
-| `probar-en-android` | Nueva, de `probar-app` de PIEZAS, rehecha para móvil. Desde el 2026-11-02 empieza por la prueba que hace la sesión sola por `adb` y Maestro | El guion en el Android real |
+| `probar-en-android` | Nueva, de `probar-app` de PIEZAS, rehecha para móvil. Desde el 2026-11-02 empieza por la prueba que hace la sesión sola por `adb` y Maestro, y desde el 2026-12-24 va en el emulador | El guion de prueba |
 | `publicar-version` | Nueva, del patrón «skill que solo lanza Alejandro» | `eas update` o `eas build` |
 | `aplicar-migracion` | Nueva, del patrón «skill que solo lanza Alejandro» | `supabase db push` y lo de antes y después |
 
@@ -260,8 +260,16 @@ Lo que se descartó:
   no con flujos guiados como los de `.maestro/`.
 - **Maestro Cloud.** De pago.
 
-Lo que cuesta: el móvil tiene que estar enchufado durante la prueba, y `clearState` borra la sesión
-de la app en ese móvil. Los tres interruptores de depuración se apagan al terminar.
+Lo que costaba con el móvil: tenerlo enchufado durante la prueba, perder la sesión con `clearState` y
+apagar los tres interruptores de depuración al terminar.
+
+**Desde el 2026-12-24 la prueba va en el emulador `agora-movil`, no en el POCO**, por decisión de
+Alejandro. Se gana que la sesión lo arranca sola, que `launchApp` y `clearState` funcionan sin
+tramos de HyperOS y sin riesgo para listas de verdad, que hay `root` para cortar solo el servidor y
+que se puede poner un bundle local antes de publicarlo. Se pierde ver llegar una notificación push
+(`Device.isDevice` es `false`), las rarezas de HyperOS y el tacto de un móvil de verdad: eso se
+apunta como «no comprobado». El emulador mide 411 dp de ancho y el POCO unos 392, así que lo que va
+justo se mide también con `wm density`.
 
 ## 11. Leer páginas web (2026-12-24)
 

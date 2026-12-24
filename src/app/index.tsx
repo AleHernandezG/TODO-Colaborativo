@@ -1,6 +1,6 @@
 import { Redirect, useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
-import { ActivityIndicator, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import {
@@ -9,6 +9,7 @@ import {
   useActiveCommunityStore,
 } from '@/features/community'
 import { Button } from '@/shared/ui/Button'
+import { LoadingScreen } from '@/shared/ui/LoadingScreen'
 
 export default function Landing() {
   const { t } = useTranslation()
@@ -17,14 +18,7 @@ export default function Landing() {
   const membership = useActiveCommunityStore((state) => state.membership)
 
   if (!hydrated) {
-    return (
-      <View
-        accessibilityLabel={t('session.starting')}
-        className="flex-1 items-center justify-center bg-background dark:bg-background-dark"
-      >
-        <ActivityIndicator size="large" />
-      </View>
-    )
+    return <LoadingScreen label={t('session.starting')} />
   }
 
   if (membership) {

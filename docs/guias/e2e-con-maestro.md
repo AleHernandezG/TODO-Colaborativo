@@ -19,7 +19,7 @@ recorre igual cada vez y que nadie vuelve a probar entero después de la tercera
 
 **`camino-feliz.yaml` y `cola-offline.yaml` están desfasados desde la fase 15**: no rellenan el PIN,
 que es obligatorio al crear, y el primero pulsa «Salir de esta lista», que ya no existe (ADR-0025).
-Están apuntados como deuda en el ROADMAP. Los dos del PIN se han recorrido enteros en el POCO, partidos en tramos (`fase-15.md`, apartado 15);
+Los rehace el T-16.7. Los dos del PIN se han recorrido enteros en el POCO, partidos en tramos (`fase-15.md`, apartado 15);
 el último paso de `pin-cambiar.yaml` (cambiar el temporal desde la tarjeta) pide la migración B,
 aplicada el 2026-11-17. Con ella se recorrió a mano en el POCO, no con Maestro, porque `adb` no
 veía el móvil.
@@ -32,7 +32,7 @@ Unirse con código ya no necesita un segundo móvil: `pin-unirse.yaml` borra los
 entre pasos (`clearState`) y cada vez entra una sesión anónima nueva, que para el servidor es otra
 persona. Fuera quedan a propósito las fotos (el
 selector del sistema no es la app y automatizarlo es pelearse con permisos y con la galería), y
-Realtime entre dos móviles. Esos siguen en el guion manual de cada fase.
+Realtime entre dos móviles, que se mira con los dos emuladores a la vez.
 
 ## Lo que hace falta
 
@@ -46,8 +46,8 @@ curl -Ls "https://get.maestro.mobile.dev" | bash
 En Windows va por WSL o por Git Bash con Java instalado; Maestro corre sobre la JVM. Comprueba
 que responde con `maestro -v`.
 
-**Un Android con depuración USB activada y `adb` viéndolo.** `adb devices` tiene que listarlo.
-Vale un emulador, montado como dice el apartado «El emulador».
+**El emulador `agora-movil` arrancado**, montado como dice el apartado «El emulador». `adb devices`
+tiene que listarlo como `emulator-5554`.
 
 **La app instalada como APK o development build.** Los flujos declaran
 `appId: com.alejandrohernandez.listacompra`, que es el paquete de nuestra app. **Con Expo Go no
@@ -68,9 +68,17 @@ tal y como lo lee Maestro, con el texto y el id de cada elemento.
 
 ## El emulador
 
-Complementa al móvil, no lo sustituye: el cierre de un incremento sigue siendo en el POCO. Sirve para
-ver la app en una tableta, probar con `clearState` y trabajar sin el cable. No recibe
-notificaciones push (`Device.isDevice` es `false`, ADR-0020) ni enseña lo que es de HyperOS.
+Desde el 2026-12-24 es donde se prueba y se cierra un incremento, en vez del POCO, por decisión de
+Alejandro. Lo que cambia respecto al móvil:
+
+| Qué | En el emulador |
+| --- | --- |
+| Notificaciones push | No llegan: `Device.isDevice` es `false` (ADR-0020). El toque se simula, abajo |
+| Lo propio de HyperOS o de un móvil físico | No se ve. Se apunta como «no comprobado» |
+| `launchApp` y `clearState` | Funcionan, sin tramos y sin riesgo para listas de verdad |
+| Ancho | 411 dp; el POCO tiene unos 392. Lo que vaya justo se mide también con `wm density 440` |
+| Realtime y presencia | Con `agora-movil` y `agora-tableta` a la vez, cada uno con su `-s` |
+| Interruptores de depuración | No hay nada que encender ni apagar |
 
 Vive en `~/tools/android-sdk`, fuera del repo y del `PATH`. Las herramientas de línea de órdenes
 24.0, el emulador y la imagen de Android 14, la del POCO, están puestos desde el 2026-12-24. Para
@@ -108,8 +116,55 @@ La primera orden ocupa la terminal; la última lo apaga desde otra. Lo que hay q
   `adb shell wm density 320`. Se deshace con `reset` en las dos.
 
 El APK de `~/tools/apk/` trae `x86_64` y vale tal cual, pero **habla con el Supabase real**: cada
-lista creada en el emulador es una lista de verdad. Con el móvil y el emulador a la vez, `adb` pide
+lista creada en el emulador es una lista de verdad. Con dos Android a la vez, `adb` pide
 elegir con `-s emulator-5554`; el hook deja pasar `pm clear` solo con ese destino.
+
+### Ver el código nuevo antes de publicarlo
+
+Un update lo publica Alejandro, pero el emulador tiene `root` y deja poner un bundle local en el sitio
+del descargado. Sirve para probar solo JS sobre el mismo APK; que el update llega por aire se mira
+después, con el pie.
+
+```bash
+npx expo export --platform android --output-dir <carpeta temporal>
+export MSYS_NO_PATHCONV=1 A="$HOME/tools/platform-tools/adb.exe -s emulator-5554"
+export X=/data/data/com.alejandrohernandez.listacompra/files/.expo-internal
+$A root
+$A shell ls -l $X
+$A pull $X/<el fichero grande> original.hbc
+$A push <carpeta temporal>/_expo/static/js/android/entry-<hash>.hbc $X/<el mismo nombre>
+$A shell am force-stop com.alejandrohernandez.listacompra
+```
+
+El fichero tiene que quedar con el dueño de la app (`chown u0_a192:u0_a192`; el número sale de `ls -l`).
+**El pie sigue enseñando el id del update viejo**, así que con esta vía no vale como prueba de versión:
+se dice en el diario. Al terminar se devuelve `original.hbc`.
+
+`clearState` borra también ese bundle, y entonces el flujo prueba la versión que trae el APK. Para un
+flujo con `clearState`, se parte por ahí en tramos con un `launchApp` normal. Antes de cada tramo,
+`pm clear`, y se reponen `files/.expo-internal` y `databases/updates.db*` desde un `tar` guardado. El
+código de invitación pasa de un tramo a otro con `-e CODE=...`. Con el update ya publicado no hace
+falta: el flujo entero corre tal cual tras abrir la app dos veces.
+
+### Simular el toque de una notificación
+
+```bash
+$A shell "am start -n com.alejandrohernandez.listacompra/.MainActivity --es google.message_id prueba-1 --es title x --es message y --es body '{\"url\":\"/expenses\",\"communityId\":\"<uuid>\"}'"
+```
+
+Cada prueba lleva un `message_id` distinto. Prueba a dónde lleva el toque, no que la push llegue.
+
+### Cortar solo el servidor
+
+El modo avión prueba «sin red». Para «hay red y el servidor no contesta», con el uid de la app
+(`dumpsys package <app> | grep userId`):
+
+```bash
+$A shell iptables -I OUTPUT -m owner --uid-owner <uid> -p tcp --dport 443 -j DROP
+$A shell ip6tables -I OUTPUT -m owner --uid-owner <uid> -p tcp --dport 443 -j DROP
+```
+
+Se quita con las mismas órdenes y `-D` en vez de `-I`.
 
 ## Deja basura en la base de datos
 
@@ -125,7 +180,7 @@ npm run test-lists
 
 Sin más, es solo una vista previa. Reconoce los nombres exactos de los flujos (`E2E Maestro`,
 `E2E Offline`, `E2E PIN`, `E2E PIN cambiar`) y las `rls-test-*` y `rt-test-*` de los tests, y
-marca «conservar» en la `E2E PIN` más reciente, que es la sembrada del POCO.
+marca «conservar» en la `E2E PIN` más reciente.
 
 Al final imprime la orden para borrar exactamente esas, con un código que sale de sus ids:
 `npm run test-lists -- --delete <código>`, desde Git Bash. Si entretanto cambia el conjunto, el código
@@ -237,7 +292,10 @@ sin UTF-8 y no afecta a nada.
 `npm run test:e2e` llama a `maestro` a secas y solo funciona si está en el `PATH`. **Nunca `maestro
 cloud`**: es el servicio de pago de Maestro y el hook `bloquear-escrituras-git.mjs` lo deniega.
 
-## El móvil de pruebas: POCO F5 con HyperOS
+## Un móvil físico con HyperOS: el POCO F5
+
+Ya no se usa para cerrar incrementos (2026-12-24). Se queda por si hay que mirar algo que el emulador
+no enseña, como una push de verdad.
 
 El de Alejandro es un POCO F5 (`23049PCD8G`, `marble_eea`), Android 14, HyperOS `OS1.0.19.0`. Xiaomi
 pide tres interruptores en Ajustes → Ajustes adicionales → Opciones de desarrollador. Las opciones
@@ -346,8 +404,7 @@ volver a una versión exige un build nuevo.
 
 ## Cómo prueba la sesión sola
 
-Con el móvil conectado y los tres interruptores, Claude Code recorre el guion sin que nadie toque el
-móvil. Es lo que pide la skill `probar-en-android` antes de pasar un guion a mano:
+Con el emulador arrancado, Claude Code recorre el guion solo. Es lo que pide la skill `probar-en-android` antes de pasar un guion a mano:
 
 1. `adb devices` y la versión instalada, como arriba. Si no es la que toca, se para.
 2. Para poner otra versión, `adb install -r <apk>`. Nunca desinstalar.
@@ -355,12 +412,11 @@ móvil. Es lo que pide la skill `probar-en-android` antes de pasar un guion a ma
    incremento.
 4. Capturas con `adb exec-out screencap -p`, que la sesión puede mirar, y `maestro hierarchy` cuando
    un selector no encuentra nada.
-5. Sin red: `adb shell cmd connectivity airplane-mode enable` y `disable`. Si HyperOS no lo deja,
-   `adb shell svc wifi disable` y `svc data disable`.
-6. El resultado, con versión y móvil, en el diario de la fase.
+5. Sin red: `adb shell cmd connectivity airplane-mode enable` y `disable`.
+6. El resultado, con versión y emulador, en el diario de la fase.
 
-Lo que sigue siendo a mano: TalkBack, el tamaño de letra máximo y si algo se ve bien. Maestro dice si
-un texto está, no si se lee.
+Maestro dice si un texto está, no si se lee: la letra al 200 % y el modo oscuro se miran en las
+capturas. TalkBack viene en la imagen del emulador, pero oírlo sigue siendo a mano.
 
 **Estado el 2026-11-02, 20:40:** en el segundo ordenador están `adb` 37.0.1, Maestro 2.12.1 y
 Temurin 21.0.13 en `~/tools`, y el APK 1.3.1 del build `08f58498` en
@@ -370,5 +426,7 @@ Temurin 21.0.13 en `~/tools`, y el APK 1.3.1 del build `08f58498` en
 hallazgos en `docs/phases/fase-15.md`, apartado 13.
 
 «Estás dentro como Ana» lo tapa la cabecera, también al 100 % de letra (hallazgo 2 del apartado 13 y
-apartado 15). Desde el 2026-11-03 los flujos del PIN esperan el título de la lista («Lista E2E PIN»),
-hacen scroll hasta el código y la tarjeta, y comprueban el nombre en Miembros.
+apartado 15). Desde el T-16.3 (2026-12-24) los flujos del PIN esperan el selector («E2E PIN, lista
+actual»), abren «Miembros y código de invitación», leen el código en su tarjeta y comprueban a Ana en
+dos sitios: «Como Ana» en el selector y su fila en Miembros. `pin-unirse` pasó entero en el emulador,
+en cuatro tramos, y `pin-cambiar` en cinco.

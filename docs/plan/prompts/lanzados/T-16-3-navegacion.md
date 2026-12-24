@@ -18,7 +18,7 @@ Lo que se encuentra:
   tablas y la ingesta semanal se quedan. La categoría sigue saliendo del nombre.
 - Todo lo nativo que pide ya está en el APK 1.3.1 (`08f58498`): `react-native-screens` 4.26.2 con
   su `gamma/tabs/host/`, y `expo-symbols` 57.0.3 en el árbol como dependencia de expo-router, que en
-  Android no tiene código nativo. Va por update, sin build. Falta verlo en el POCO, y es lo primero.
+  Android no tiene código nativo. Va por update, sin build. Falta verlo en el emulador, y es lo primero.
 - `src/theme/tokens.js` ya tiene `iconSize`, `rowMinHeight` y `tabLabelSize`, pero
   `src/theme/index.ts` no los exporta todavía.
 - La foto de partida (`docs/diseno/estado-de-partida.md`): la cabecera de la lista, con cinco
@@ -109,7 +109,7 @@ Qué no tocas:
 
 Decisiones que tienes que tomar:
   1. El primer paso es medir, antes de montar todo: un update mínimo con NativeTabs y dos pestañas
-     en el POCO. Si no llega a la 1.3.1 sin build o «Gastos» se corta al 200 %, se cambia a Tabs
+     en el emulador. Si no llega a la 1.3.1 sin build o «Gastos» se corta al 200 %, se cambia a Tabs
      de expo-router con la misma estructura. Recomiendo hacerlo con una rama de prueba del update,
      no con el canal preview; dime cuál usas
   2. Cómo se quitan Recetas y Menú: recomiendo borrar sus rutas de src/app y sus botones, y dejar
@@ -121,7 +121,7 @@ Decisiones que tienes que tomar:
   4. Cambiar de lista con una pestaña abierta: la key de la lista activa en el contenido de cada
      pestaña, sin navegar (ADR-0028). Que lo cubra un test
   5. «Ir a comprar» con la letra al 200 % y la franja encendida: mide cuántos artículos se ven en el
-     POCO. Si son menos de dos, pasa de la ActionBar a la última fila de la lista (DESIGN.md, «Letra
+     emulador. Si son menos de dos, pasa de la ActionBar a la última fila de la lista (DESIGN.md, «Letra
      al 200 %»). Se apunta la cifra aunque no haga falta moverlo
 
 Casos límite y errores (ADR-0016):
@@ -157,7 +157,7 @@ Donde sí te paras:
 
 Orden de trabajo:
   1. El plan con las cinco decisiones y la lista de rutas que cambian, y esperas mi OK
-  2. La prueba mínima de la decisión 1 en el POCO, por adb y Maestro con la skill
+  2. La prueba mínima de la decisión 1 en el emulador, por adb y Maestro con la skill
      probar-en-android
   3. Pestañas, AppHeader, Icon, IconButton, StatusStrip, el token, el fallo 23 y la tarjeta del
      código, con tests de lo que tenga lógica (qué pestaña, qué hace atrás, la notificación, la key)
@@ -166,7 +166,7 @@ Orden de trabajo:
      después revisor-interfaz sobre la cabecera, la barra y la franja. Uno detrás de otro
   6. npx expo export --platform android, git diff sin nada nativo salvo la línea de expo-symbols, y
      me das la orden de eas update. Lo lanzo yo
-  7. La prueba en el POCO: npm run inspect:screen en Lista, Gastos y Miembros al 100 %, al 115 % y
+  7. La prueba en el emulador: npm run inspect:screen en Lista, Gastos y Miembros al 100 %, al 115 % y
      al 200 %, en claro y oscuro; atrás en cada pestaña; cambiar de lista; una notificación;
      pin-unirse.yaml entero, con la aserción de Ana
   8. qa-runner y, el último, revisor-documentacion
@@ -187,14 +187,14 @@ Documentación que cambia:
   - docs/especificacion-y-roadmap.md: RF-10 fuera de la app, como RF-14 y RF-15
 
 Terminado cuando:
-  - en el POCO hay dos pestañas, Lista y Gastos, y no se llega a Recetas ni a Menú desde ningún
+  - en el emulador hay dos pestañas, Lista y Gastos, y no se llega a Recetas ni a Menú desde ningún
     sitio, con la versión del pie del update de este incremento
   - escribir en el campo de añadir no saca nada debajo, y un artículo viejo con foto del catálogo
     la sigue enseñando
   - npm run inspect:screen sale con 0 en AppHeader, la barra y la StatusStrip al 200 %, o lo que
     marque está en fase-16.md con su motivo
   - design-rules-exceptions.json tiene menos líneas que al empezar, y la cifra está apuntada
-  - pin-unirse.yaml pasa entero en el POCO, aserción de Ana incluida
+  - pin-unirse.yaml pasa entero en el emulador, aserción de Ana incluida
   - minTouchTarget vale 48 y tokens.test.ts lo comprueba
   - el texto sobre primary llega a AA en claro y en oscuro (fallo 23)
   - npm run typecheck limpio, npm run lint con 0 errores, npm test en verde con la cobertura de
@@ -211,7 +211,7 @@ Al terminar: git status, qué entra en el commit, qué no y por qué, el mensaje
 - Que el incremento 6 del T-15 dejó `ScreenHeader` y `ActionBar` en `src/shared/ui`. Si no, este
   incremento los crea antes que AppHeader.
 - Que la navegación llega por aire. Si pide build, este incremento cierra cuando el APK 1.4.0 esté
-  en el POCO, y la 1.3.1 deja de recibir updates del T-16.
+  en el emulador, y la 1.3.1 deja de recibir updates del T-16.
 - Que nadie quiere volver a ver Recetas y Menú antes del cierre del T-16. Si se quiere, se reponen
   sus rutas y se rediseñan en un incremento nuevo.
 - Que ADR-0030 está aceptado. Si sigue en Propuesto, la sesión lo pregunta antes de quitar las

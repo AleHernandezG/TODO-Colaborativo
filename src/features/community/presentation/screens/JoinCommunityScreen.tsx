@@ -5,6 +5,7 @@ import { ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { useErrorSnackbar } from '@/shared/hooks/use-error-snackbar'
+import { useGoToTab } from '@/shared/hooks/use-go-to-tab'
 import { ServerError } from '@/shared/lib/errors'
 import { Button } from '@/shared/ui/Button'
 import { Input } from '@/shared/ui/Input'
@@ -12,14 +13,13 @@ import { Input } from '@/shared/ui/Input'
 import { normalizeJoinCode } from '../../domain/join-code'
 import { usernameMaxLength } from '../../domain/names'
 import { pinLength } from '../../domain/pin'
-import { useGoToList } from '../hooks/use-go-to-list'
 import { useJoinCommunity } from '../hooks/use-join-community'
 
 export function JoinCommunityScreen() {
   const { t } = useTranslation()
   const router = useRouter()
   const showError = useErrorSnackbar()
-  const goToList = useGoToList()
+  const goToTab = useGoToTab()
   const { mutate, isPending } = useJoinCommunity()
 
   const [joinCode, setJoinCode] = useState('')
@@ -43,7 +43,7 @@ export function JoinCommunityScreen() {
         onSuccess: (result) => {
           switch (result.status) {
             case 'ok':
-              goToList()
+              goToTab('/list')
               return
             case 'invalid_username':
               setUsernameError(t('community.errors.invalidUsername'))

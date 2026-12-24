@@ -55,6 +55,6 @@ describe('contraste de controles (AA no textual, 3:1)', () => {
 
 describe('área táctil', () => {
   it('respeta los 48 dp de Android', () => {
-    expect(minTouchTarget).toBeGreaterThanOrEqual(48)
+    expect(minTouchTarget).toBe(48)
   })
 })

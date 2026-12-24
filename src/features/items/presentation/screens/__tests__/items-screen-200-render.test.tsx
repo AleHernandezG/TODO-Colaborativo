@@ -42,7 +42,6 @@ jest.mock('react-i18next', () => ({
     t: (key: string, params?: Record<string, unknown>) => {
       if (key === 'items.sections.pending') return 'Pendientes'
       if (key === 'items.sections.purchased') return 'Comprados'
-      if (key === 'list.signedInAs') return `Conectado como ${params?.username}`
       if (key === 'items.markPurchased') return `Marcar comprado ${params?.name}`
       if (key === 'items.markPending') return `Marcar pendiente ${params?.name}`
       return key
@@ -51,16 +50,12 @@ jest.mock('react-i18next', () => ({
 }))
 
 jest.mock('@/features/community', () => ({
-  CommunitySwitcher: ({ active }: { active: { community: { name: string } } }) => {
+  CommunityHeader: ({ active }: { active: { community: { name: string } } }) => {
     const { Text } = jest.requireActual('react-native')
     return <Text>{active.community.name}</Text>
   },
-  JoinCodeCard: () => null,
   PinReminderCard: () => null,
   ViewersLine: () => null,
-  useActiveMembershipSync: () => undefined,
-  useMyCommunities: () => ({ data: undefined }),
-  useOpenCommunity: () => () => true,
   useViewers: () => ['Ale', 'Beatriz'],
   useActiveCommunityStore: (selector: (state: unknown) => unknown) =>
     selector({
@@ -81,7 +76,6 @@ jest.mock('@/features/community', () => ({
 
 jest.mock('@/features/catalog', () => ({
   useCatalogProducts: () => ({}),
-  CatalogSuggestions: () => null,
 }))
 
 jest.mock('@/shared/hooks/use-sync-status', () => ({
@@ -191,6 +185,3 @@ describe('ItemsScreen — Prueba de render con 200 artículos virtualizados', ()
     )
   })
 })
-
-
-

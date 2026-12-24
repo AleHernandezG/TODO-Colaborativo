@@ -1,10 +1,12 @@
-import { useRouter } from 'expo-router'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, View } from 'react-native'
 
 import { useErrorSnackbar } from '@/shared/hooks/use-error-snackbar'
+import { useFailureMessage } from '@/shared/hooks/use-failure-message'
+import { useSlowPending } from '@/shared/hooks/use-slow-pending'
 import { useSnackbar } from '@/shared/hooks/use-snackbar'
+import { useSyncStatus } from '@/shared/hooks/use-sync-status'
 import { copyToClipboard, shareText } from '@/shared/lib/share'
 import { Button } from '@/shared/ui/Button'
 import { Dialog } from '@/shared/ui/Dialog'
@@ -18,14 +20,26 @@ type JoinCodeCardProps = {
   communityName: string
 }
 
+function joinCodeGroups(code: string): string[] {
+  const separator = code.indexOf('-') + 1
+  return separator > 0 ? [code.slice(0, separator), code.slice(separator)] : [code]
+}
+
 export function JoinCodeCard({ communityId, communityName }: JoinCodeCardProps) {
   const { t } = useTranslation()
-  const router = useRouter()
   const showSnackbar = useSnackbar()
   const showError = useErrorSnackbar()
-  const { data, isLoading } = useJoinCode(communityId)
+  const { data, isError, error } = useJoinCode(communityId)
+  const { online } = useSyncStatus()
   const rotate = useRotateJoinCode(communityId)
+  const rotatingLong = useSlowPending(rotate.isPending)
+  const failureMessage = useFailureMessage()
   const [confirmingRotation, setConfirmingRotation] = useState(false)
+
+  const loadErrorMessage = useMemo(
+    () => (isError ? failureMessage(error, t('list.joinCodeUnavailable')) : ''),
+    [isError, error, failureMessage, t],
+  )
 
   const expiry = data ? joinCodeExpiry(data.expiresAt, new Date()) : null
   const expired = expiry?.status === 'expired'
@@ -52,24 +66,37 @@ export function JoinCodeCard({ communityId, communityName }: JoinCodeCardProps) 
   }
 
   return (
-    <View className="gap-2">
-      <View className="gap-0.5">
-        <Text className="text-xs text-muted dark:text-muted-dark">{t('list.joinCodeLabel')}</Text>
+    <View className="gap-3 rounded-lg border border-line bg-surface p-4 dark:border-line-dark dark:bg-surface-dark">
+      <View className="gap-1">
+        <Text className="text-sm text-muted dark:text-muted-dark">{t('list.joinCodeLabel')}</Text>
 
         {data ? (
           <>
-            <Text
+            <View
+              accessible
               accessibilityLabel={t('list.joinCodeAccessible', { code: code.split('').join(' ') })}
-              className={`text-xl font-bold tracking-widest ${
-                expired
-                  ? 'text-muted line-through dark:text-muted-dark'
-                  : 'text-content dark:text-content-dark'
-              }`}
+              className="flex-row flex-wrap"
             >
-              {code}
-            </Text>
+              {joinCodeGroups(code).map((group) => (
+                <Text
+                  key={group}
+                  className={`text-4xl font-bold tracking-widest ${
+                    expired
+                      ? 'text-muted line-through dark:text-muted-dark'
+                      : 'text-content dark:text-content-dark'
+                  }`}
+                >
+                  {group}
+                </Text>
+              ))}
+            </View>
+            {online ? null : (
+              <Text className="text-sm font-medium text-content dark:text-content-dark">
+                {t('list.joinCodeMayHaveChanged')}
+              </Text>
+            )}
             <Text
-              className={`text-xs ${expired ? 'font-medium text-danger dark:text-danger-dark' : 'text-muted dark:text-muted-dark'}`}
+              className={`text-sm ${expired ? 'font-medium text-danger dark:text-danger-dark' : 'text-muted dark:text-muted-dark'}`}
             >
               {expired
                 ? t('list.joinCodeExpired')
@@ -78,58 +105,54 @@ export function JoinCodeCard({ communityId, communityName }: JoinCodeCardProps) 
                   : t('list.joinCodeExpires', { count: expiry?.daysLeft ?? 0 })}
             </Text>
             {expired ? null : (
-              <Text className="text-xs text-muted dark:text-muted-dark">
+              <Text className="text-sm text-muted dark:text-muted-dark">
                 {t('list.joinCodeHint')}
               </Text>
             )}
           </>
         ) : (
-          <Text className="text-xs text-muted dark:text-muted-dark">
-            {isLoading ? t('list.joinCodeLoading') : t('list.joinCodeUnavailable')}
+          <Text className="text-sm text-muted dark:text-muted-dark">
+            {!online
+              ? t('list.joinCodeOffline')
+              : isError
+                ? loadErrorMessage
+                : t('list.joinCodeLoading')}
           </Text>
         )}
       </View>
 
-      <View className="flex-row gap-2">
-        <View className="flex-1">
-          <Button
-            label={t('list.copyCode')}
-            onPress={copy}
-            disabled={!data || expired}
-            variant="secondary"
-            size="sm"
-            accessibilityHint={t('list.copyCodeHint')}
-          />
-        </View>
-        <View className="flex-1">
-          <Button
-            label={t('list.shareCode')}
-            onPress={share}
-            disabled={!data || expired}
-            variant="secondary"
-            size="sm"
-            accessibilityHint={t('list.shareCodeHint')}
-          />
-        </View>
+      <Button
+        label={t('list.shareCode')}
+        onPress={share}
+        disabled={!data || expired}
+        variant={expired ? 'secondary' : 'primary'}
+        accessibilityLabel={t('list.shareCodeOf', { name: communityName })}
+        accessibilityHint={t('list.shareCodeHint')}
+      />
+
+      <View className="flex-row flex-wrap gap-3">
+        <Button
+          label={t('list.copyCode')}
+          onPress={copy}
+          disabled={!data || expired}
+          variant="secondary"
+          size="sm"
+          fullWidth={false}
+          accessibilityLabel={t('list.copyCodeOf', { name: communityName })}
+          accessibilityHint={t('list.copyCodeHint')}
+        />
+        <Button
+          label={t('list.rotate.action')}
+          onPress={() => setConfirmingRotation(true)}
+          disabled={!data}
+          loading={rotate.isPending}
+          loadingLabel={rotatingLong ? t('members.pin.waiting') : t('list.rotate.pending')}
+          variant={expired ? 'primary' : 'secondary'}
+          size="sm"
+          fullWidth={false}
+          accessibilityHint={t('list.rotate.actionHint')}
+        />
       </View>
-
-      <Button
-        label={t('list.rotate.action')}
-        onPress={() => setConfirmingRotation(true)}
-        disabled={!data}
-        loading={rotate.isPending}
-        variant={expired ? 'primary' : 'secondary'}
-        size="sm"
-        accessibilityHint={t('list.rotate.actionHint')}
-      />
-
-      <Button
-        label={t('members.manageButton')}
-        onPress={() => router.push('/members')}
-        variant="secondary"
-        size="sm"
-        accessibilityHint={t('members.manageHint')}
-      />
 
       <Dialog
         visible={confirmingRotation}

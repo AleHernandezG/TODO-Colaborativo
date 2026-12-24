@@ -1,10 +1,11 @@
-import { Redirect, useRouter } from 'expo-router'
-import { useMemo, useState } from 'react'
+import { Redirect } from 'expo-router'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, SectionList, Text, View } from 'react-native'
+import { BackHandler, Pressable, SectionList, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { useActiveCommunityStore } from '@/features/community'
+import { useGoToTab } from '@/shared/hooks/use-go-to-tab'
 import { useSnackbar } from '@/shared/hooks/use-snackbar'
 import { useKeepAwakeSafe } from '@/shared/lib/keep-awake'
 import { Button } from '@/shared/ui/Button'
@@ -25,7 +26,12 @@ export function ShoppingModeScreen() {
     return <Redirect href="/" />
   }
 
-  return <ShoppingModeView communityId={membership.community.id} communityName={membership.community.name} />
+  return (
+    <ShoppingModeView
+      communityId={membership.community.id}
+      communityName={membership.community.name}
+    />
+  )
 }
 
 function ShoppingModeView({
@@ -36,7 +42,7 @@ function ShoppingModeView({
   communityName: string
 }) {
   const { t } = useTranslation()
-  const router = useRouter()
+  const goToTab = useGoToTab()
   const palette = usePalette()
   const showSnackbar = useSnackbar()
 
@@ -45,6 +51,14 @@ function ShoppingModeView({
 
   const { data: items = [], isLoading } = useItems(communityId)
   const togglePurchased = useTogglePurchased(communityId)
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      goToTab('/list')
+      return true
+    })
+    return () => subscription.remove()
+  }, [goToTab])
 
   const [filter, setFilter] = useState<ShoppingFilter>('pending')
   const [showFinishDialog, setShowFinishDialog] = useState(false)
@@ -71,7 +85,7 @@ function ShoppingModeView({
   const handleFinishPurchase = () => {
     setShowFinishDialog(false)
     showSnackbar(t('shoppingMode.finishSuccess', { count: purchasedCount }))
-    router.replace('/list')
+    goToTab('/list')
   }
 
   return (
@@ -104,7 +118,7 @@ function ShoppingModeView({
 
           <Button
             label={t('shoppingMode.exit')}
-            onPress={() => router.back()}
+            onPress={() => goToTab('/list')}
             variant="secondary"
             size="sm"
             fullWidth={false}
@@ -122,7 +136,9 @@ function ShoppingModeView({
                 percent: progressPercent,
               })}
             </Text>
-            <Text style={[tabularNums, { fontSize: 13, color: palette.primary, fontWeight: '700' }]}>
+            <Text
+              style={[tabularNums, { fontSize: 13, color: palette.primary, fontWeight: '700' }]}
+            >
               {progressPercent}%
             </Text>
           </View>
@@ -300,13 +316,7 @@ function FilterTab({
   )
 }
 
-function ShoppingModeItemRow({
-  item,
-  onToggle,
-}: {
-  item: Item
-  onToggle: () => void
-}) {
+function ShoppingModeItemRow({ item, onToggle }: { item: Item; onToggle: () => void }) {
   const palette = usePalette()
   const { t } = useTranslation()
 
@@ -316,9 +326,7 @@ function ShoppingModeItemRow({
       accessibilityRole="checkbox"
       accessibilityState={{ checked: item.isPurchased }}
       accessibilityLabel={`${item.quantity} ${item.name}`}
-      accessibilityHint={
-        item.isPurchased ? t('items.row.uncheckHint') : t('items.row.checkHint')
-      }
+      accessibilityHint={item.isPurchased ? t('items.row.uncheckHint') : t('items.row.checkHint')}
       style={{
         minHeight: 60,
         flexDirection: 'row',
@@ -348,7 +356,7 @@ function ShoppingModeItemRow({
           }}
         >
           {item.isPurchased && (
-            <Text style={{ color: '#FFFFFF', fontSize: 18, fontWeight: '700' }}>✓</Text>
+            <Text style={{ color: palette.onPrimary, fontSize: 18, fontWeight: '700' }}>✓</Text>
           )}
         </View>
 

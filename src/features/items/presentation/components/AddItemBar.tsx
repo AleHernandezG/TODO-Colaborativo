@@ -2,8 +2,6 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, Text, View } from 'react-native'
 
-import type { CatalogProduct } from '@/features/catalog'
-import { CatalogSuggestions } from '@/features/catalog'
 import { Button } from '@/shared/ui/Button'
 import { Input } from '@/shared/ui/Input'
 import { QuantityStepper } from '@/shared/ui/QuantityStepper'
@@ -33,13 +31,11 @@ export function AddItemBar({
   const pickImage = usePickImage()
   const [name, setName] = useState('')
   const [quantity, setQuantity] = useState(minQuantity)
-  const [picked, setPicked] = useState<CatalogProduct | null>(null)
   const [pickedImageUri, setPickedImageUri] = useState<string | null>(null)
   const [manualCategory, setManualCategory] = useState<ItemCategory | null>(null)
   const [pickerVisible, setPickerVisible] = useState(false)
 
   const canAdd = isValidItemName(normalizeItemName(name))
-  const linked = picked !== null && picked.name === name ? picked : null
 
   const activeCategory = manualCategory ?? (name.trim() ? inferItemCategory(name) : 'other')
   const categoryMeta = getCategoryMetadata(activeCategory)
@@ -58,12 +54,11 @@ export function AddItemBar({
     onAdd({
       name,
       quantity,
-      catalogProductId: linked?.id ?? null,
+      catalogProductId: null,
       imageUri: pickedImageUri,
       category: activeCategory,
     })
     setName('')
-    setPicked(null)
     setQuantity(minQuantity)
     setPickedImageUri(null)
     setManualCategory(null)
@@ -81,16 +76,6 @@ export function AddItemBar({
         returnKeyType="done"
         onSubmitEditing={submit}
       />
-
-      {linked !== null ? null : (
-        <CatalogSuggestions
-          query={name}
-          onPick={(product) => {
-            setName(product.name)
-            setPicked(product)
-          }}
-        />
-      )}
 
       <View className="flex-row flex-wrap items-center justify-between gap-2">
         <Pressable
@@ -192,4 +177,3 @@ export function AddItemBar({
     </View>
   )
 }
-

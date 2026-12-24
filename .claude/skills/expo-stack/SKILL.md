@@ -200,7 +200,8 @@ guardado en disco puede ser anterior a la última lista creada.
 
 Una pantalla que dependa de la lista activa y tenga estado local se monta con
 `key={community.id}`, como `ItemsView`. Lo que no deba repetirse en cada cambio (registrar el
-token de push, la propia reconciliación) va en el componente de fuera.
+token de push, la propia reconciliación) va en `src/app/(tabs)/_layout.tsx`, que envuelve las dos
+pestañas y no se remonta.
 
 ### Stores persistidos: espera a la hidratación
 
@@ -230,6 +231,9 @@ Una búsqueda mientras se teclea quiere `placeholderData: keepPreviousData`, o l
 blanco entre teclas. El efecto que no se ve venir es que `data` **no se vacía** cuando la consulta
 deja de estar habilitada: al borrar el campo, la caja de sugerencias se queda colgada bajo un input
 vacío hasta que el usuario escriba otra cosa.
+
+El ejemplo es `useCatalogSearch`, que desde el T-16.3 no monta ninguna pantalla (ADR-0030). La regla
+vale para cualquier búsqueda que venga.
 
 El hook decide lo que enseña, no lo delega en `data`:
 
@@ -322,7 +326,7 @@ acción. Con la cola offline puesta, ese `OfflineError` es ya el caso raro: la m
 antes de intentarlo, y solo llega ahí si la red se cayó entre la decisión y la petición.
 
 `errors.syncFailed` sigue sin usarse aunque la cola exista, y no es un olvido: cuando un cambio
-se encola no falla nada que anunciar (para eso está el banner de la cabecera), y cuando algo
+se encola no falla nada que anunciar (para eso está la `StatusStrip`), y cuando algo
 falla de verdad es porque no se encoló. Prometer un reintento que no va a ocurrir es peor que
 callarse.
 
@@ -541,8 +545,8 @@ Hay otra trampa que esto no cierra. `removeChannel` es asíncrono: el canal se q
 hasta que el servidor confirma la baja. Si en esa ventana se vuelve a abrir el mismo topic, `.on()`
 no lanza, `subscribe()` no hace nada porque el canal no está cerrado, y cuando llega la
 confirmación el canal se cierra sin llamar a `onStatus`. Queda muerto en silencio. Con el canal en la
-raíz solo pasa cambiando de lista A → B → A en menos de un viaje al servidor; en `items`, con
-`replace('/list')`. Lo arregla un registro de canales con recuento de referencias, en lo que queda
+raíz solo pasa cambiando de lista A → B → A en menos de un viaje al servidor, y en `items` y
+`expenses` igual, porque la pestaña se remonta con la `key` de la lista. Lo arregla un registro de canales con recuento de referencias, en lo que queda
 del incremento 7 del T-15.
 
 Lo prueban los tests con el `RealtimeClient` real de realtime-js y un socket que nunca conecta
@@ -551,7 +555,9 @@ Lo prueban los tests con el `RealtimeClient` real de realtime-js y un socket que
 
 `items`, `expenses` y `presence` tienen su hook de canal aparte (`useItemsRealtime`,
 `useExpensesRealtime`, `useViewers`), pero lo llama la pantalla, así que dos pantallas iguales
-apiladas lo repiten: `RecipeDetailScreen` hace `push('/list')`. `recipes` y `meal_plan_slots`
+apiladas lo repetirían. Con las pestañas solo hay una de cada, y a ellas se va con `useGoToTab()`,
+nunca con `push`. `RecipeDetailScreen` todavía hace `push('/list')`, sin ruta que la monte desde el
+T-16.3: se arregla antes de reponerla. `recipes` y `meal_plan_slots`
 todavía lo abren dentro de la lectura (`useRecipes`, `useMealPlanWeek`), y Recetas → Menú puede
 repetirlo. Las dos cosas están apuntadas en el ROADMAP para lo que queda del incremento 7.
 
@@ -589,12 +595,23 @@ que sabe coalescer y esperar a que no haya mutaciones en vuelo. Cualquier query 
 enterarse al volver a primer plano (el `join_code`, por ejemplo, que puede haber rotado otro
 móvil) lo pide igual, invalidándose desde su propio hook.
 
-El aviso de estado (`RealtimeStatus`) devuelve `null` mientras haya conexión: un indicador
-verde permanente ocupa sitio y enseña a ignorar la zona donde luego sale lo importante. Y lleva
-**2 s de gracia** antes de aparecer, porque el estado arranca en `connecting` y sin ese margen
-cada entrada en la pantalla enseñaría un aviso que se va solo. El texto de `disconnected` dice
-qué hacer ("tira hacia abajo"), y no dice "sin conexión": se puede tener red perfecta y el canal
-caído, y en ese caso escribir sigue funcionando.
+El aviso de estado es la `StatusStrip`, y qué enseña lo decide `useConnectionState({ channel, loading,
+loadError })`, de `shared/hooks`. No pinta nada mientras haya conexión: un indicador verde
+permanente ocupa sitio y enseña a ignorar la zona donde luego sale lo importante.
+
+| Estado | Cuándo |
+| --- | --- |
+| `offline` | Sin red, al momento |
+| `checking` | A los 2 s de esperar al canal o a una carga. Sin ese margen, cada entrada enseñaría un aviso que se va solo |
+| `unreachable` | A los 12 s, si la carga falló por conexión o sigue viva. Lleva el código |
+| `channelDown` | A los 12 s, si los datos llegan y solo falta el canal |
+
+`loading` hace falta porque `postgrest-js` reintenta tres veces por dentro: con el servidor cortado, el
+error tarda unos 45 s en llegar a Query y la franja culpaba al canal mientras tanto. Por eso una
+carga viva más de 12 s cuenta como servidor inalcanzable, con el código `timeout`. La pantalla pasa
+`error ?? failureReason`, para no esperar tampoco a los reintentos de Query.
+
+Solo `offline` promete que el cambio se enviará, porque solo sin red entra en la cola.
 
 ### Presencia
 
@@ -814,24 +831,38 @@ export default JoinCommunityScreen
 Es un typecheck rojo que no significa nada roto, y cuesta un rato entender que el error no
 está en tu código.
 
-### La pila y el botón atrás
+### Las pestañas, la pila y el botón atrás
+
+`src/app/(tabs)/` tiene dos rutas, `list` y `expenses`, con `NativeTabs` de
+`expo-router/unstable-native-tabs` (ADR-0028). El grupo no sale en la URL. Lo demás (`expenses/new`,
+`members`, `shopping-mode`) es hermano del grupo, así que se abre encima y sin barra. Las dos
+pestañas se montan a la vez: un efecto en una pestaña corre aunque se esté mirando la otra.
+
+**A una pestaña se va con `useGoToTab()`**, de `shared/hooks`, nunca con `router` a mano. Cierra lo que
+haya encima y elige entre dos verbos:
+
+- `navigate` si las pestañas son la primera ruta de la raíz. Deja `[list, expenses]` en el historial y
+  atrás desde Gastos vuelve a Lista. Un `replace` aquí borraría la entrada de Lista y atrás saldría
+  de la app.
+- `replace` si se viene de la bienvenida, de crear o de unirse, para que atrás no vuelva ahí.
+
+`backBehavior="initialRoute"` hace lo mismo cuando se toca la barra. Desde Lista, atrás sale de la app.
+Una notificación también pasa por `useGoToTab`, con una lista cerrada de rutas: la que no esté va a la
+Lista de su `communityId`. Una pantalla de encima que deba volver siempre al mismo sitio lo dice con
+`BackHandler`, como el modo supermercado.
+
+El motivo de vaciar la pila antes:
 
 Una redirección en el arranque más un `replace` deja una trampa: si `index` redirige a
 `/list` cuando hay comunidad guardada, y llegas a `/list` con `router.replace()` desde
 `/create`, la pila queda `[index, list]`. El atrás de Android vuelve a `index`, que redirige
 otra vez a `/list`. El usuario no puede salir de la app con el botón atrás.
 
-Cuando una pantalla pasa a ser el nuevo punto de entrada, vacía la pila antes:
+Cuando una pantalla pasa a ser el nuevo punto de entrada, la pila se vacía antes con `dismissAll()`.
+`useGoToTab` ya lo hace.
 
-```ts
-if (router.canDismiss()) {
-  router.dismissAll()
-}
-router.replace('/list')
-```
-
-Regla general: después de tocar la navegación, prueba el atrás del sistema. Es el control
-que más se usa en Android y el que menos se prueba.
+Regla general: después de tocar la navegación, prueba el atrás del sistema. Es el control que más se
+usa en Android y el que menos se prueba.
 
 ## Snackbar
 
@@ -986,10 +1017,14 @@ Una foto sobre una superficie de su mismo tono se funde con ella. Lleva un borde
 
 ### Glifos e iconos
 
-No hay librería de iconos: son glifos dentro de `Text` y heredan color y peso. El peso del glifo
-acompaña al del texto de al lado (`font-medium` con `font-medium`), porque un `✕` fino junto a una
-etiqueta seminegrita parece de otra app. Un mismo glifo cambia de color según el estado; no se
-cambia por otro dibujo.
+Los iconos son `Icon` e `IconButton` de `shared/ui`, sobre `expo-symbols`: Material Symbols en Android y
+SF Symbols en iOS, con los nombres de la tabla de `DESIGN.md`. Uno nuevo entra en el mapa de
+`Icon.tsx` con sus dos nombres y en esa tabla. En Android el símbolo es letra de una fuente y crece
+con la del sistema, así que `Icon` divide por `fontScale` para quedarse en 24. `Icon` se esconde de
+TalkBack; el nombre lo pone `IconButton`, con `accessibilityLabel` obligatorio.
+
+Los glifos de texto (`✕`, `←`) que quedan en las pantallas sin rediseñar se van con el T-16.4 y el
+T-16.5. Mientras estén, su peso acompaña al del texto de al lado.
 
 ## Accesibilidad
 

@@ -1,7 +1,6 @@
 export type { Community, Membership } from './domain/community'
 export type { CommunityMember } from './domain/community-repository'
-export { CommunitySwitcher } from './presentation/components/CommunitySwitcher'
-export { JoinCodeCard } from './presentation/components/JoinCodeCard'
+export { CommunityHeader } from './presentation/components/CommunityHeader'
 export { MembersRealtime } from './presentation/components/MembersRealtime'
 export { MyListsShortcut } from './presentation/components/MyListsShortcut'
 export { PinReminderCard } from './presentation/components/PinReminderCard'

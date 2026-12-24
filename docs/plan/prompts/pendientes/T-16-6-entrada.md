@@ -102,7 +102,7 @@ Orden de trabajo:
   3. architecture-guard, después revisor-interfaz, y pr-review-toolkit:silent-failure-hunter sobre
      el flujo de unirse. Uno detrás de otro
   4. Me das la orden de eas update o de build, según la versión del pie. Lo lanzo yo
-  5. La prueba en el POCO con probar-en-android: pin-unirse.yaml entero; el script de inspección
+  5. La prueba en el emulador agora-movil con probar-en-android: pin-unirse.yaml entero; el script de inspección
      con la letra al 100 % y al máximo, en claro y oscuro; sin red; código caducado; atrás en cada
      paso; TalkBack en el formulario de unirse
   6. qa-runner y, el último, revisor-documentacion
@@ -114,7 +114,7 @@ Documentación que cambia:
     docs/plan/prompts/pendientes/T-16-7-cierre.md
 
 Terminado cuando:
-  - pin-unirse.yaml pasa entero en el POCO con la versión del pie de este incremento
+  - pin-unirse.yaml pasa entero en el emulador con la versión del pie de este incremento
   - el script de inspección no marca nada en estas pantallas, o lo que marque está explicado
   - el test de diseño no tiene excepciones en estas pantallas
   - npm run typecheck limpio, npm run lint con 0 errores, npm test en verde con la cobertura de

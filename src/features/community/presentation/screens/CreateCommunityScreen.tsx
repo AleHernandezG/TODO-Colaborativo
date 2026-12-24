@@ -5,19 +5,19 @@ import { ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { useErrorSnackbar } from '@/shared/hooks/use-error-snackbar'
+import { useGoToTab } from '@/shared/hooks/use-go-to-tab'
 import { Button } from '@/shared/ui/Button'
 import { Input } from '@/shared/ui/Input'
 
 import { communityNameMaxLength, usernameMaxLength } from '../../domain/names'
 import { pinLength } from '../../domain/pin'
 import { useCreateCommunity } from '../hooks/use-create-community'
-import { useGoToList } from '../hooks/use-go-to-list'
 
 export function CreateCommunityScreen() {
   const { t } = useTranslation()
   const router = useRouter()
   const showError = useErrorSnackbar()
-  const goToList = useGoToList()
+  const goToTab = useGoToTab()
   const { mutate, isPending } = useCreateCommunity()
 
   const [name, setName] = useState('')
@@ -48,7 +48,7 @@ export function CreateCommunityScreen() {
             setPinError(t('community.errors.invalidPin'))
             return
           }
-          goToList()
+          goToTab('/list')
         },
         onError: (cause) => showError(cause),
       },

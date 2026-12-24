@@ -165,6 +165,11 @@ Cada requisito se descompone en **Qué pide** → **Cómo se lleva a cabo** → 
 
 ### RF-10 · Catálogo de productos de supermercado (post-MVP)
 
+> Fuera del alta de artículos desde el T-16.3 por decisión de Alejandro del 2026-11-17
+> ([ADR-0030](adr/ADR-0030-alta-de-articulos-sin-sugerencias-del-catalogo.md)): al escribir ya no se
+> sugiere nada. La tabla, la ingesta y la RPC de búsqueda se quedan, y los artículos que ya estaban
+> enlazados conservan su foto.
+
 - **Qué:** al añadir o editar un artículo, poder buscarlo por nombre dentro de un supermercado y
   quedarse con su foto sin tener que hacerla. De paso, el catálogo trae el **precio de
   referencia**, que en RF-9 llega prerrellenado y **lo confirma el usuario**, nunca la app.

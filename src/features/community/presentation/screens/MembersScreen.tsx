@@ -14,8 +14,10 @@ import type { CommunityMember } from '../../domain/community-repository'
 import { canResetPin, canToggleAdmin } from '../../domain/member-actions'
 import { AddGuestDialog } from '../components/AddGuestDialog'
 import { ConfirmRemoveMemberDialog } from '../components/ConfirmRemoveMemberDialog'
+import { JoinCodeCard } from '../components/JoinCodeCard'
 import { ResetMemberPinDialog } from '../components/ResetMemberPinDialog'
 import { useCommunityMembers } from '../hooks/use-community-members'
+import { useJoinCode } from '../hooks/use-join-code'
 import { useSetMemberAdmin } from '../hooks/use-set-member-admin'
 import { useActiveCommunityStore } from '../stores/active-community-store'
 
@@ -55,6 +57,7 @@ function MembersContent({
     error,
     refetch,
   } = useCommunityMembers(communityId)
+  const { refetch: refetchJoinCode } = useJoinCode(communityId)
   const loadErrorMessage = useMemo(
     () => (isError ? failureMessage(error, t('members.loadError')) : ''),
     [isError, error, failureMessage, t],
@@ -67,6 +70,11 @@ function MembersContent({
 
   const currentMember = members.find((m) => m.isSelf)
   const currentUserIsAdmin = Boolean(currentMember?.isAdmin)
+
+  const refreshAll = () => {
+    void refetch()
+    void refetchJoinCode()
+  }
 
   const handleToggleAdmin = (target: CommunityMember) => {
     const nextAdmin = !target.isAdmin
@@ -120,6 +128,7 @@ function MembersContent({
           <Button
             label={t('members.addGuest')}
             onPress={() => setAddGuestVisible(true)}
+            variant="secondary"
             size="sm"
             fullWidth={false}
             accessibilityHint={t('members.addGuestHint')}
@@ -133,7 +142,10 @@ function MembersContent({
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ padding: 16, gap: 12 }}
         refreshControl={
-          <RefreshControl refreshing={isFetching && !isLoading} onRefresh={() => void refetch()} />
+          <RefreshControl refreshing={isFetching && !isLoading} onRefresh={refreshAll} />
+        }
+        ListHeaderComponent={
+          <JoinCodeCard communityId={communityId} communityName={communityName} />
         }
         ListEmptyComponent={
           loadErrorMessage ? (

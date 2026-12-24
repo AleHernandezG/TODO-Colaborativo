@@ -22,18 +22,19 @@ migraciones están aplicadas con `db push` y comprobadas en el real, `db.types.t
 (apartado 15).
 
 **El POCO F5 tiene la 1.3.1 desde el 2026-11-02** (build `08f58498`, pie `v1.3.1 · base`), y la
-sesión lo prueba sola por `adb` y Maestro (`docs/guias/e2e-con-maestro.md`). El guion del PIN pasó
+sesión lo probó sola por `adb` y Maestro hasta el 2026-12-24; desde entonces se prueba en el emulador
+(`docs/guias/e2e-con-maestro.md`). El guion del PIN pasó
 entero, salvo la aserción «Estás dentro como Ana», que tapa la cabecera: crear, unirse, volver con
 el PIN sin crear un duplicado, PIN equivocado, atrás y sin red, que cumple la regla 6. HyperOS no
-deja usar `launchApp` y el flujo va en tramos. Salieron cinco hallazgos (`fase-15.md`, apartado
+dejaba usar `launchApp` y el flujo fue en tramos. Salieron cinco hallazgos (`fase-15.md`, apartado
 13), y dos son graves:
 
 - **Gastos tumbaba la app en la 1.3.1**: canal `members:<id>` repetido en `subscribeMembers`.
   Arreglado el 2026-11-02 (`fase-15.md`, apartado 14): la lectura ya no abre canal y
   `<MembersRealtime />` lo abre una vez en la raíz. Visto en el POCO con el update
   `v1.3.1 · 01a19e5d`.
-- **La cabecera de la lista aplasta el título a 19 px** con la letra al 115 %, y con él el selector
-  de listas. Alejandro pidió rediseñar todas las pantallas y lo decidió en
+- **La cabecera de la lista aplastaba el título a 19 px** con la letra al 115 %, y con él el selector
+  de listas. Arreglado en el T-16.3 con `AppHeader`, visto en el emulador hasta el 200 %. Alejandro pidió rediseñar todas las pantallas y lo decidió en
   [P-04](PREGUNTAS.md#p-04--alcance-y-orden-del-rediseño): paquete T-16, con su ficha abajo.
 
 **La lista perdida del POCO no la borró la 1.3.1**, que lee lo mismo que guardaba la 1.2.0. El
@@ -80,15 +81,22 @@ Orden de las próximas sesiones (P-04, respuesta A con A1), una por prompt. Los 
    revisión de tests del mismo día. Se aparta de ADR-0026 en tres puntos, recogidos en
    [ADR-0029](../adr/ADR-0029-pin-temporal-expuesto-y-migracion-b-acotada.md), aceptado el 2026-11-17. Diario en
    [`fase-15.md`](../phases/fase-15.md), apartado 15.
-5. T-16.3 a T-16.7, con sus prompts en `prompts/pendientes/` y el orden en
+5. T-16.3, las pestañas: [`T-16-3-navegacion.md`](prompts/lanzados/T-16-3-navegacion.md). Hecho el
+   2026-12-24 y visto en el emulador con el bundle puesto a mano; falta el `eas update` y mirar su
+   pie. Dos pestañas, `AppHeader`, `StatusStrip`, el código de invitación en Miembros, y fuera las
+   pantallas de Recetas y Menú y las sugerencias del catálogo. Sin build: `NativeTabs` corre en el
+   APK 1.3.1. Jest con 90 suites y 654 tests, `test:rls` 113/113, y la lista de excepciones de
+   diseño baja a 18 entradas y 89 líneas. Diario en [`fase-16.md`](../phases/fase-16.md).
+6. T-16.4 a T-16.7, con sus prompts en `prompts/pendientes/` y el orden en
    [`ORDEN.md`](prompts/pendientes/ORDEN.md).
-6. Incrementos 5, 7, 8, 9, 10 y 11 del T-15, en el orden de la tabla de la auditoría, sin lo que
+7. Incrementos 5, 7, 8, 9, 10 y 11 del T-15, en el orden de la tabla de la auditoría, sin lo que
    absorbieron el arreglo de Gastos y el T-16 (ficha del T-16, «Absorbe»).
-- El guion de la fase 15 en un Android real (`fase-15.md`, apartado 4). El selector de listas ya se
-  vio en el POCO (se abre y atrás lo cierra); falta cambiar de lista y el resto del guion.
+- El guion de la fase 15 en el emulador (`fase-15.md`, apartado 4). El selector ya se vio en el POCO
+  y el cambio de lista en el emulador, con el T-16.3; falta el resto del guion.
 
-**Siguiente: T-16.3, la navegación por pestañas y fuera las sugerencias del catálogo
-(ADR-0030)**, con su prompt en [`prompts/pendientes/T-16-3-navegacion.md`](prompts/pendientes/T-16-3-navegacion.md).
+**Siguiente: T-16.4, la lista y el modo supermercado**, con su prompt en
+[`prompts/pendientes/T-16-4-lista-y-supermercado.md`](prompts/pendientes/T-16-4-lista-y-supermercado.md).
+Las pruebas se hacen en el emulador `agora-movil`, no en el POCO, desde el 2026-12-24.
 ADR-0028, ADR-0029 y ADR-0030 aceptados el 2026-11-17. El incremento 6 queda cerrado: el tramo c5
 y el cambio de PIN desde la tarjeta pasaron en el POCO con la B aplicada (`fase-15.md`, «c5 con la
 B aplicada»), salvo cerrar la app y volver a abrirla, que no se comprobó. `ScreenHeader` y
@@ -200,7 +208,7 @@ estilos fuera de los tokens (incremento 1); `DESIGN.md` nuevo, ADR-0028 de naveg
 miembros (5); bienvenida, crear y unirse (6); cierre con TalkBack, letra al máximo, modo oscuro y
 los tres flujos de Maestro al día (7).
 **Absorbe del T-15:** del incremento 7 de la auditoría, los puntos 1 a 3 y los respaldos del canal
-de miembros del 7 (los hace el arreglo de Gastos), los puntos 4 y 5 (T-16.3) y el 6 (T-16.4); del
+de miembros del 7 (los hace el arreglo de Gastos) y los puntos 4, 5 y 6 (hechos en el T-16.3); del
 incremento 8, el bloque 3 de accesibilidad y diseño (T-16.4 y T-16.5) y, en miembros, los mensajes
 concatenados del bloque 2 (T-16.5). El fallo 23, blanco sobre el primario en oscuro, va al T-16.3
 por `src/shared/ui`; el aviso de unos 12 s sin red (hallazgo 5 de `fase-15.md`) está diseñado en la
@@ -212,12 +220,12 @@ el resto del 7 se quedan en el T-15.
 **Terminado cuando:** las cinco condiciones de «Cómo se cierra un paquete»; la lista de excepciones
 del test de diseño sin nada de las pantallas que se ven (quedan las 7 entradas de recetas y menú);
 el script de inspección sin marcas en las 11 pantallas que se ven con la letra al máximo, o cada
-una explicada; `pin-unirse`, `camino-feliz` y `cola-offline` pasan en el POCO.
+una explicada; `pin-unirse`, `camino-feliz` y `cola-offline` pasan en el emulador.
 **Cuidado con:** ADR-0028 da por hecho que la barra nativa llega a la 1.3.1 por update, porque
-todo su código nativo ya está en el APK; el T-16.3 lo mide en el POCO antes de nada y, si falla,
-cambia a la barra en JS en vez de pedir la 1.4.0. `NativeTabs` es API
+todo su código nativo ya está en el APK. El T-16.3 lo midió en el emulador con el APK 1.3.1: funciona
+sin build y «Gastos» no se corta al 200 %, así que la barra nativa se queda. `NativeTabs` es API
 inestable en el SDK 57 y cambia de ruta en el 58. P-02 está respondida: 48 dp con 8 dp de
-separación, y el token `minTouchTarget` sube de 44 a 48 en el T-16.3.
+separación, y el token `minTouchTarget` vale 48 desde el T-16.3.
 
 ## Cómo se cierra un paquete
 
@@ -230,12 +238,11 @@ Cinco cosas, y las cinco. Las recorre la skill `cerrar-paquete`.
 4. `db.types.ts` regenerado si cambió el esquema, y `npx expo export --platform android` sin errores.
 5. El árbol listo y avisado: `git status`, qué entra, qué no y el mensaje de commit.
 
-Y además, el guion en el Android real (regla de la plataforma en `CLAUDE.md`) y la entrada del
+Y además, el guion en el emulador (regla de la plataforma en `CLAUDE.md`) y la entrada del
 diario de la fase.
 
 ## Qué bloquea el proyecto ahora mismo
 
 Nada que deje datos abiertos. La migración B se aplicó el 2026-11-17 y una fila sin PIN ya solo la
 reclama su dueño. Queda lo que ADR-0029 acepta: un PIN expuesto en una fila sin sesión vale hasta
-que su dueño lo cambie. La cabecera de la lista con la letra al 115 % aplasta el selector de listas a
-19 px de ancho (sigue funcionando si se toca el borde izquierdo); lo arregla el T-16.3.
+que su dueño lo cambie.

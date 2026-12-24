@@ -17,8 +17,18 @@ Lo que se encuentra:
 - En la foto de partida: en el modo supermercado `fontSize: 13` y `borderRadius: 18` en línea.
 - Lo que midió el incremento 3 sobre «Ir a comprar» con la letra al 200 % (decisión 5 de su
   prompt, en `fase-16.md`).
-- Absorbe de la auditoría: el punto 6 del incremento 7 (el botón atrás del modo supermercado, que
-  hoy va por defecto) y, del bloque 3 del incremento 8, lo de estas pantallas: área táctil y
+- El botón atrás del modo supermercado (punto 6 del incremento 7) lo dejó hecho el incremento 3:
+  atrás cierra el diálogo abierto y, sin diálogo, vuelve a la Lista. Al rehacer la pantalla no se
+  pierde.
+- El modo supermercado todavía no lleva StatusStrip: se la pone este incremento, con
+  `useConnectionState` como en Lista y Gastos.
+- Sin red y con la lista vacía ya guardada, Lista dice que no hay ninguna copia. Es un fallo
+  anterior al T-16: el aviso solo vale con `isPaused` y `data` sin definir. Se arregla aquí.
+- «Ir a comprar» no lleva todavía el icono `shopping_cart` del boceto.
+- Medidas pendientes del cuerpo de Lista (`fase-16.md`, incremento 3): «Normal» y «Por pasillos» a
+  31,6 dp, el chip de categoría a 42,7 dp, separaciones de 6,9 a 7,2 dp, y al 200 % «De la galería»
+  y «Por pasillos» se salen.
+- Absorbe de la auditoría, del bloque 3 del incremento 8, lo de estas pantallas: área táctil y
   etiquetas en ShoppingModeScreen, el selector de agrupación de ItemsScreen y el chip de categoría
   de AddItemBar; la opción activa que solo se distingue por el fondo; y ShoppingModeScreen, que
   confunde un error con «vacío».
@@ -45,7 +55,7 @@ Antes de nada, lee en este orden:
   1. DESIGN.md y docs/diseno/bocetos.html, el apartado «Lista y supermercado» y «Casos límite»
   2. docs/diseno/estado-de-partida.md, esas dos pantallas
   3. docs/auditoria-2026-10-11.md, fallos 20, 22 y 23 del apartado 6, solo lo de items y
-     shopping-mode, y el punto 6 del «Incremento 7»
+     shopping-mode
   4. docs/adr/ADR-0024-modo-supermercado-y-categorias-de-articulos.md y ADR-0014 (la foto)
   5. La skill expo-stack: estado, mutaciones optimistas y «deshacer»
 
@@ -136,7 +146,7 @@ Orden de trabajo:
      pr-review-toolkit:silent-failure-hunter si tocaste un catch o un estado de error. Uno detrás
      de otro
   4. Me das la orden de eas update o de build, según la versión del pie. Lo lanzo yo
-  5. La prueba en el POCO con probar-en-android: el script de inspección en las dos pantallas con
+  5. La prueba en el emulador agora-movil con probar-en-android: el script de inspección en las dos pantallas con
      la letra al 100 % y al máximo, en claro y oscuro; añadir, marcar, borrar y deshacer con red y
      sin ella; atrás en el modo supermercado con y sin marcados; 200 artículos; TalkBack en la fila
      y en el alta
@@ -145,13 +155,13 @@ Orden de trabajo:
 Documentación que cambia:
   - fase-16.md: el incremento 4, con la medida antes y después de cada pantalla
   - DESIGN.md si un componente compartido nuevo no estaba descrito
-  - ROADMAP: el bloque «Estado» y lo absorbido del T-15 (incremento 7, punto 6; incremento 8,
-    bloque 3, lo de items y modo supermercado)
+  - ROADMAP: el bloque «Estado» y lo absorbido del T-15 (incremento 8, bloque 3, lo de items y
+    modo supermercado)
 
 Terminado cuando:
   - el script de inspección no marca nada en las dos pantallas, o lo que marque está explicado
   - el test de diseño no tiene excepciones en estas pantallas
-  - en el POCO, con la versión del pie de este incremento, el guion de arriba pasa con capturas
+  - en el emulador, con la versión del pie de este incremento, el guion de arriba pasa con capturas
   - npm run typecheck limpio, npm run lint con 0 errores, npm test en verde con la cobertura de
     jest.config.js, y los recuentos apuntados
 
@@ -161,5 +171,5 @@ Al terminar: git status, qué entra en el commit, qué no y por qué, el mensaje
 
 ## Lo que este prompt da por sentado
 
-- Que el incremento 3 está cerrado y la navegación nueva está en el POCO.
+- Que el incremento 3 está cerrado y la navegación nueva llegó por `eas update` y se vio en el emulador.
 - Que `seed-200-items.mjs` sigue escribiendo solo en la lista que se le pasa.

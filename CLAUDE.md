@@ -2,9 +2,10 @@
 
 App móvil en la que varias personas comparten una lista de la compra, sincronizada en tiempo real
 aunque estén en redes y países distintos. Se entra con un código de invitación, un nombre y un PIN,
-sin cuentas. Además de la lista: reparto de gastos, catálogo de Mercadona con foto y precio de
-referencia, recetas, menú semanal, modo supermercado, PDF y notificaciones. Una persona puede estar
-en varias listas. Expo (React Native) sobre Supabase, versión beta, **Android primero**.
+sin cuentas. Además de la lista: reparto de gastos, modo supermercado, PDF y notificaciones. Una
+persona puede estar en varias listas. Recetas y menú semanal están escondidos desde el T-16.3: su
+código y sus tablas siguen, sin pantalla que los abra (ADR-0028). El catálogo de Mercadona ya no se
+sugiere al escribir y solo da la foto de los artículos que ya estaban enlazados (ADR-0030). Expo (React Native) sobre Supabase, versión beta, **Android primero**.
 
 No hace: cuentas con email o contraseña, precios en vivo ni versión web (`app.json` declara solo
 `android` e `ios`).
@@ -108,16 +109,19 @@ inglés, y `revisor-interfaz` en cómo se combinan en pantalla.
 
 **Android es prioritario.** Es donde se prueba y quien gana cuando dos plataformas piden cosas
 distintas. iOS tiene que funcionar, pero no manda; si el coste para iOS de una decisión es alto, se
-me dice antes de aplicarla. Un incremento está terminado cuando se ha visto en el Android real, con
-el APK del perfil `preview` o un update por aire, no cuando compila. `npx expo export --platform
+me dice antes de aplicarla. Un incremento está terminado cuando se ha visto en el emulador, con el
+APK del perfil `preview` y su update, no cuando compila. `npx expo export --platform
 android` es la comprobación de build. El botón atrás del sistema, el retroceso predictivo (apagado a
 propósito en `app.json`) y los permisos se tratan de forma explícita.
 
-**La prueba en el Android la hace la sesión, por `adb` y Maestro, con el móvil por USB.** Lo primero
-es mirar la `versionName` instalada: si no es la del incremento, se para. Se cambia de APK con
-`adb install -r`, nunca desinstalando, y `clearState` en un móvil con listas de verdad se pregunta
-antes. Nunca `maestro cloud`, que es de pago. Montaje y seguridad en `docs/guias/e2e-con-maestro.md`;
-procedimiento en la skill `probar-en-android`.
+**La prueba la hace la sesión en el emulador `agora-movil`, por `adb` y Maestro.** Sustituye al POCO
+desde el 2026-12-24, por decisión de Alejandro. Lo primero es mirar la `versionName` instalada y el
+pie: si no son los del incremento, se para. Se cambia de APK con `adb install -r`, nunca
+desinstalando. El emulador habla con la base real, así que cada lista creada es de verdad. Lo que no
+se ve ahí (que llegue una push, lo propio de un fabricante) se apunta como «no comprobado». Si algún
+día se prueba en un móvil con listas de verdad, `clearState` se pregunta antes. Nunca `maestro
+cloud`, que es de pago. Montaje y límites en `docs/guias/e2e-con-maestro.md`; procedimiento en la
+skill `probar-en-android`.
 
 ### Stack y versiones
 
@@ -330,7 +334,7 @@ plugin; si se contradicen, gana la del repo y se anota.
 | Esquema, RLS, RPC, Realtime, `db.types.ts` | `supabase-data` |
 | Aplicar una migración al ensayo y al real (la lanzo yo) | `aplicar-migracion` |
 | Publicar un update o un build (la lanzo yo) | `publicar-version` |
-| El guion de prueba en el Android real | `probar-en-android` |
+| El guion de prueba en el emulador | `probar-en-android` |
 | Cerrar un incremento | `qa-runner` |
 | Cerrar un paquete o una fase | `cerrar-paquete` |
 | Dejar listo el prompt del siguiente | `prompt-de-paquete` |
@@ -352,7 +356,7 @@ nunca a la vez. Según lo que toque el cambio:
 
 `investigador-datos` no revisa: rastrea de dónde sale un dato de la pantalla hasta la tabla. Un
 hallazgo se arregla o se apunta en el ROADMAP con su motivo; no se ignora en silencio. Un agente no
-sustituye a `npm run lint`, `npm run test:rls` ni a la prueba en el Android. Si una regla de este
+sustituye a `npm run lint`, `npm run test:rls` ni a la prueba en el emulador. Si una regla de este
 fichero cambia, se cambia también en el agente que la comprueba.
 
 **Lo que sugiera un plugin pasa por este fichero.** Solo plugins del marketplace oficial de
@@ -427,13 +431,13 @@ mismo: si cambias una, cambias la otra.
 | Pendiente / comprado | `purchased` | Estado del artículo, siempre con icono y texto |
 | Categoría | `ItemCategory` | Pasillo del supermercado (ADR-0024) |
 | Modo supermercado | `shopping-mode` | Pantalla para comprar, agrupada por pasillos |
-| Catálogo | `catalog_products` | Productos de Mercadona; única tabla compartida (ADR-0012) |
+| Catálogo | `catalog_products` | Productos de Mercadona; única tabla compartida (ADR-0012). Ya no se sugiere al escribir: solo da la foto de los artículos enlazados (ADR-0030) |
 | Precio de referencia | `price_cents` + `price_checked_at` | Precio orientativo con su fecha; no es un gasto |
 | Gasto | `expense` | Pago repartido entre miembros, en céntimos (ADR-0005) |
 | Liquidación | `Settlement` | Pago entre miembros para saldar deudas |
 | Balance | `MemberBalance` | Calculado en `domain/`, nunca guardado |
-| Receta | `recipe` | Ingredientes que se vuelcan a la lista (ADR-0021) |
-| Menú semanal | `meal-planner` / `MealPlanSlot` | Recetas por día y comida, consolidadas en la lista (ADR-0022) |
+| Receta | `recipe` | Ingredientes que se vuelcan a la lista (ADR-0021). Escondida desde el T-16.3 (ADR-0028) |
+| Menú semanal | `meal-planner` / `MealPlanSlot` | Recetas por día y comida, consolidadas en la lista (ADR-0022). Escondido desde el T-16.3 (ADR-0028) |
 | Cola offline | `setMutationDefaults` + `mutationKey` | Cambios sin red que se envían al reconectar (ADR-0009) |
 | Presencia | `PresenceRepository` | Quién mira la lista ahora |
 | Paquete | `T-NN` | Una fase del ROADMAP, con su número (ADR-0027) |

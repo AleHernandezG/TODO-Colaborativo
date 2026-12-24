@@ -1,12 +1,12 @@
 # Fase 16: Rediseño de las pantallas
 
 - **Fecha:** 2026-11-02 (abierta con el incremento 1)
-- **Estado:** Incrementos 1 y 2 hechos: las herramientas, la foto de partida y el diseño sin código.
-  Del 3 al 7, pendientes. El paquete tenía ocho incrementos y queda en siete al salir Recetas y Menú.
+- **Estado:** Incrementos 1 a 3 hechos: las herramientas, la foto de partida, el diseño sin código y
+  la navegación por pestañas. Del 4 al 7, pendientes. El paquete tenía ocho incrementos y queda en siete al salir Recetas y Menú.
 - **Commit:** pendiente, lo hace Alejandro.
 - **Decisión de fondo:** [P-04](../plan/PREGUNTAS.md#p-04--alcance-y-orden-del-rediseño) y la
   ficha del T-16 en el [ROADMAP](../plan/ROADMAP.md). La navegación, en
-  [ADR-0028](../adr/ADR-0028-navegacion-por-pestanas.md), propuesto el 2026-11-03.
+  [ADR-0028](../adr/ADR-0028-navegacion-por-pestanas.md), aceptado el 2026-11-17.
 
 ---
 
@@ -90,6 +90,27 @@ El 2026-11-03. Lo único que toca `src/` es `src/theme/tokens.js`.
 Verificado en el PC; no hay prueba en el POCO porque no cambia nada que corra en el móvil. Los
 números, en el apartado 3.
 
+### Incremento 3: pestañas, cabecera y franja de estado (2026-12-24)
+
+- **Dos pestañas**, Lista y Gastos, con `NativeTabs` en `src/app/(tabs)/`. Las URL `/list` y
+  `/expenses` no cambian. El `_layout` espera a que se hidrate la lista activa antes de montarlas.
+- **`AppHeader`** con el selector de listas, `Icon` (sobre `expo-symbols` 57.0.3), `IconButton`,
+  `LoadingScreen` y **`StatusStrip`**, que sustituye a `OfflineBanner` y `RealtimeStatus`.
+  `useConnectionState` decide qué dice la franja.
+- **`useGoToTab`** es la única forma de ir a una pestaña desde fuera: cierra lo que haya encima y
+  quita la bienvenida de la pila.
+- **La tarjeta del código** pasa de Lista a la parte de arriba de Miembros, con Compartir como
+  botón principal.
+- **Fuera Recetas y Menú** (ADR-0028): sus rutas, sus enlaces y sus exportaciones. Las pantallas
+  siguen en `features/`; para volver se reponen las rutas y las exportaciones.
+- **Fuera las sugerencias del catálogo** (ADR-0030). El alta manda `catalogProductId` a `null`. Los
+  artículos ya enlazados conservan su foto.
+- `minTouchTarget` a 48 y el texto sobre `primary` a AA (fallo 23): 6,70 en claro y 7,53 en oscuro.
+- «Ir a comprar» pasa a la última fila de la lista.
+- `design-rules-exceptions.json` baja de 21 entradas y 93 líneas a 18 y 89.
+- Los puntos 4, 5 y 6 del incremento 7 del T-15 quedan hechos aquí. El 6 no estaba en el prompt: el
+  atrás del sistema en modo supermercado vuelve a Lista, y con el diálogo abierto lo cierra antes.
+
 ## 3. Verificación
 
 **En el POCO F5**, el 2026-11-03, con la 1.3.1 y el update `01a19e5d` (pie `v1.3.1 · 01a19e5d`):
@@ -134,9 +155,50 @@ números, en el apartado 3.
 - Los bocetos abiertos en el navegador a 412 dp de ancho, en claro, en oscuro y con la letra al
   200 %, y su script pasado por `node --check` tras los arreglos del revisor.
 
+**Incremento 3, en el emulador `agora-movil`** (Android 14, 411 dp, APK 1.3.1), el 2026-12-24. El
+bundle se exportó con `npx expo export` y se puso a mano en lugar del update que tenía la app, así
+que **el pie seguía diciendo `v1.3.1 · 01a1a227`**. Que el update llegue por aire se comprueba tras
+el `eas update`.
+
+- **Pestañas y atrás:** desde Gastos vuelve a Lista y desde Lista sale. En modo supermercado, atrás
+  cierra el diálogo y otro atrás vuelve a Lista. Cambiar de lista con Gastos abierto deja Gastos de
+  la otra.
+- **Notificación simulada** de otra lista: cambia la activa y abre Gastos sin apilar. En frío, con
+  `/recipes/abc`, abre la Lista de su comunidad. Con un `communityId` desconocido se queda en la
+  activa.
+- **Franja:** sin red sale al momento. Con el servidor cortado, «Comprobando» a los 2-4 s y «No se
+  llega al servidor» con su código a los 12-13 s. Con el canal caído, el aviso de Realtime.
+- **`inspect:screen`**, 18 medidas (Lista, Gastos y Miembros al 100, 115 y 200 %, claro y oscuro):
+  Gastos y Miembros salen con 0, y Gastos también al 200 % con la franja encendida. Lista sale con 2
+  por su cuerpo: a unos tamaños u otros, el selector de vista de 31,6 dp, la categoría de 42,7 dp,
+  separaciones de 6,9 a 7,2 dp y dos textos que se salen al 200 %. Nada de la cabecera ni de la
+  barra. Es del T-16.4. Tras los arreglos de
+  la revisión se repitieron seis (claro al 100 % y oscuro al 200 %), con el mismo resultado.
+- **Flujos de Maestro:** `pin-unirse` entero en cuatro tramos, con la aserción de Ana, y
+  `pin-cambiar` en cinco. Corrieron antes de los últimos arreglos de `revisor-interfaz`.
+- **No comprobado:** que llegue una push de verdad (el emulador no registra token), TalkBack, lo
+  propio de HyperOS, los ~392 dp de ancho del POCO y dos móviles a la vez.
+
+**Incremento 3, en el PC:** typecheck limpio, lint con 0 errores y 8 avisos, `test:coverage` con 90
+suites y 654 tests y 91,91 % de líneas (al empezar, 83 y 623), `test:hooks` 217/217, `test:rls`
+113/113 antes y después, y `npm ci --dry-run` y `expo export` sin error. Diez roturas a propósito,
+cada una cazada por su test: la `key` de las dos pestañas, `replace` y `dismissAll` de `useGoToTab`,
+la carga que se atasca, la región viva, la ruta de la notificación, el alta sin enlace al catálogo,
+`backBehavior` y la espera a la hidratación.
+
+**Cómo probar el incremento 3 a mano**, tras el `eas update` y con la app abierta dos veces:
+
+1. El pie de Lista enseña el id del update nuevo, no `01a1a227`.
+2. Hay dos pestañas, Lista y Gastos, y nada lleva a Recetas ni a Menú. Atrás desde Gastos vuelve a
+   Lista; desde Lista sale.
+3. Escribe «agua» y añade: entra tal cual, sin nada debajo del campo.
+4. Con Gastos abierto, cambia de lista en la cabecera: sigue en Gastos, con los de la otra.
+5. Activa el modo avión: la franja dice «Sin conexión. Lo que cambies se enviará al recuperarla.»
+6. Abre Miembros: arriba está el código, con Compartir como botón principal.
+
 ## 4. Cómo se usa el script
 
-Con el móvil por USB y la pantalla que se quiere medir delante, desde Git Bash:
+Con el emulador arrancado (o un móvil por USB) y la pantalla que se quiere medir delante, desde Git Bash:
 
 ```bash
 npm run inspect:screen
@@ -353,6 +415,29 @@ No toca `src/` ni la base de datos.
   - En la tableta en horizontal la app sale en vertical con bandas negras a los lados, por el
     `orientation: portrait` de `app.json`. Se abrió solo sin red, para no crear otro usuario.
 
+### Incremento 3 (2026-12-24)
+
+- **`NativeTabs` se queda** (decisión 1). Funciona en el APK 1.3.1 sin build. La barra mide unos
+  105 dp con la letra al 100 % y 119 dp al 200 %, y las etiquetas no se cortan. No hizo falta el
+  plan B, `Tabs` de expo-router. Se midió con un bundle local, sin publicar en ningún canal.
+- **«Ir a comprar» en la última fila** (decisión 5). Al 200 %, con la franja y cinco artículos, con
+  `ActionBar` se veía un artículo entero; en la última fila se ven dos y parte del tercero.
+- **Notificaciones** (decisión 3): solo se aceptan `/list` y `/expenses`. Cualquier otra ruta lleva a
+  la Lista de su `communityId`.
+- **Cambiar de lista** (decisión 4): la `key` de la lista activa remonta el contenido de cada
+  pestaña, con un test por pestaña. La reconciliación y el token de push viven en el `_layout`.
+- **Del POCO al emulador**, por decisión de Alejandro. ADR-0028 habla del POCO y no se edita: donde
+  dice POCO se lee emulador. Los prompts pendientes, las skills y las guías ya lo dicen.
+- **Dos textos de la franja se apartan del diseño** por la regla 6. «No se llega al servidor. Lo que
+  cambies ahora puede no llegar.» y «Los cambios de los demás no llegan solos. Tira hacia abajo para
+  actualizar.» Los de antes prometían un envío que no siempre ocurre.
+- **La carga lenta cuenta como servidor inalcanzable a los 12 s.** `postgrest-js` reintenta tres
+  veces por dentro y el error tarda unos 45 s; esperar a él dejaba la franja callada.
+- **De `revisor-interfaz`**, seis hallazgos arreglados: región viva que Android podía colapsar, color
+  del indicador de carga, ancho táctil del selector, errores y espera de la tarjeta del código, y
+  tirar para refrescar en Gastos, que no traía liquidaciones ni miembros. Los otros dos van en su
+  prompt: el estado vacío sin red (T-16.4 y T-16.5) y el icono `shopping_cart` (T-16.4).
+
 ## 6. Deuda asumida
 
 - En la tableta solo se ha visto el arranque sin red. La lista se vio cambiando el tamaño de pantalla
@@ -369,7 +454,15 @@ No toca `src/` ni la base de datos.
   deslizador de HyperOS, que puede ser otro.
 - Del incremento 2: los estados de la matriz de `DESIGN.md` marcados «Inc.» no están dibujados. Cada
   incremento los dibuja antes de escribir su pantalla.
-- Del incremento 2: la etiqueta de la barra nativa al 200 % y que el update llegue a la 1.3.1 están
-  razonados en el código, no medidos en el POCO. Es el primer paso del T-16.3.
 - Del incremento 2: las 7 entradas de recetas y menú se quedan para siempre en
   `design-rules-exceptions.json` mientras esas pantallas no vuelvan.
+- Del incremento 3: `StatusStrip` no está en Miembros ni en modo supermercado. Van en el T-16.5 y el
+  T-16.4.
+- Del incremento 3: `RecipeDetailScreen` conserva un `push('/list')`. Nadie monta esa pantalla; si
+  vuelve, tiene que usar `useGoToTab`.
+- Del incremento 3: la etiqueta «Admin» de Miembros sale en negro sobre casi negro en modo oscuro,
+  porque usa un color `accent` que no existe en los tokens. Ya estaba; la arregla el T-16.5.
+- Del incremento 3: cambiar de lista A → B → A muy deprisa puede dejar muerto el canal de Realtime.
+  Es la deuda del incremento 7 del T-15.
+- Del incremento 3: quedan en la base real las listas `E2E Segunda`, `E2E PIN` y `E2E PIN cambiar`,
+  y las de `test:rls`. Se ven con `npm run test-lists`.

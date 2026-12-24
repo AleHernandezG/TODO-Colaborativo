@@ -1,6 +1,6 @@
 import { fireEvent, render, waitFor } from '@testing-library/react-native'
 import type { ReactNode } from 'react'
-import { Text } from 'react-native'
+import { BackHandler, Text } from 'react-native'
 
 import { useActiveCommunityStore } from '@/features/community'
 import i18n from '@/shared/lib/i18n'
@@ -8,13 +8,12 @@ import i18n from '@/shared/lib/i18n'
 import type { Item } from '../../../domain/item'
 import { ShoppingModeScreen } from '../ShoppingModeScreen'
 
-const mockPush = jest.fn()
-const mockBack = jest.fn()
-const mockReplace = jest.fn()
+const mockGoToTab = jest.fn()
 
-jest.mock('expo-router', () => ({
-  Redirect: () => null,
-  useRouter: () => ({ push: mockPush, back: mockBack, replace: mockReplace }),
+jest.mock('expo-router', () => ({ Redirect: () => null }))
+
+jest.mock('@/shared/hooks/use-go-to-tab', () => ({
+  useGoToTab: () => mockGoToTab,
 }))
 
 const mockToggle = jest.fn()
@@ -145,6 +144,16 @@ describe('ShoppingModeScreen', () => {
     const confirmButton = view.getByRole('button', { name: 'Finalizar y salir' })
     fireEvent.press(confirmButton)
 
-    expect(mockReplace).toHaveBeenCalledWith('/list')
+    expect(mockGoToTab).toHaveBeenCalledWith('/list')
+  })
+
+  it('el atrás del sistema vuelve a la Lista y no a lo que hubiera debajo', async () => {
+    const listen = jest.spyOn(BackHandler, 'addEventListener')
+    await renderComponent()
+    const onBack = listen.mock.calls.find(([event]) => event === 'hardwareBackPress')?.[1] as
+      (() => boolean) | undefined
+
+    expect(onBack?.()).toBe(true)
+    expect(mockGoToTab).toHaveBeenCalledWith('/list')
   })
 })

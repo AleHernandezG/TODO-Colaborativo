@@ -27,6 +27,7 @@ El porqué de cada elección está en su ADR. Esta tabla no vuelve a decidir nad
 | `react-native-reanimated` | 4.5.1 | MIT | Animación | — |
 | `react-native-gesture-handler` | 2.32.0 | MIT | Gestos | — |
 | `expo-image`, `expo-image-picker`, `expo-image-manipulator` | 57.0.5, 57.0.20, 57.0.21 | MIT | Fotos de artículos y recetas (ADR-0006, ADR-0023) | — |
+| `expo-symbols` | 57.0.3 | MIT | Iconos (`Icon`, `IconButton`). En Android pinta Material Symbols con una fuente que ya traía `expo-router`: sin código nativo nuevo, llega por update (ADR-0028). Comprobado el 2026-12-24 | — |
 | `expo-updates` | 57.0.25 | MIT | Updates por aire, runtime por `appVersion` | Ver `docs/guias/despliegue.md`, apartado 5 |
 | `expo-notifications` | 57.0.22 | MIT | Push (ADR-0020) | — |
 | `expo-print`, `expo-sharing` | 57.0.2, 57.0.22 | MIT | PDF de la lista (ADR-0018) | — |
@@ -41,7 +42,7 @@ El porqué de cada elección está en su ADR. Esta tabla no vuelve a decidir nad
 | `@testing-library/react-native` | 14.0.1 | MIT | Tests de hooks y componentes |
 | `eslint` y `eslint-config-expo` | 9.39.5 y 57.0.2 | MIT | Lint, con las reglas de capas de `eslint.config.js` |
 | `prettier` | 3.9.5 | MIT | Formato. Lo pasa el hook `formatear.mjs` al escribir |
-| Maestro CLI | 2.12.1, fuera de npm (2026-11-02) | Apache-2.0 | E2E en el Android y la prueba que hace la sesión sola (`docs/guias/e2e-con-maestro.md`). Nunca `maestro cloud`, que es de pago |
+| Maestro CLI | 2.12.1, fuera de npm (2026-11-02) | Apache-2.0 | E2E en el emulador y la prueba que hace la sesión sola (`docs/guias/e2e-con-maestro.md`). Nunca `maestro cloud`, que es de pago |
 
 ## Fuera de npm
 

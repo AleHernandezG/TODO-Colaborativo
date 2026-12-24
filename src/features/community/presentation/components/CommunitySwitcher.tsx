@@ -5,6 +5,7 @@ import { AccessibilityInfo, ActivityIndicator, Pressable, Text, View } from 'rea
 
 import { useFailureMessage } from '@/shared/hooks/use-failure-message'
 import { Button } from '@/shared/ui/Button'
+import { Icon } from '@/shared/ui/Icon'
 import { PickerDialog } from '@/shared/ui/PickerDialog'
 import { minTouchTarget, usePalette } from '@/theme'
 
@@ -56,13 +57,16 @@ export function CommunitySwitcher({ active }: { active: Membership }) {
         accessibilityRole="button"
         accessibilityLabel={t('lists.switcher', { name: active.community.name })}
         accessibilityHint={t('lists.switcherHint')}
-        style={{ minHeight: minTouchTarget }}
-        className="flex-row items-center gap-2 self-start active:opacity-70"
+        style={{ minHeight: minTouchTarget, minWidth: minTouchTarget }}
+        className="flex-row items-center gap-1 self-start active:opacity-70"
       >
-        <Text className="flex-shrink text-3xl font-bold text-content dark:text-content-dark">
+        <Text
+          numberOfLines={2}
+          className="flex-shrink text-xl font-bold text-content dark:text-content-dark"
+        >
           {active.community.name}
         </Text>
-        <Text className="text-2xl font-bold text-muted dark:text-muted-dark">▾</Text>
+        <Icon name="expandMore" color="textMuted" />
       </Pressable>
 
       <PickerDialog

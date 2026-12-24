@@ -8,23 +8,18 @@ import type { CatalogProductsById } from '@/features/catalog'
 import { useCatalogProducts } from '@/features/catalog'
 import type { Membership } from '@/features/community'
 import {
-  CommunitySwitcher,
-  JoinCodeCard,
+  CommunityHeader,
   PinReminderCard,
   useActiveCommunityStore,
-  useActiveMembershipSync,
-  useMyCommunities,
-  useOpenCommunity,
   useViewers,
   ViewersLine,
 } from '@/features/community'
-import { usePushNotifications } from '@/features/notifications'
+import { useConnectionState } from '@/shared/hooks/use-connection-state'
 import { useFailureMessage } from '@/shared/hooks/use-failure-message'
-import { useSyncStatus } from '@/shared/hooks/use-sync-status'
 import { BuildTag } from '@/shared/ui/BuildTag'
 import { Button } from '@/shared/ui/Button'
-import { OfflineBanner } from '@/shared/ui/OfflineBanner'
-import { RealtimeStatus } from '@/shared/ui/RealtimeStatus'
+import { IconButton } from '@/shared/ui/IconButton'
+import { StatusStrip } from '@/shared/ui/StatusStrip'
 import { usePalette } from '@/theme'
 
 import type { Item } from '../../domain/item'
@@ -58,22 +53,7 @@ export function ItemsScreen() {
     return <Redirect href="/" />
   }
 
-  return <ActiveList membership={membership} />
-}
-
-function ActiveList({ membership }: { membership: Membership }) {
-  const activeCommunityId = membership.community.id
-  const { data: mine } = useMyCommunities()
-  const openCommunity = useOpenCommunity()
-  const pushCommunityIds = useMemo(
-    () => [...new Set([activeCommunityId, ...(mine ?? []).map((m) => m.community.id)])].sort(),
-    [activeCommunityId, mine],
-  )
-
-  useActiveMembershipSync()
-  usePushNotifications(pushCommunityIds, openCommunity)
-
-  return <ItemsView key={activeCommunityId} membership={membership} />
+  return <ItemsView key={membership.community.id} membership={membership} />
 }
 
 function ItemsView({ membership }: { membership: Membership }) {
@@ -87,10 +67,10 @@ function ItemsView({ membership }: { membership: Membership }) {
     isError,
     isPaused,
     error,
+    failureReason,
     isFetching,
     refetch,
   } = useItems(community.id)
-  const { online, pendingChanges } = useSyncStatus()
   const failureMessage = useFailureMessage()
   const addItem = useAddItem(community.id)
   const togglePurchased = useTogglePurchased(community.id)
@@ -104,7 +84,12 @@ function ItemsView({ membership }: { membership: Membership }) {
       ? editItem.variables.itemId
       : null
 
-  const realtimeStatus = useItemsRealtime(community.id)
+  const channel = useItemsRealtime(community.id)
+  const connection = useConnectionState({
+    channel,
+    loading: isFetching,
+    loadError: error ?? failureReason,
+  })
   const viewers = useViewers(community.id, username)
   const { exportPdf, isExporting } = useExportListPdf({
     communityName: community.name,
@@ -162,7 +147,25 @@ function ItemsView({ membership }: { membership: Membership }) {
   )
 
   return (
-    <SafeAreaView className="flex-1 bg-background dark:bg-background-dark">
+    <SafeAreaView
+      edges={['top', 'left', 'right']}
+      className="flex-1 bg-background dark:bg-background-dark"
+    >
+      <CommunityHeader
+        active={membership}
+        action={
+          <IconButton
+            icon="pdf"
+            onPress={() => void exportPdf()}
+            loading={isExporting}
+            disabled={isLoading || (items?.length ?? 0) === 0}
+            accessibilityLabel={t('items.pdf.share')}
+            accessibilityHint={t('items.pdf.buttonHint')}
+          />
+        }
+      />
+      <StatusStrip status={connection.status} code={connection.code} />
+
       <SectionList
         sections={sections}
         keyExtractor={(item) => item.id}
@@ -187,64 +190,7 @@ function ItemsView({ membership }: { membership: Membership }) {
         }
         ListHeaderComponent={
           <View className="gap-4 pb-2">
-            <View className="flex-row items-start justify-between gap-2">
-              <View className="flex-1 gap-1">
-                <CommunitySwitcher active={membership} />
-                <Text className="text-base text-muted dark:text-muted-dark">
-                  {t('list.signedInAs', { username })}
-                </Text>
-              </View>
-              <View className="flex-row flex-wrap items-center justify-end gap-2">
-                <Button
-                  label={t('items.shoppingMode.button')}
-                  onPress={() => router.push('/shopping-mode' as never)}
-                  size="sm"
-                  fullWidth={false}
-                  accessibilityHint={t('items.shoppingMode.buttonHint')}
-                />
-                <Button
-                  label={t('mealPlanner.menuButton')}
-                  onPress={() => router.push('/meal-planner' as never)}
-                  variant="secondary"
-                  size="sm"
-                  fullWidth={false}
-                  accessibilityHint={t('mealPlanner.title')}
-                />
-                <Button
-                  label={t('recipes.screenTitle')}
-                  onPress={() => router.push('/recipes' as never)}
-                  variant="secondary"
-                  size="sm"
-                  fullWidth={false}
-                  accessibilityHint={t('recipes.screenTitle')}
-                />
-                <Button
-                  label={t('items.pdf.button')}
-                  onPress={() => void exportPdf()}
-                  variant="secondary"
-                  size="sm"
-                  fullWidth={false}
-                  loading={isExporting}
-                  disabled={isLoading || (items?.length ?? 0) === 0}
-                  accessibilityHint={t('items.pdf.buttonHint')}
-                />
-                <Button
-                  label={t('expenses.listButton')}
-                  onPress={() => router.push('/expenses')}
-                  variant="secondary"
-                  size="sm"
-                  fullWidth={false}
-                  accessibilityHint={t('expenses.screenTitle')}
-                />
-              </View>
-            </View>
-            <ViewersLine names={viewers} />
-
-            {online ? (
-              <RealtimeStatus status={realtimeStatus} />
-            ) : (
-              <OfflineBanner pendingChanges={pendingChanges} />
-            )}
+            {connection.status === 'offline' ? null : <ViewersLine names={viewers} />}
 
             <AddItemBar onAdd={(input) => addItem.mutate(input)} />
 
@@ -272,7 +218,7 @@ function ItemsView({ membership }: { membership: Membership }) {
                       style={{
                         fontSize: 12,
                         fontWeight: '600',
-                        color: !groupByAisle ? '#FFFFFF' : palette.textMuted,
+                        color: !groupByAisle ? palette.onPrimary : palette.textMuted,
                       }}
                     >
                       {t('items.grouping.standard')}
@@ -293,7 +239,7 @@ function ItemsView({ membership }: { membership: Membership }) {
                       style={{
                         fontSize: 12,
                         fontWeight: '600',
-                        color: groupByAisle ? '#FFFFFF' : palette.textMuted,
+                        color: groupByAisle ? palette.onPrimary : palette.textMuted,
                       }}
                     >
                       {t('items.grouping.byAisle')}
@@ -318,8 +264,13 @@ function ItemsView({ membership }: { membership: Membership }) {
           )
         }
         ListFooterComponent={
-          <View className="mt-4 gap-2 border-t border-line pt-4 dark:border-line-dark">
-            <JoinCodeCard communityId={community.id} communityName={community.name} />
+          <View className="mt-2 gap-4">
+            <Button
+              label={t('items.shoppingMode.button')}
+              onPress={() => router.push('/shopping-mode')}
+              variant="secondary"
+              accessibilityHint={t('items.shoppingMode.buttonHint')}
+            />
             <BuildTag />
           </View>
         }

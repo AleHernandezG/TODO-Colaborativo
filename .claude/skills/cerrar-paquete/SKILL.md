@@ -49,13 +49,12 @@ Cada hallazgo se arregla o se apunta como pendiente en el bloque «Estado» del 
 «Después: T-xx» si lo recoge otro paquete o «Se queda:» con el motivo si no se va a hacer. Un
 hallazgo que no compartes se discute con Alejandro, no se ignora en silencio.
 
-## 3. El Android real
+## 3. La prueba en el emulador
 
-Un paquete no está terminado porque compile. El guion de `fase-N.md` se recorre en el móvil con el
-APK del perfil `preview` o con el update publicado, comprobando antes la versión en el pie de la
-lista. Si el móvil está conectado, lo recorre la sesión por `adb` y Maestro (skill
-`probar-en-android`), empezando por la `versionName` instalada. Si lo que cambió es sincronización,
-con dos móviles. Si no se ha recorrido, el paquete no se cierra: se dice y se apunta en «Estado».
+Un paquete no está terminado porque compile. El guion de `fase-N.md` lo recorre la sesión en el
+emulador `agora-movil`, por `adb` y Maestro (skill `probar-en-android`), con el APK del perfil
+`preview` y el update publicado, comprobando antes la `versionName` y el pie de la lista. Si lo que
+cambió es sincronización, con dos emuladores. Si no se ha recorrido, el paquete no se cierra: se dice y se apunta en «Estado».
 
 ## 4. La documentación
 

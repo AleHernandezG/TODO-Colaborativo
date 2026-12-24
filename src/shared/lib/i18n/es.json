@@ -8,7 +8,19 @@
   "common": {
     "cancel": "Cancelar",
     "undo": "Deshacer",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "close": "Cerrar",
+    "loading": "Cargando…"
+  },
+  "tabs": {
+    "list": "Lista",
+    "expenses": "Gastos"
+  },
+  "connection": {
+    "offline": "Sin conexión. Lo que cambies se enviará al recuperarla.",
+    "checking": "Comprobando la conexión con el servidor.",
+    "unreachable": "No se llega al servidor. Lo que cambies ahora puede no llegar.",
+    "channelDown": "Los cambios de los demás no llegan solos. Tira hacia abajo para actualizar."
   },
   "session": {
     "starting": "Preparando la app",
@@ -51,7 +63,6 @@
     }
   },
   "list": {
-    "signedInAs": "Estás dentro como {{username}}",
     "joinCodeLabel": "Código para invitar",
     "joinCodeAccessible": "Código para invitar: {{code}}",
     "joinCodeHint": "Pásaselo a quien quieras que comparta la lista.",
@@ -61,12 +72,14 @@
     "joinCodeExpired": "Caducado. Genera uno nuevo para poder invitar.",
     "joinCodeLoading": "Cargando el código…",
     "joinCodeUnavailable": "No se pudo cargar el código. Tira hacia abajo para reintentar.",
+    "joinCodeOffline": "Sin conexión. El código sale al recuperarla.",
     "rotate": {
       "action": "Generar código nuevo",
       "actionHint": "Cambia el código de invitación de esta lista",
       "title": "¿Generar un código nuevo?",
       "body": "El código de ahora deja de valer al instante. Quien ya está en la lista sigue dentro; quien tenga el viejo y no haya entrado, tendrá que pedirte el nuevo.",
       "confirm": "Generar",
+      "pending": "Generando…",
       "done": "Código nuevo generado",
       "failed": "No se pudo generar un código nuevo. Inténtalo otra vez."
     },
@@ -77,14 +90,7 @@
     "shareCodeHint": "Abre el menú de compartir del móvil",
     "shareMessage": "Entra en mi lista de la compra «{{name}}» con el código {{code}}",
     "shareFailed": "No se pudo compartir el código.",
-    "realtime": {
-      "connecting": "Conectando para ver los cambios al momento…",
-      "disconnected": "Los cambios de los demás no llegan solos. Tira hacia abajo para actualizar."
-    },
     "offline": {
-      "viewingCached": "Sin conexión. Estás viendo la última lista guardada.",
-      "pending_one": "Sin conexión. Un cambio se guardará al recuperarla.",
-      "pending_other": "Sin conexión. {{count}} cambios se guardarán al recuperarla.",
       "noList": "Sin conexión y todavía no hay ninguna lista guardada en este móvil."
     },
     "viewers": {
@@ -92,11 +98,14 @@
       "viewing_other": "{{names}} están viendo la lista",
       "andMore_one": "{{names}} y otra persona están viendo la lista",
       "andMore_other": "{{names}} y otras {{count}} personas están viendo la lista"
-    }
+    },
+    "joinCodeMayHaveChanged": "Puede haber cambiado",
+    "shareCodeOf": "Compartir el código de {{name}}",
+    "copyCodeOf": "Copiar el código de {{name}}"
   },
   "lists": {
     "title": "Tus listas",
-    "switcher": "Lista {{name}}",
+    "switcher": "{{name}}, lista actual. Cambiar de lista",
     "switcherHint": "Abre tus listas para cambiar de una a otra",
     "option": "{{name}}, entras como {{username}}",
     "optionHint": "Abre esta lista",
@@ -172,7 +181,6 @@
       "queuedFailed": "Un cambio que estaba pendiente no se pudo guardar. Revisa la lista."
     },
     "pdf": {
-      "button": "PDF",
       "buttonHint": "Genera un documento PDF con la lista de la compra y lo comparte",
       "docTitle": "Lista de la compra",
       "shareTitle": "Lista de la compra: {{name}}",
@@ -181,10 +189,11 @@
       "totalSummary": "Total de artículos",
       "emptyList": "No hay artículos en la lista para exportar.",
       "sharingUnavailable": "La opción de compartir no está disponible en este dispositivo.",
-      "error": "No se pudo generar o compartir el PDF. Inténtalo otra vez."
+      "error": "No se pudo generar o compartir el PDF. Inténtalo otra vez.",
+      "share": "Compartir la lista en PDF"
     },
     "shoppingMode": {
-      "button": "🛒 Modo Compra",
+      "button": "Ir a comprar",
       "buttonHint": "Abre el modo supermercado con pantalla encendida y vista optimizada para la tienda"
     },
     "grouping": {
@@ -208,6 +217,10 @@
       "cleaning_home": "Limpieza del Hogar",
       "personal_care": "Cuidado Personal",
       "other": "Otros / Varios"
+    },
+    "row": {
+      "checkHint": "Lo marca como comprado",
+      "uncheckHint": "Lo devuelve a pendientes"
     }
   },
   "shoppingMode": {
@@ -266,8 +279,6 @@
     "accessibleWithUpdate": "Versión {{version}}, actualización {{updateId}}"
   },
   "expenses": {
-    "screenTitle": "Reparto de gastos",
-    "backToList": "Lista",
     "addExpenseButton": "Añadir gasto",
     "totalSpent": "Gasto total de la lista",
     "myBalance": "Mi balance",
@@ -329,7 +340,6 @@
     "yesterday": "Ayer",
     "unknownDate": "Sin fecha",
     "settlementKind": "Liquidación",
-    "listButton": "Gastos",
     "errors": {
       "descriptionRequired": "Indica un concepto para el gasto.",
       "invalidAmount": "Introduce un importe válido mayor que 0.",
@@ -345,8 +355,6 @@
     "back": "Volver",
     "loading": "Cargando los miembros…",
     "loadError": "No se pudieron cargar los miembros.",
-    "manageButton": "Gestionar miembros",
-    "manageHint": "Ver y gestionar quién forma parte de la lista",
     "badgeYou": "Tú",
     "badgeAdmin": "Admin",
     "badgeGuest": "Invitado",
@@ -420,7 +428,8 @@
         "timeout": "No sabemos si el cambio llegó. Si al repetir te dice que el PIN no coincide o que ya tienes uno, ya vale el nuevo.",
         "failed": "No se pudo cambiar el PIN."
       }
-    }
+    },
+    "open": "Miembros y código de invitación"
   },
   "notifications": {
     "itemAddedTitle": "Nuevo artículo en la lista",
@@ -494,8 +503,8 @@
     }
   },
   "mealPlanner": {
-    "title": "Menú semanal",
     "menuButton": "Menú",
+    "title": "Menú semanal",
     "previousWeek": "Semana anterior",
     "nextWeek": "Semana siguiente",
     "goToCurrentWeek": "Volver a esta semana",

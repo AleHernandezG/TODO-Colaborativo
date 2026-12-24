@@ -19,22 +19,19 @@ tags:
 - hideKeyboard
 - tapOn: 'Crear la lista'
 - extendedWaitUntil:
-    visible: 'Lista E2E PIN cambiar'
+    visible: 'E2E PIN cambiar, lista actual.*'
     timeout: 20000
 - assertNotVisible:
     id: 'pin-reminder'
 
-- scrollUntilVisible:
-    element:
-      text: '.*[A-Z2-9]{3}-[A-Z2-9]{4}.*'
-    timeout: 20000
+- tapOn: 'Miembros y código de invitación'
+- extendedWaitUntil:
+    visible: 'Código para invitar: .*'
+    timeout: 15000
 - copyTextFrom:
-    text: '.*[A-Z2-9]{3}-[A-Z2-9]{4}.*'
+    text: 'Código para invitar: .*'
 - evalScript: ${output.joinCode = maestro.copiedText.replace(/[^A-Z0-9-]/g, '').slice(-8)}
 
-- scrollUntilVisible:
-    element: 'Gestionar miembros'
-- tapOn: 'Gestionar miembros'
 - tapOn: 'Tu PIN'
 - extendedWaitUntil:
     visible:
@@ -87,7 +84,7 @@ tags:
 - hideKeyboard
 - tapOn: 'Entrar en la lista'
 - extendedWaitUntil:
-    visible: 'Lista E2E PIN cambiar'
+    visible: 'E2E PIN cambiar, lista actual.*'
     timeout: 20000
 
 - launchApp:
@@ -103,7 +100,7 @@ tags:
 - hideKeyboard
 - tapOn: 'Entrar en la lista'
 - extendedWaitUntil:
-    visible: 'Lista E2E PIN cambiar'
+    visible: 'E2E PIN cambiar, lista actual.*'
     timeout: 20000
 
 - launchApp:
@@ -119,11 +116,9 @@ tags:
 - hideKeyboard
 - tapOn: 'Entrar en la lista'
 - extendedWaitUntil:
-    visible: 'Lista E2E PIN cambiar'
+    visible: 'E2E PIN cambiar, lista actual.*'
     timeout: 20000
-- scrollUntilVisible:
-    element: 'Gestionar miembros'
-- tapOn: 'Gestionar miembros'
+- tapOn: 'Miembros y código de invitación'
 - extendedWaitUntil:
     visible: 'Restablecer el PIN de Bea'
     timeout: 15000
@@ -155,7 +150,7 @@ tags:
 - hideKeyboard
 - tapOn: 'Entrar en la lista'
 - extendedWaitUntil:
-    visible: 'Lista E2E PIN cambiar'
+    visible: 'E2E PIN cambiar, lista actual.*'
     timeout: 20000
 - scrollUntilVisible:
     element:

@@ -385,7 +385,7 @@ migraciones no se han podido confirmar una a una.
 | 1.º   | 3 y 4. Aplicar las dos migraciones            | Escritas y revisadas, **sin aplicar**                     |
 | 2.º   | 6. Pantalla del PIN y migración B             | Sin empezar. Va antes que el 5                            |
 | 3.º   | 5. Updates por aire y aviso de versión        | Sin empezar                                               |
-| 4.º   | 7. Realtime duplicado y navegación            | Sin empezar                                               |
+| 4.º   | 7. Realtime duplicado y navegación            | Puntos 1 a 3 hechos en el T-15 y 4 a 6 en el T-16.3; queda el 7 |
 | 5.º   | 8. Mutaciones, i18n y accesibilidad           | Sin empezar                                               |
 | 6.º   | 9. Cobertura                                  | Sin empezar                                               |
 | 7.º   | 10. Cierre: documentación y dispositivo       | Sin empezar                                               |
@@ -636,6 +636,10 @@ bloqueo) y docs/guias/despliegue.md al día. No hagas commit, push, build ni upd
 ### Incremento 7. Realtime duplicado y navegación
 
 Agente: `architecture-guard`.
+
+Los puntos 4, 5 y 6 los hizo el T-16.3 el 2026-12-24 (`docs/phases/fase-16.md`, incremento 3), con
+`useGoToTab` en lugar de `useGoToList`. De `RecipeDetailScreen`, en el 4, queda el
+`push('/list')`: ya no tiene ruta que la monte, y se arregla si vuelve.
 
 ```
 Vas a arreglar un fallo de Realtime que puede lanzar una excepción al abrir la pantalla de gastos,

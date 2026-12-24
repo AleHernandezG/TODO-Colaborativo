@@ -112,15 +112,15 @@ Escala de Tailwind, en múltiplos de 4. Lo habitual: `gap-2` entre elementos de 
 `gap-3` entre pulsables y entre filas o bloques, `p-4` de relleno de tarjeta, `px-4` de margen lateral de pantalla. Los medios
 pasos (`0.5`, `1.5`) solo para ajustar un chip o una insignia.
 
-| Token de `@/theme`      | Valor       | Para qué                                                  |
-| ----------------------- | ----------- | --------------------------------------------------------- |
-| `minTouchTarget`        | 48          | Alto y ancho mínimos de todo lo que se pulsa              |
-| `rowMinHeight.default`  | 56          | Fila de lista, de miembros, de gastos y opción de diálogo |
-| `rowMinHeight.shopping` | 64          | Fila del modo supermercado (RF-16 pide al menos 60)       |
-| `iconSize`              | 24          | Todos los iconos. No crece con la letra                   |
+| Token de `@/theme`      | Valor | Para qué                                                  |
+| ----------------------- | ----- | --------------------------------------------------------- |
+| `minTouchTarget`        | 48    | Alto y ancho mínimos de todo lo que se pulsa              |
+| `rowMinHeight.default`  | 56    | Fila de lista, de miembros, de gastos y opción de diálogo |
+| `rowMinHeight.shopping` | 64    | Fila del modo supermercado (RF-16 pide al menos 60)       |
+| `iconSize`              | 24    | Todos los iconos. No crece con la letra                   |
 
 `minTouchTarget` subió de 44 a 48 en el incremento 6 del T-15 (P-02). `iconSize`, `rowMinHeight` y
-`tabLabelSize` ya están en `tokens.js`, y el T-16.3 los exporta desde `@/theme`. Entre dos
+`tabLabelSize` se importan desde `@/theme` desde el T-16.3. Entre dos
 pulsables hay 8 dp como mínimo, y eso es `gap-3`: en nativo NativeWind toma 1 rem = 14, así que
 `gap-2` da 7 dp y no llega (medido en el POCO, [P-07](docs/plan/PREGUNTAS.md#p-07--gap-2-da-7-dp-en-android)).
 Si el dibujo es más pequeño que 48, crece el área con `hitSlop`, no el dibujo.
@@ -136,25 +136,26 @@ lista.
 
 Cómo se llega a cada cosa, en toques desde una pestaña:
 
-| Destino                         | Desde                                      | Toques |
-| ------------------------------- | ------------------------------------------ | ------ |
-| Miembros y código de invitación | Icono de la cabecera, en las dos pestañas  | 1      |
-| PDF de la lista                 | Icono de la cabecera, solo en Lista        | 1      |
-| Modo supermercado               | «Ir a comprar», en la `ActionBar` de Lista | 1      |
-| Otra lista, crear o unirse      | El título de la cabecera abre el selector  | 2      |
-| Tu PIN                          | Miembros, en tu fila                       | 2      |
-| Opciones de un miembro          | Miembros, el control de su fila            | 2      |
-| Nuevo gasto y Todos los gastos  | Gastos                                     | 1      |
-| Un gasto                        | Gastos, su fila; uno antiguo, desde Todos  | 1 o 2  |
-| Editar un artículo              | Lista, la fila fuera del checkbox          | 1      |
+| Destino                         | Desde                                     | Toques |
+| ------------------------------- | ----------------------------------------- | ------ |
+| Miembros y código de invitación | Icono de la cabecera, en las dos pestañas | 1      |
+| PDF de la lista                 | Icono de la cabecera, solo en Lista       | 1      |
+| Modo supermercado               | «Ir a comprar», la última fila de Lista   | 1      |
+| Otra lista, crear o unirse      | El título de la cabecera abre el selector | 2      |
+| Tu PIN                          | Miembros, en tu fila                      | 2      |
+| Opciones de un miembro          | Miembros, el control de su fila           | 2      |
+| Nuevo gasto y Todos los gastos  | Gastos                                    | 1      |
+| Un gasto                        | Gastos, su fila; uno antiguo, desde Todos | 1 o 2  |
+| Editar un artículo              | Lista, la fila fuera del checkbox         | 1      |
 
 «Toques» es lo que cuesta llegar a la pantalla o al diálogo, no terminar lo que se hace en él.
 
 Cambiar de lista no navega: quien está en Gastos sigue en Gastos de la otra lista.
 
 La barra usa los tokens: fondo `surface`, indicador `primary` y el icono activo en `on-primary`. El
-alto y el indicador los dibuja Android. Con dos pestañas cada etiqueta tiene unos 196 dp y cabe al
-200 %; si en un móvil se cortara, ADR-0028 dice cómo se cambia a la barra en JS.
+alto y el indicador los dibuja Android: unos 105 dp al 100 % y 119 al 200 %, contando la zona de
+gestos (medido en el emulador el 2026-12-24). Las dos etiquetas se ven enteras al 200 %; si en un
+móvil se cortaran, ADR-0028 dice cómo se cambia a la barra en JS.
 
 ## Cabecera
 
@@ -181,12 +182,12 @@ Lo que se pinta sale de `src/shared/ui`. Una pantalla no dibuja su propio botón
 
 | Componente                                                                          | Qué es                                                                                                | Lo crea |
 | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------- |
-| `AppHeader`                                                                         | Cabecera de las pestañas, arriba                                                                      | T-16.3  |
+| `AppHeader`                                                                         | Cabecera de las pestañas, arriba                                                                      | ya está |
 | `ScreenHeader`                                                                      | Cabecera de lo que se abre encima                                                                     | ya está |
 | `ActionBar`                                                                         | La acción principal abajo, a todo el ancho, separada por `border-line`. Sube con el teclado           | ya está |
-| `StatusStrip`                                                                       | La franja de conexión bajo la cabecera. Sustituye a `OfflineBanner` y `RealtimeStatus`                | T-16.3  |
-| `Icon`                                                                              | Un icono de Material Symbols, por `expo-symbols`, a `iconSize`                                        | T-16.3  |
-| `IconButton`                                                                        | Un `Icon` en un área de 48 × 48, `rounded-full`, con `accessibilityLabel` obligatorio                 | T-16.3  |
+| `StatusStrip`                                                                       | La franja de conexión bajo la cabecera. Sustituye a `OfflineBanner` y `RealtimeStatus`                | ya está |
+| `Icon`                                                                              | Un icono de Material Symbols, por `expo-symbols`, a `iconSize`                                        | ya está |
+| `IconButton`                                                                        | Un `Icon` en un área de 48 × 48, `rounded-full`, con `accessibilityLabel` obligatorio                 | ya está |
 | `ListRow`                                                                           | Fila de `rowMinHeight`, con hueco a la izquierda, dos líneas y hueco a la derecha                     | T-16.4  |
 | `EmptyState`                                                                        | Una frase que dice qué hacer y una acción debajo                                                      | T-16.4  |
 | `ErrorState`                                                                        | Lo mismo para un fallo de carga, con el código entre paréntesis                                       | T-16.4  |
@@ -218,8 +219,8 @@ una pantalla, el contenido hace scroll y la `ActionBar` se queda fija.
   Mientras se escribe no sale nada debajo: se añade lo que se escribe (ADR-0030). Si un artículo
   viejo enlazado al catálogo enseña precio, va con «orientativo» y su antigüedad, y si un dato
   viene de Open Food Facts, su atribución va visible en la pantalla que lo enseña.
-- La `ActionBar` sube con el teclado, así que Guardar siempre se ve. «Ir a comprar» se esconde
-  mientras se escribe.
+- La `ActionBar` sube con el teclado, así que Guardar siempre se ve. En Lista no hay: «Ir a comprar»
+  es la última fila.
 - La barra de pestañas queda debajo del teclado, como hace Android por defecto.
 - El teclado es el que pide el dato: numérico para un importe o un PIN.
 
@@ -230,11 +231,18 @@ encola (ADR-0009). La `StatusStrip` va bajo la cabecera, en las dos pestañas y 
 encima, empuja el contenido en vez de taparlo y es región viva para TalkBack. Siempre en el mismo
 sitio:
 
-| Cuándo                                 | Qué dice                                                                           |
-| -------------------------------------- | ---------------------------------------------------------------------------------- |
-| Sin red                                | «Sin conexión. Lo que cambies se enviará al recuperarla.»                          |
-| Pasados 2 s sin respuesta del servidor | «Comprobando la conexión. Puedes seguir: lo que cambies se enviará cuando llegue.» |
-| A los ~12 s, servidor inalcanzable     | «No se llega al servidor. Lo que cambies se enviará cuando responda.» y el código  |
+| Cuándo                                 | Qué dice                                                                                  |
+| -------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Sin red                                | «Sin conexión. Lo que cambies se enviará al recuperarla.»                                 |
+| Pasados 2 s sin respuesta del servidor | «Comprobando la conexión con el servidor.»                                                |
+| A los ~12 s, servidor inalcanzable     | «No se llega al servidor. Lo que cambies ahora puede no llegar.» y el código              |
+| A los ~12 s, solo falla Realtime       | «Los cambios de los demás no llegan solos. Tira hacia abajo para actualizar.» y el código |
+
+Solo se promete el envío sin red, que es cuando el cambio entra en la cola. Con red y el servidor
+caído la mutación falla, se deshace y no se reenvía.
+
+«Inalcanzable» es una carga que falla, con su código, o una que lleva más de 12 s sin terminar, con
+el código `timeout`. Lo decide `useConnectionState`.
 
 Nada de esto dice «guardado», «sincronizado» ni «al día» (regla 6), y el aviso de una mutación
 encolada tampoco: «Leche entera: se enviará al recuperar la conexión». El tiempo de espera de las
@@ -309,7 +317,7 @@ fuente que ya está en el árbol, sin código nativo (ADR-0028). Los que usa la 
 | Opciones de una fila                       | `more_vert`      |
 | Ir a comprar                               | `shopping_cart`  |
 | Sin conexión                               | `cloud_off`      |
-| Comprobando                                | `sync`           |
+| Comprobando, y Realtime caído              | `sync`           |
 | Servidor inalcanzable                      | `error`          |
 | Copiar                                     | `content_copy`   |
 | Compartir                                  | `share`          |
@@ -348,7 +356,7 @@ En la Lista:
    desmarca el artículo; Editar y Borrar van como acciones personalizadas
    (`accessibilityActions`), que TalkBack ofrece en su menú.
 6. «Comprados, 4, plegado».
-7. «Ir a comprar».
+7. «Ir a comprar», la última fila.
 8. La barra nativa: «Lista, pestaña 1 de 2, seleccionada».
 
 El resto de pantallas sigue el mismo principio: cabecera, franja, contenido en orden de lectura,
@@ -371,9 +379,9 @@ Lo que se dibujó al 200 % en los bocetos y lo que manda cuando no cabe:
 - El contenido hace scroll y la `ActionBar` se queda fija abajo.
 - Los chips, los botones de una tarjeta y los campos Cantidad y Unidad bajan a otra línea.
 - La inicial de un avatar crece con la letra: el círculo es un mínimo, no un tamaño fijo.
-- En la Lista con la franja encendida quedan a la vista poco más de un artículo. El T-16.3 lo mide
-  en el POCO; si no caben dos, «Ir a comprar» deja la `ActionBar` y pasa a ser la última fila de la
-  lista.
+- En la Lista con la franja encendida, «Ir a comprar» en la `ActionBar` dejaba ver un solo artículo
+  entero. Por eso es la última fila de la lista: así se ven dos y parte del tercero (emulador,
+  2026-12-24).
 
 ## Movimiento
 

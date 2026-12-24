@@ -3,13 +3,16 @@ import { MD3DarkTheme, MD3LightTheme } from 'react-native-paper'
 
 import tokens from './tokens'
 
-export const { colors, radius, minTouchTarget } = tokens as {
+export const { colors, radius, minTouchTarget, iconSize, rowMinHeight, tabLabelSize } = tokens as {
   colors: {
     light: ThemeColors
     dark: ThemeColors
   }
   radius: Record<'sm' | 'md' | 'lg' | 'full', number>
   minTouchTarget: number
+  iconSize: number
+  rowMinHeight: Record<'default' | 'shopping', number>
+  tabLabelSize: number
 }
 
 export type ThemeColors = {

@@ -19,15 +19,15 @@ tags:
 - hideKeyboard
 - tapOn: 'Crear la lista'
 - extendedWaitUntil:
-    visible: 'Lista E2E PIN'
+    visible: 'E2E PIN, lista actual.*'
     timeout: 20000
 
-- scrollUntilVisible:
-    element:
-      text: '.*[A-Z2-9]{3}-[A-Z2-9]{4}.*'
-    timeout: 20000
+- tapOn: 'Miembros y código de invitación'
+- extendedWaitUntil:
+    visible: 'Código para invitar: .*'
+    timeout: 15000
 - copyTextFrom:
-    text: '.*[A-Z2-9]{3}-[A-Z2-9]{4}.*'
+    text: 'Código para invitar: .*'
 - evalScript: ${output.joinCode = maestro.copiedText.replace(/[^A-Z0-9-]/g, '').slice(-8)}
 
 - launchApp:
@@ -43,7 +43,7 @@ tags:
 - hideKeyboard
 - tapOn: 'Entrar en la lista'
 - extendedWaitUntil:
-    visible: 'Lista E2E PIN'
+    visible: 'E2E PIN, lista actual.*'
     timeout: 20000
 
 - launchApp:
@@ -59,11 +59,14 @@ tags:
 - hideKeyboard
 - tapOn: 'Entrar en la lista'
 - extendedWaitUntil:
-    visible: 'Lista E2E PIN'
+    visible: 'E2E PIN, lista actual.*'
     timeout: 20000
-- scrollUntilVisible:
-    element: 'Gestionar miembros'
-- tapOn: 'Gestionar miembros'
+- tapOn: 'E2E PIN, lista actual.*'
+- extendedWaitUntil:
+    visible: '.*Como Ana.*'
+    timeout: 15000
+- back
+- tapOn: 'Miembros y código de invitación'
 - extendedWaitUntil:
     visible: 'Bea'
     timeout: 15000
@@ -85,7 +88,7 @@ tags:
 - extendedWaitUntil:
     visible: 'Ese nombre ya tiene PIN y no es este.*'
     timeout: 20000
-- assertNotVisible: 'Lista E2E PIN'
+- assertNotVisible: 'E2E PIN, lista actual.*'
 
 - back
 - assertVisible: 'Tengo un código'

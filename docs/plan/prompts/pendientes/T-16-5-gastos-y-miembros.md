@@ -14,11 +14,16 @@ Lo que se encuentra:
 - Gastos ya es una pestaña (incremento 3), con AppHeader y la StatusStrip. Miembros ya tiene el
   código arriba, y su fila propia ya lleva «Tu PIN», que abre /members/pin del incremento 6 del
   T-15. Ni la pestaña ni el PIN se rehacen: se comprueba que encajan.
+- Miembros sigue con la cabecera vieja y sin StatusStrip: pasa a ScreenHeader y la franja aquí.
+- Sin red y sin gastos, con la lista vacía ya guardada, Gastos dice que no hay copia guardada. Es
+  anterior al T-16: el aviso solo vale con `isPaused` y `data` sin definir. Se arregla aquí.
 - ListRow, EmptyState y ErrorState del incremento 4, y ScreenHeader y ActionBar del 6 del T-15.
 - Absorbe del bloque 3 del incremento 8 de la auditoría lo de MembersScreen (confunde un error con
   «vacío»), y del bloque 2 los mensajes concatenados de MembersScreen, AddGuestDialog y
   ConfirmRemoveMemberDialog, que pasan a interpolados aquí aunque la pantalla no cambie sus
   textos.
+- La etiqueta «Admin» de Miembros sale en negro sobre casi negro en oscuro: `MembersScreen` usa
+  `accent` y `accent-dark`, que no existen en los tokens. Visto en el T-16.3. Se arregla aquí.
 - No absorbe las mutaciones de miembros (use-set-member-admin, use-remove-member, use-add-guest),
   que siguen en el incremento 8 del T-15.
 
@@ -116,9 +121,10 @@ Orden de trabajo:
      pr-review-toolkit:silent-failure-hunter si tocaste un estado de error. Uno detrás de otro
   4. npm run test:realtime contra el real: 18/18 o el recuento que dejó el arreglo de Gastos
   5. Me das la orden de eas update o de build, según la versión del pie. Lo lanzo yo
-  6. La prueba en el POCO con probar-en-android: el script de inspección con la letra al 100 % y al
+  6. La prueba en el emulador agora-movil con probar-en-android: el script de inspección con la letra al 100 % y al
      máximo, en claro y oscuro; un gasto con red y sin ella, cerrar la app y abrirla; Miembros
-     encima de Gastos y atrás; añadir y quitar un invitado; TalkBack en el balance
+     encima de Gastos y atrás; añadir y quitar un invitado; un gasto creado en agora-movil que
+     aparece solo en agora-tableta; TalkBack en el balance
   7. qa-runner y, el último, revisor-documentacion
 
 Documentación que cambia:
@@ -128,7 +134,7 @@ Documentación que cambia:
 Terminado cuando:
   - el script de inspección no marca nada en estas pantallas, o lo que marque está explicado
   - el test de diseño no tiene excepciones en expenses ni en la parte de miembros
-  - test:realtime con su recuento y el guion de arriba en el POCO con capturas
+  - test:realtime con su recuento y el guion de arriba en el emulador con capturas
   - npm run typecheck limpio, npm run lint con 0 errores, npm test en verde con la cobertura de
     jest.config.js, y los recuentos apuntados
 
@@ -138,5 +144,5 @@ Al terminar: git status, qué entra en el commit, qué no y por qué, el mensaje
 
 ## Lo que este prompt da por sentado
 
-- Que el arreglo de Gastos y el incremento 6 del T-15 están hechos y en el POCO.
+- Que el arreglo de Gastos y el incremento 6 del T-15 están hechos y publicados con `eas update`.
 - Que el `.env` con las claves de Realtime está en el ordenador donde se lance `test:realtime`.

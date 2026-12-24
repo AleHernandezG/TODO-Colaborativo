@@ -70,7 +70,7 @@ console.log(
 console.log(
   `${targets.reduce((sum, { id }) => sum + countPhotos(id), 0)} fotos. Quedarían ${communities.length - targets.length} listas.`,
 )
-if (keep) console.log(`Se conserva «${keep.name}» ${keep.id}, la más reciente: es la del POCO.`)
+if (keep) console.log(`Se conserva «${keep.name}» ${keep.id}, la más reciente.`)
 
 const shared = findSharedWithRealLists(
   targets.map(({ id }) => id),

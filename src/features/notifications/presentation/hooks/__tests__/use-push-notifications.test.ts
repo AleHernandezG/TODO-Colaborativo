@@ -4,8 +4,7 @@ import * as Notifications from 'expo-notifications'
 import { supabaseNotificationsRepository } from '../../../data/supabase-notifications-repository'
 import { usePushNotifications } from '../use-push-notifications'
 
-const mockPush = jest.fn()
-const mockRouter = { push: mockPush }
+const mockGoToTab = jest.fn()
 
 jest.mock('../../../data/supabase-notifications-repository', () => ({
   supabaseNotificationsRepository: {
@@ -13,8 +12,8 @@ jest.mock('../../../data/supabase-notifications-repository', () => ({
   },
 }))
 
-jest.mock('expo-router', () => ({
-  useRouter: () => mockRouter,
+jest.mock('@/shared/hooks/use-go-to-tab', () => ({
+  useGoToTab: () => mockGoToTab,
 }))
 
 const registerToken = supabaseNotificationsRepository.registerToken as jest.Mock
@@ -96,12 +95,12 @@ describe('usePushNotifications', () => {
       order.push(`open:${id}`)
       return true
     })
-    mockPush.mockImplementation((url: string) => order.push(`push:${url}`))
+    mockGoToTab.mockImplementation((tab: string) => order.push(`tab:${tab}`))
     await renderHook(() => usePushNotifications(['comm-1'], onOpenCommunity))
 
     tapNotification({ url: '/expenses', communityId: 'comm-2' })
 
-    expect(order).toEqual(['open:comm-2', 'push:/expenses'])
+    expect(order).toEqual(['open:comm-2', 'tab:/expenses'])
   })
 
   it('no navega si la notificación es de una lista en la que ya no estoy', async () => {
@@ -110,7 +109,7 @@ describe('usePushNotifications', () => {
 
     tapNotification({ url: '/expenses', communityId: 'comm-9' })
 
-    expect(mockPush).not.toHaveBeenCalled()
+    expect(mockGoToTab).not.toHaveBeenCalled()
   })
 
   it('una notificación de una versión anterior, sin lista, navega como siempre', async () => {
@@ -120,6 +119,20 @@ describe('usePushNotifications', () => {
     tapNotification({ url: '/list' })
 
     expect(onOpenCommunity).not.toHaveBeenCalled()
-    expect(mockPush).toHaveBeenCalledWith('/list')
+    expect(mockGoToTab).toHaveBeenCalledWith('/list')
   })
+
+  it.each(['/recipes', '/recipes/abc', '/meal-planner', '/members'])(
+    'una notificación hacia %s lleva a la Lista de su lista',
+    async (url) => {
+      const onOpenCommunity = jest.fn(() => true)
+      await renderHook(() => usePushNotifications(['comm-1'], onOpenCommunity))
+
+      tapNotification({ url, communityId: 'comm-2' })
+
+      expect(onOpenCommunity).toHaveBeenCalledWith('comm-2')
+      expect(mockGoToTab).toHaveBeenCalledTimes(1)
+      expect(mockGoToTab).toHaveBeenCalledWith('/list')
+    },
+  )
 })

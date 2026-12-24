@@ -1,13 +1,13 @@
 ---
 name: probar-en-android
-description: Prepara y recorre la prueba de un cambio en un Android real, con el APK de preview, un update por aire o el development build. Úsala al escribir el guion «Cómo probarlo a mano» de un incremento, antes de dar por terminado un cambio que se ve en pantalla, al cerrar un paquete, o cuando algo funciona en Jest y no en el móvil.
+description: Prepara y recorre la prueba de un cambio en el emulador de Android, con el APK de preview, un update por aire o el development build. Úsala al escribir el guion «Cómo probarlo a mano» de un incremento, antes de dar por terminado un cambio que se ve en pantalla, al cerrar un paquete, o cuando algo funciona en Jest y no en la app.
 ---
 
-# Probar en el Android real
+# Probar en el emulador de Android
 
 Android manda (`CLAUDE.md`, Plataforma objetivo). Un incremento no está terminado porque compile:
-está terminado cuando se ha visto en el móvil. Si el móvil está conectado por USB, la sesión lo
-recorre ella misma (apartado siguiente). Lo que no pueda ver, lo deja en un guion exacto y lee bien
+está terminado cuando se ha visto en marcha. Desde el 2026-12-24 eso es el emulador `agora-movil`, que
+sustituye al POCO por decisión de Alejandro, y lo recorre la sesión. Lo que no pueda ver, lo deja en un guion exacto y lee bien
 lo que Alejandro cuenta que ve.
 
 ## Antes de probar
@@ -15,14 +15,16 @@ lo que Alejandro cuenta que ve.
 1. **Qué binario lleva el cambio.** Solo JS: update por aire sobre la runtime de `app.json`. Algo
    nativo: build nuevo con la skill `publicar-version`. Para desarrollo, `npx expo start` con el
    development build (`expo-dev-client` está instalado).
-2. **Qué versión tiene el móvil.** El pie de la pantalla de lista dice `v<version> · base` o
+2. **Qué versión tiene el emulador.** El pie de la pantalla de lista dice `v<version> · base` o
    `v<version> · <id del update>`. Se comprueba antes del primer paso del guion; un fallo con la
    versión equivocada no es un fallo.
-3. **Dos móviles** si el cambio toca Realtime, presencia, notificaciones o la cola offline. Un cambio
+3. **Dos emuladores**, `agora-movil` y `agora-tableta`, si el cambio toca Realtime, presencia, notificaciones o la cola offline. Un cambio
    de sincronización probado en un solo cliente no está probado.
 
-Un emulador sirve para ver tamaños de tableta o usar `clearState`, pero no cierra un incremento: no
-hay push ni HyperOS. Montaje en `docs/guias/e2e-con-maestro.md`.
+El emulador no recibe push (`Device.isDevice` es `false`) ni enseña lo propio de un fabricante. Lo
+primero se cubre con los tests y simulando el toque de la notificación; lo segundo se apunta como «no
+comprobado». Las dos cosas, y cómo ver un bundle antes de publicarlo, en
+`docs/guias/e2e-con-maestro.md`.
 
 ## El guion
 
@@ -42,20 +44,18 @@ Pasos numerados, cada uno con lo que se hace y lo que se tiene que ver. Siempre 
 
 ## Primero lo prueba la sesión, por `adb` y Maestro
 
-Desde el 2026-11-02 la sesión puede recorrer el guion ella sola con el móvil conectado por USB. Se
-intenta eso antes de pasarle un guion a Alejandro, que a veces no tiene la versión que toca. El
-montaje (herramientas en `~/tools`, los tres interruptores de Xiaomi, por qué es seguro) está en
-`docs/guias/e2e-con-maestro.md`.
+La sesión recorre el guion ella sola antes de pasarle nada a Alejandro. El montaje (herramientas en
+`~/tools`, los dos emuladores) está en `docs/guias/e2e-con-maestro.md`.
 
-1. `adb devices`. Si sale `unauthorized`, Alejandro acepta el diálogo en el móvil. Si no sale nada,
-   se le pide conectar; no se busca otra vía.
+1. `adb devices`. Si no sale `emulator-5554`, se arranca `agora-movil` con la orden de la guía. Con más
+   de un Android conectado, todas las órdenes llevan `-s emulator-5554`.
 2. `adb shell dumpsys package com.alejandrohernandez.listacompra | grep versionName` y una captura
    del pie de la lista. **Si la versión no es la del incremento, se para**: lo que se pruebe ahí no
    vale. Un update solo llega a un APK de su misma `version`, y se aplica en la segunda apertura.
 3. Otra versión se pone con `adb install -r <apk>`. Nunca `adb uninstall` ni desinstalar a mano:
    borra los datos, y el hook lo deniega.
-4. El flujo de `.maestro/` del incremento, o uno nuevo con su etiqueta. `clearState` borra la sesión
-   de ese móvil: antes de usarlo en un móvil con listas de verdad, se pregunta.
+4. El flujo de `.maestro/` del incremento, o uno nuevo con su etiqueta. En el emulador `clearState` no
+   necesita permiso; borra también el update descargado, y la guía dice cómo seguir con él.
 5. Capturas con `adb exec-out screencap -p` al scratchpad, y mirarlas. Un paso sin captura o sin
    aserción de Maestro es «no comprobado».
 6. Sin red, con `adb shell cmd connectivity airplane-mode enable` y `disable`.
@@ -72,12 +72,13 @@ montaje (herramientas en `~/tools`, los tres interruptores de Xiaomi, por qué e
    textos aplastados o cortados. Deja `.xml`, `.log`, `.png`, `.json` y `.txt`. Sale con 0 si no
    marca nada, con 2 si marca y con 1 si no pudo medir. Las variantes son claro y oscuro, y letra
    al 100, 115 y 200 %, con `adb shell settings put system font_scale <n>` y
-   `adb shell cmd uimode night yes|no`. Antes se apuntan los ajustes del móvil
+   `adb shell cmd uimode night yes|no`. Antes se apuntan los ajustes del emulador
    (`settings get system font_scale`, `cmd uimode night`) y al terminar se dejan como estaban.
    Para ir a una pantalla, `adb shell am force-stop` y el enlace `listacompra://<ruta>` con
    `am start -W`: con la app caliente el enlace la deja en «Conectando…». La primera foto está en
    `docs/diseno/estado-de-partida.md`.
-8. Al terminar, recordarle a Alejandro que apague los interruptores de depuración.
+8. Al terminar, los ajustes como estaban, las listas creadas apuntadas en el diario y el emulador
+   apagado (`adb -s emulator-5554 emu kill`) si lo arrancó la sesión.
 
 Nunca `maestro cloud`, que es de pago (regla 3). Lo que no ve Maestro sigue en el guion a mano:
 TalkBack, letra al máximo, modo oscuro y si algo se lee bien.
@@ -93,7 +94,7 @@ Supabase.
 
 ## Al terminar
 
-El resultado, paso por paso, en `docs/phases/fase-N.md`: qué versión se probó, en qué móvil, qué
+El resultado, paso por paso, en `docs/phases/fase-N.md`: qué versión se probó, en qué emulador, qué
 pasó y qué no. Un paso no recorrido es «no comprobado», no «correcto».
 
 ## Fuentes

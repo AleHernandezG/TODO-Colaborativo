@@ -165,8 +165,8 @@ se comprueba a mano con TalkBack. La última pasada fue el 2026-08-16 y salió l
 - **Fase 8 (Exportar a PDF):** generación y compartición offline de PDF (RF-8).
 - **Fase 9 (Observabilidad y Release):** Sentry integrado con sanitización estricta sin PII, fallback offline/dev y perfiles de EAS para APK (`preview`) y App Bundle AAB (`production`).
 - **Fase 10 (Notificaciones Push):** alertas push colaborativas con `expo-notifications`, RPCs con filtro anti auto-notificación y RLS.
-- **Fase 11 (Recetas Compartidas):** creación y edición de recetas con ingredientes de catálogo, escalador de comensales y volcado en bloque a la lista (RF-14).
-- **Fase 12 (Planificador Semanal de Menús):** comidas y cenas por día de la semana, consolidación agregada de ingredientes y volcado a lista en un toque (RF-15).
+- **Fase 11 (Recetas Compartidas):** creación y edición de recetas con ingredientes de catálogo, escalador de comensales y volcado en bloque a la lista (RF-14). Escondidas desde el T-16.3 (ADR-0028).
+- **Fase 12 (Planificador Semanal de Menús):** comidas y cenas por día de la semana, consolidación agregada de ingredientes y volcado a lista en un toque (RF-15). Escondido desde el T-16.3 (ADR-0028).
 - **Fase 13 (Foto en el alta):** foto opcional al añadir un artículo y portada en recetas.
 - **Fase 14 (Modo supermercado):** agrupación por categorías y pasillos (RF-16).
 - **Fase 15 (Varias listas a la vez):** selector de listas en el título; código y tests hechos, falta la prueba en dispositivo.

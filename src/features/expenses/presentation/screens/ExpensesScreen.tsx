@@ -4,25 +4,23 @@ import { useTranslation } from 'react-i18next'
 import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { useActiveCommunityStore, useCommunityMembers } from '@/features/community'
+import type { Membership } from '@/features/community'
+import { CommunityHeader, useActiveCommunityStore, useCommunityMembers } from '@/features/community'
+import { useConnectionState } from '@/shared/hooks/use-connection-state'
 import { useFailureMessage } from '@/shared/hooks/use-failure-message'
-import { useSyncStatus } from '@/shared/hooks/use-sync-status'
 import { Button } from '@/shared/ui/Button'
-import { OfflineBanner } from '@/shared/ui/OfflineBanner'
-import { RealtimeStatus } from '@/shared/ui/RealtimeStatus'
+import { StatusStrip } from '@/shared/ui/StatusStrip'
 
 import type { DebtTransfer } from '../../domain/expense'
 import { toMovements } from '../../domain/movements'
 import { BalanceSummaryCard } from '../components/BalanceSummaryCard'
 import { DebtTransfersCard } from '../components/DebtTransfersCard'
-import { ExpensesHeader } from '../components/ExpensesHeader'
 import { MemberBalanceList } from '../components/MemberBalanceList'
 import { MovementRow } from '../components/MovementRow'
 import { SettleDebtModal } from '../components/SettleDebtModal'
 import { useExpenseSummary } from '../hooks/use-expense-summary'
 import { useExpenses } from '../hooks/use-expenses'
 import { useExpensesRealtime } from '../hooks/use-expenses-realtime'
-import { useGoBack } from '../hooks/use-go-back'
 import { useSettlements } from '../hooks/use-settlements'
 
 const recentCount = 3
@@ -34,29 +32,40 @@ export function ExpensesScreen() {
     return <Redirect href="/" />
   }
 
-  return <ExpensesSummary communityId={membership.community.id} />
+  return <ExpensesSummary key={membership.community.id} membership={membership} />
 }
 
-function ExpensesSummary({ communityId }: { communityId: string }) {
+function ExpensesSummary({ membership }: { membership: Membership }) {
+  const communityId = membership.community.id
   const { t } = useTranslation()
   const router = useRouter()
-  const goBack = useGoBack('/list')
 
-  const { data: members = [] } = useCommunityMembers(communityId)
+  const { data: members = [], refetch: refetchMembers } = useCommunityMembers(communityId)
   const {
     data: expenses = [],
     isLoading,
     isError,
     isPaused,
     error,
+    failureReason,
     isFetching,
     refetch,
   } = useExpenses(communityId)
-  const { data: settlements = [] } = useSettlements(communityId)
+  const {
+    data: settlements = [],
+    error: settlementsError,
+    failureReason: settlementsFailure,
+    isFetching: fetchingSettlements,
+    refetch: refetchSettlements,
+  } = useSettlements(communityId)
   const { balances, myBalance, totalSpentCents, transfers } = useExpenseSummary(communityId)
 
-  const { online, pendingChanges } = useSyncStatus()
-  const realtimeStatus = useExpensesRealtime(communityId)
+  const channel = useExpensesRealtime(communityId)
+  const connection = useConnectionState({
+    channel,
+    loading: isFetching || fetchingSettlements,
+    loadError: error ?? failureReason ?? settlementsError ?? settlementsFailure,
+  })
   const failureMessage = useFailureMessage()
 
   const [selectedTransfer, setSelectedTransfer] = useState<DebtTransfer | null>(null)
@@ -68,38 +77,31 @@ function ExpensesSummary({ communityId }: { communityId: string }) {
     [isError, error, failureMessage, t],
   )
 
+  const refreshAll = () => {
+    void refetch()
+    void refetchSettlements()
+    void refetchMembers()
+  }
+
   const nothingYet = movements.length === 0 && !isLoading && !isError && !isPaused
 
   return (
-    <SafeAreaView className="flex-1 bg-background dark:bg-background-dark">
-      <ExpensesHeader
-        title={t('expenses.screenTitle')}
-        backLabel={t('expenses.backToList')}
-        onBack={goBack}
-        right={
-          <Button
-            label={t('members.title')}
-            onPress={() => router.push('/members')}
-            variant="secondary"
-            size="sm"
-            fullWidth={false}
-            accessibilityHint={t('members.manageHint')}
-          />
-        }
-      />
+    <SafeAreaView
+      edges={['top', 'left', 'right']}
+      className="flex-1 bg-background dark:bg-background-dark"
+    >
+      <CommunityHeader active={membership} />
+      <StatusStrip status={connection.status} code={connection.code} />
 
       <ScrollView
         contentContainerStyle={{ padding: 16, paddingBottom: 24, gap: 16, flexGrow: 1 }}
         refreshControl={
-          <RefreshControl refreshing={isFetching && !isLoading} onRefresh={() => void refetch()} />
+          <RefreshControl
+            refreshing={(isFetching || fetchingSettlements) && !isLoading}
+            onRefresh={refreshAll}
+          />
         }
       >
-        {online ? (
-          <RealtimeStatus status={realtimeStatus} />
-        ) : (
-          <OfflineBanner pendingChanges={pendingChanges} />
-        )}
-
         {isLoading ? (
           <View
             accessible
@@ -121,7 +123,7 @@ function ExpensesSummary({ communityId }: { communityId: string }) {
             </Text>
             <Button
               label={t('common.retry')}
-              onPress={() => void refetch()}
+              onPress={refreshAll}
               variant="secondary"
               fullWidth={false}
             />
