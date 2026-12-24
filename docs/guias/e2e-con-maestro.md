@@ -47,7 +47,7 @@ En Windows va por WSL o por Git Bash con Java instalado; Maestro corre sobre la 
 que responde con `maestro -v`.
 
 **Un Android con depuración USB activada y `adb` viéndolo.** `adb devices` tiene que listarlo.
-Vale un emulador.
+Vale un emulador, montado como dice el apartado «El emulador».
 
 **La app instalada como APK o development build.** Los flujos declaran
 `appId: com.alejandrohernandez.listacompra`, que es el paquete de nuestra app. **Con Expo Go no
@@ -66,14 +66,50 @@ maestro studio                          # inspector: qué ve Maestro en la panta
 `maestro studio` es lo que se usa cuando un selector no encuentra nada: enseña el árbol de vistas
 tal y como lo lee Maestro, con el texto y el id de cada elemento.
 
+## El emulador
+
+Complementa al móvil, no lo sustituye: el cierre de un incremento sigue siendo en el POCO. Sirve para
+ver la app en una tableta, probar con `clearState` y trabajar sin el cable. No recibe
+notificaciones push (`Device.isDevice` es `false`, ADR-0020) ni enseña lo que es de HyperOS.
+
+Vive en `~/tools/android-sdk`, fuera del repo y del `PATH`. Las herramientas de línea de órdenes
+24.0 están puestas desde el 2026-12-24, con la suma SHA-1 del índice de Google comprobada. Falta
+instalar el emulador y la imagen de Android 14, la del POCO: unos 2 GB de descarga. **Instalarlos es
+aceptar la licencia del SDK de Android** (https://developer.android.com/studio/terms), así que lo
+lanza Alejandro:
+
+```bash
+export SDK="$(cygpath -w ~/tools/android-sdk)"
+~/tools/android-sdk/cmdline-tools/latest/bin/android.exe --no-metrics --sdk="$SDK" sdk install emulator
+~/tools/android-sdk/cmdline-tools/latest/bin/android.exe --no-metrics --sdk="$SDK" sdk install "system-images/android-34/google_apis/x86_64"
+```
+
+Google ha cambiado `sdkmanager` por `android sdk`; el viejo avisa y llama al nuevo. `--no-metrics`
+evita que mande datos de uso.
+
+El APK de `~/tools/apk/` trae `x86_64` y vale tal cual, pero **habla con el Supabase real**: cada
+lista creada en el emulador es una lista de verdad. Con el móvil y el emulador a la vez, `adb` pide
+elegir con `-s emulator-5554`; el hook deja pasar `pm clear` solo con ese destino.
+
 ## Deja basura en la base de datos
 
 Cada ejecución crea una comunidad y un miembro reales en Supabase, porque los flujos hablan con
 el backend de verdad. `launchApp: clearState: true` borra el estado del móvil, no el del
 servidor, así que las listas se acumulan: `E2E Maestro` y `E2E Offline`, una por ejecución.
 
+Para ver cuáles hay, con lo que lleva dentro cada una:
+
+```bash
+npm run test-lists
+```
+
+Es solo una vista previa, no sabe borrar. Reconoce los nombres exactos de los flujos (`E2E Maestro`,
+`E2E Offline`, `E2E PIN`, `E2E PIN cambiar`) y las `rls-test-*` y `rt-test-*` de los tests, y
+marca «conservar» en la `E2E PIN` más reciente, que es la sembrada del POCO.
+
 Se limpian a mano desde el panel de Supabase borrando esas filas de `communities` (los miembros y
-los artículos se van con ellas por el `on delete cascade`). Después:
+los artículos se van con ellas por el `on delete cascade`; las fotos del almacenamiento, no).
+Después:
 
 ```bash
 npm run users -- --delete-orphans

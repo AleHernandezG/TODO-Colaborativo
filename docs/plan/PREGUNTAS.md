@@ -136,10 +136,10 @@ sin código cabe en una sesión y evita hacer dos veces la pantalla del PIN. Con
 se cierra una o dos sesiones antes, a cambio de rehacer esa pantalla.
 
 **Respuesta (2026-11-02): A con A1.** Rediseño completo en el paquete T-16, en este orden: arreglo de
-Gastos ([`prompts/T-15-gastos.md`](prompts/T-15-gastos.md)), herramientas y medición
+Gastos ([`prompts/lanzados/T-15-gastos.md`](prompts/lanzados/T-15-gastos.md)), herramientas y medición
 (T-16.1), diseño sin código (T-16.2), incremento 6 del T-15 con la pantalla del PIN según el diseño
 nuevo, y después el resto del T-16. La ficha y los prompts están en el
-[ROADMAP](ROADMAP.md#t-16--rediseño-de-las-pantallas) y en `docs/plan/prompts/T-16-*.md`.
+[ROADMAP](ROADMAP.md#t-16--rediseño-de-las-pantallas) y en `docs/plan/prompts/pendientes/`.
 
 ---
 
@@ -178,7 +178,7 @@ nada.
 «Se enviará al recuperar la conexión» en la segunda línea de cada artículo con un cambio en la cola,
 y TalkBack lo lee con la fila. C queda para más adelante, sin fecha. Está en
 [`DESIGN.md`](../../DESIGN.md), apartado «Conexión», y en el prompt
-[`T-16-4-lista-y-supermercado.md`](prompts/T-16-4-lista-y-supermercado.md).
+[`T-16-4-lista-y-supermercado.md`](prompts/pendientes/T-16-4-lista-y-supermercado.md).
 
 ## P-06 · Restablecer otra vez un PIN temporal que se perdió
 

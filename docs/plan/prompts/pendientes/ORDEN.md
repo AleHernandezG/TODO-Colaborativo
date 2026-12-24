@@ -1,0 +1,36 @@
+# Orden de los prompts pendientes
+
+Uno por sesión, de arriba abajo, con `/clear` entre uno y otro. Se copia el bloque de código del
+fichero y se pega en la sesión nueva. Al cerrar un incremento, su prompt pasa a
+[`../lanzados/`](../lanzados/) y su fila sale de esta tabla.
+
+Si esto y el bloque «Estado» del [ROADMAP](../../ROADMAP.md) no coinciden, manda el ROADMAP.
+
+## Listos para pegar
+
+| Orden | Prompt | Qué hace | Antes tiene que estar |
+| --- | --- | --- | --- |
+| 1, el siguiente | [`T-16-3-navegacion.md`](T-16-3-navegacion.md) | Pestañas Lista y Gastos, cabecera nueva, fuera Recetas, Menú y sugerencias | Nada, se puede lanzar ya |
+| 2 | [`T-16-4-lista-y-supermercado.md`](T-16-4-lista-y-supermercado.md) | Rehace la lista y el modo supermercado | El 1 |
+| 3 | [`T-16-5-gastos-y-miembros.md`](T-16-5-gastos-y-miembros.md) | Rehace gastos y miembros | El 2 |
+| 4 | [`T-16-6-entrada.md`](T-16-6-entrada.md) | Rehace la bienvenida, crear una lista y unirse | El 3 |
+| 5 | [`T-16-7-cierre.md`](T-16-7-cierre.md) | Pasada final por todas las pantallas y cierre del T-16 | Los cuatro anteriores |
+
+## Después, pero todavía sin prompt que se pueda pegar
+
+Son los incrementos que quedan del T-15. Sus prompts están en el apartado 7 de la
+[auditoría](../../../auditoria-2026-10-11.md), escritos el 2026-10-12, antes de que el T-16 se
+quedara con parte del trabajo. **No se pegan tal cual**: antes se pide a la sesión «prepara el prompt
+del incremento N del T-15», que lo reescribe aquí con la skill `prompt-de-paquete`.
+
+| Orden | Incremento del T-15 | Qué hace | Qué ha cambiado desde que se escribió |
+| --- | --- | --- | --- |
+| 6 | 5 | Updates por aire y aviso de versión nueva | Le toca también el aviso en Sentry y «volver a esa lista» cuando se pierde la sesión (`fase-15.md`, apartado 14) |
+| 7 | 7 | Realtime duplicado | Los puntos 1 a 3 están hechos y los 4, 5 y 6 los hace el T-16. Queda el registro de canales y el resto del 7 |
+| 8 | 8 | Mutaciones y textos de las fases 7 a 12 | El bloque 3 y los mensajes de miembros los hace el T-16. El área táctil son 48 dp, no 44 (P-02) |
+| 9 | 9 | Cobertura por carpeta | Los porcentajes son de octubre: se miden otra vez |
+| 10 | 10 | Documentación y guion en el Android de las fases 7 a 15 | `CLAUDE.md` ya no lleva estado, y Recetas y Menú no tendrán pantalla |
+| 11 | 11 | Guía de prueba interna en Google Play | Pide cerrados el 5 y el 6. El 6 ya lo está |
+
+Sin prompt y sin sesión propia: el resto del guion de la fase 15 en el Android (`fase-15.md`,
+apartado 4), que se puede recorrer con el móvil conectado en cualquiera de las sesiones de arriba.

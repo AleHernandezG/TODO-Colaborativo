@@ -15,7 +15,7 @@ Qué leer antes de tocar nada que no entiendas:
 | --- | --- |
 | `docs/README.md` | El índice de la documentación, ordenado por a qué vienes |
 | `docs/plan/ROADMAP.md` | El bloque «Estado», los paquetes, su orden y cuándo están terminados |
-| `docs/plan/prompts/` | El prompt de arranque del siguiente incremento, para pegarlo tal cual |
+| `docs/plan/prompts/pendientes/` | Los prompts que quedan por lanzar, para pegarlos tal cual, con su orden en `ORDEN.md`. Los ya hechos, en `lanzados/` |
 | `docs/plan/PREGUNTAS.md` | Las dudas abiertas que decide Alejandro |
 | `docs/especificacion-y-roadmap.md` | El documento maestro de producto: requisitos RF-1 a RF-16 |
 | `docs/tecnica/ESTRUCTURA.md` | Dónde va cada cosa y dónde poner un fichero nuevo |
@@ -312,7 +312,7 @@ propones y no vuelves a preguntar por ellas.
 
 **Un paquete es una fase, y un incremento por sesión, con su prompt.** El paquete T-NN es la fase NN
 y su diario es `docs/phases/fase-NN.md` (ADR-0027). Cada incremento arranca con su prompt de
-`docs/plan/prompts/`, que dice qué leer, dónde escribir, qué no tocar y cuándo está terminado; fuera
+`docs/plan/prompts/pendientes/`, que dice qué leer, dónde escribir, qué no tocar y cuándo está terminado; fuera
 de esa lista no se explora. Se trabaja en serie. Entre incrementos, `/clear`. **El plan de una fase o
 funcionalidad nueva trae sus prompts**, uno por incremento, cada uno con el agente que le toca: lo
 escribe la skill `prompt-de-paquete`.
@@ -367,8 +367,8 @@ CAPTCHA o un bloqueo de bots, no se intenta esquivar: se busca otra fuente o se 
 Nunca con mi perfil de Chrome. Detalle en `docs/tecnica/METODO-DE-TRABAJO.md`, apartado 11.
 
 **Los hooks hacen lo mecánico.** Cargan el estado al abrir la sesión, bloquean las escrituras en git
-y las publicaciones, protegen `.env`, `db.types.ts`, las migraciones ya en git y los ADR aceptados,
-paran los secretos, pasan Prettier al escribir y, al terminar el turno, los tests de `domain/` si
+y las publicaciones, y el git que tira trabajo sin commitear; protegen `.env`, `db.types.ts`, las migraciones ya en git y los ADR aceptados,
+paran los secretos, preguntan antes de instalar una dependencia, pasan Prettier al escribir y, al terminar el turno, los tests de `domain/` si
 cambió. Un bloqueo no se esquiva con otra herramienta: dice qué hacer en su lugar. Se prueban con
 `npm run test:hooks`.
 
@@ -477,6 +477,13 @@ npm run catalog:ingest                   # upsert idempotente con la secret key
 # Usuarios de auth: cuántos hay y cuáles son huérfanos
 npm run users
 npm run users -- --delete-orphans
+
+# Consumo de los planes gratuitos: base, fotos, usuarios y builds del mes. Sale con 2 si algo pasa
+# del 50 % o no se pudo medir. Tráfico, Realtime, updates y Sentry se miran en sus paneles
+npm run usage
+
+# Listas que dejaron los tests en la base real. Solo las enseña, no borra
+npm run test-lists
 
 # Medir la pantalla que está abierta en el Android: pulsables por debajo de 48 dp, separación,
 # textos aplastados. Sale con 2 si marca algo. Captura, XML y JSON a ~/tools/capturas/<aaaa-mm>

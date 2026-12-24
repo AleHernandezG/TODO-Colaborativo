@@ -1,13 +1,13 @@
 ---
 name: prompt-de-paquete
-description: Redacta el prompt de arranque de un paquete T-xx, o de un incremento dentro de él, en docs/plan/prompts/. Úsala cuando se cierra un paquete o un incremento y hay que dejar listo el siguiente, cuando Alejandro pide «el prompt del T-xx» o «el prompt del incremento N», o cuando el plan de una funcionalidad nueva necesita sus prompts.
+description: Redacta el prompt de arranque de un paquete T-xx, o de un incremento dentro de él, en docs/plan/prompts/pendientes/. Úsala cuando se cierra un paquete o un incremento y hay que dejar listo el siguiente, cuando Alejandro pide «el prompt del T-xx» o «el prompt del incremento N», o cuando el plan de una funcionalidad nueva necesita sus prompts.
 ---
 
 # Prompt de arranque
 
 El prompt se pega tal cual al abrir una sesión nueva. Esa sesión no sabe nada: lo que no está en el
 prompt, o en lo que el prompt manda leer, no existe. Antes de escribir, lee el último de
-`docs/plan/prompts/` y sigue su forma. Los del apartado 7 de `docs/auditoria-2026-10-11.md` son
+`docs/plan/prompts/lanzados/` y sigue su forma. Los del apartado 7 de `docs/auditoria-2026-10-11.md` son
 también referencia: cada uno nombra sus skills y sus agentes.
 
 ## Antes de escribir
@@ -21,6 +21,12 @@ también referencia: cada uno nombra sus skills y sus agentes.
    instalados no conocen, una decisión que ningún documento ha tomado. Esos huecos son la parte del
    prompt que más vale.
 5. Mira el siguiente número libre de ADR (tabla de `docs/README.md`) y de pregunta, y apúntalos.
+
+## Dónde va
+
+Nace en `docs/plan/prompts/pendientes/` y con su fila en `ORDEN.md`, en el puesto que le toca. Al
+cerrar el incremento pasa a `lanzados/` y su fila sale (lo hacen `qa-runner` y `cerrar-paquete`). Un
+prompt lanzado no se reescribe: es lo que se pidió ese día.
 
 ## Estructura
 

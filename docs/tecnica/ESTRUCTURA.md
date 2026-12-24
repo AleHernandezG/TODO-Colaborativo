@@ -47,7 +47,7 @@ vigilan el lint (`no-restricted-imports`) y el hook `comprobar-nucleo.mjs`.
 | Carpeta | Contiene |
 | --- | --- |
 | `docs/especificacion-y-roadmap.md` | El documento maestro de producto. Referencia |
-| `docs/plan/` | `ROADMAP.md` con el bloque «Estado», `PREGUNTAS.md` y `prompts/` (`T-NN.md`; `T-NN-<n>-<tema>.md` si el paquete lleva un prompt por incremento, y `T-NN-<tema>.md` para uno suelto, como `T-15-gastos.md`) |
+| `docs/plan/` | `ROADMAP.md` con el bloque «Estado», `PREGUNTAS.md` y `prompts/`, con `pendientes/` (y su `ORDEN.md`) y `lanzados/` (`T-NN.md`; `T-NN-<n>-<tema>.md` si el paquete lleva un prompt por incremento, y `T-NN-<tema>.md` para uno suelto, como `T-15-gastos.md`) |
 | `docs/tecnica/` | Este fichero, `STACK.md`, `GLOSARIO.md` y `METODO-DE-TRABAJO.md` |
 | `docs/adr/` | Decisiones, `ADR-NNNN-...md`. No se editan una vez aceptadas |
 | `docs/phases/` | El diario de cada fase o paquete |
@@ -58,8 +58,8 @@ vigilan el lint (`no-restricted-imports`) y el hook `comprobar-nucleo.mjs`.
 
 | Carpeta | Contiene |
 | --- | --- |
-| `scripts/*.mjs` | Las órdenes de `package.json`: ingesta y medición del catálogo, `test:rls`, `test:realtime`, `users`, `inspect:screen` |
-| `scripts/lib/` | La lógica pura de un script, en TypeScript para que Jest la pruebe (la cobertura de `jest.config.js` no la cuenta: mide `domain/` y `data/`). El `.mjs` hace la E/S (adb, red, disco) y la importa; Node la carga con `--experimental-strip-types` |
+| `scripts/*.mjs` | Las órdenes de `package.json`: ingesta y medición del catálogo, `test:rls`, `test:realtime`, `users`, `usage`, `test-lists`, `inspect:screen` |
+| `scripts/lib/` | La lógica pura de un script, en TypeScript para que Jest la pruebe (la cobertura de `jest.config.js` no la cuenta: mide `domain/` y `data/`). El `.mjs` hace la E/S (adb, red, disco) y la importa; Node la carga con `--experimental-strip-types`. La excepción es `supabase-admin.mjs`, las lecturas con la secret key que comparten `usage` y `test-lists` |
 | `scripts/__tests__/` | Los tests de `scripts/lib/`. Jest los recoge como los de `src/` |
 | `scripts/__fixtures__/` | Entradas reales grabadas para esos tests, como el árbol de uiautomator de la cabecera aplastada |
 

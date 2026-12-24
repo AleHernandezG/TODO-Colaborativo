@@ -705,7 +705,7 @@ Alejandro pidió aplicar aquí el método de `METODO-PARA-PROYECTO-NUEVO.md` y
 [ADR-0027](../adr/ADR-0027-metodo-de-trabajo-con-paquetes-y-hooks.md). En resumen:
 
 - `docs/plan/`: `ROADMAP.md` con el bloque «Estado», `PREGUNTAS.md` (P-01 a P-03) y
-  `prompts/T-15.md` para los incrementos 3 y 4.
+  `prompts/lanzados/T-15.md` para los incrementos 3 y 4.
 - `docs/tecnica/`: `METODO-DE-TRABAJO.md`, `STACK.md`, `GLOSARIO.md` y `ESTRUCTURA.md`.
 - Seis hooks en `.claude/hooks/`, probados con `npm run test:hooks` (89/89).
 - Skills nuevas: `adr`, `documentar-cambio`, `cerrar-paquete`, `prompt-de-paquete`,
@@ -766,7 +766,7 @@ navegador.
 
 Al enlazar la CLI para ensayar las migraciones de los apartados 9 y 10, salió que no había nada que
 aplicar. Este apartado recoge lo que se vio y lo que falta para dar los incrementos por cerrados.
-El prompt de ese cierre está en `docs/plan/prompts/T-15.md`.
+El prompt de ese cierre está en `docs/plan/prompts/lanzados/T-15.md`.
 
 ### Qué se vio
 
@@ -1091,7 +1091,7 @@ noche: P-04 está respondida y el T-16 aprobado (ver «Decisiones sobre la march
 ### Decisiones sobre la marcha (2026-11-02, noche)
 
 - P-04 respondida: A con A1. Rediseño completo en un paquete propio, el T-16, y este orden: el
-  arreglo de Gastos ([`prompts/T-15-gastos.md`](../plan/prompts/T-15-gastos.md), que también
+  arreglo de Gastos ([`prompts/lanzados/T-15-gastos.md`](../plan/prompts/lanzados/T-15-gastos.md), que también
   averigua el hallazgo 3), T-16.1 (herramientas y foto de partida), T-16.2 (diseño sin código), el
   incremento 6 de este paquete con la pantalla del PIN según el diseño nuevo, y el resto del T-16.
   El hallazgo 2 lo resuelven T-16.2 y T-16.3; el 4, T-16.4.
@@ -1114,7 +1114,7 @@ noche: P-04 está respondida y el T-16 aprobado (ver «Decisiones sobre la march
 
 ## 14. El arreglo de Gastos y la lista perdida (2026-11-02)
 
-Prompt: [`prompts/T-15-gastos.md`](../plan/prompts/T-15-gastos.md). Dos encargos: que Gastos deje
+Prompt: [`prompts/lanzados/T-15-gastos.md`](../plan/prompts/lanzados/T-15-gastos.md). Dos encargos: que Gastos deje
 de tumbar la 1.3.1 (hallazgo 1 del apartado 13) y averiguar, sin tocar código, por qué el POCO
 perdió su lista al pasar de la 1.2.0 a la 1.3.1 (hallazgo 3). Solo JS: sale por aire.
 
@@ -1309,7 +1309,7 @@ Hallazgos nuevos, ninguno del arreglo:
 
 ## 15. La pantalla del PIN y la migración B (2026-11-03)
 
-Prompt: [`prompts/T-15.md`](../plan/prompts/T-15.md), incremento 6. Las tres RPC del PIN que dejó la
+Prompt: [`prompts/lanzados/T-15.md`](../plan/prompts/lanzados/T-15.md), incremento 6. Las tres RPC del PIN que dejó la
 migración A (`set_member_pin`, `my_member_pin_state` y `reset_member_pin`) tenían servidor y no
 tenían pantalla. Ahora tienen adaptador, caso de uso con su test y pantalla, con el diseño nuevo de
 [`DESIGN.md`](../../DESIGN.md) y de los bocetos. La B de ADR-0026 está diseñada y revisada; la aplica

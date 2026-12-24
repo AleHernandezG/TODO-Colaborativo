@@ -67,6 +67,8 @@ Con lo que diga `revisor-documentacion`, y la skill `documentar-cambio` para el 
 - el cierre de `docs/phases/fase-N.md`, con lo que no se hizo y por qué
 - `CLAUDE.md` no lleva estado: si algo de lo que dice ha dejado de ser verdad (una versión, un
   recuento de `test:rls`), se corrige allí también
+- el prompt del incremento cerrado, de `docs/plan/prompts/pendientes/` a `lanzados/`, con su fila fuera
+  de `ORDEN.md` y los enlaces que apuntaban a él corregidos (`grep -rn "<fichero>" docs CLAUDE.md`)
 - el prompt del siguiente paquete con la skill `prompt-de-paquete`, si no existe
 
 ## 5. La entrega

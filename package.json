@@ -16,6 +16,8 @@
     "test:rls": "node --env-file=.env scripts/rls-isolation-test.mjs",
     "test:realtime": "node --env-file=.env scripts/realtime-check.mjs",
     "users": "node --env-file=.env scripts/auth-users.mjs",
+    "usage": "node --env-file=.env --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/usage.mjs",
+    "test-lists": "node --env-file=.env --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-lists.mjs",
     "catalog:benchmark": "node --env-file-if-exists=.env --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/catalog-source-benchmark.mjs",
     "catalog:ingest": "node --env-file-if-exists=.env --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/catalog-ingest.mjs",
     "inspect:screen": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/inspect-screen.mjs"

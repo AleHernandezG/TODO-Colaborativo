@@ -48,22 +48,23 @@ un topic mientras el anterior está en `leaving` deja el canal muerto sin aviso;
 `isMutating()` cuenta la cola offline en pausa y reprograma el refresco cada 300 ms. Los tres los
 cierra un registro de canales con recuento de referencias en `src/shared/lib/`.
 
-**Método de trabajo montado el 2026-10-31**: seis hooks en `.claude/hooks/`, siete skills nuevas,
+**Método de trabajo montado el 2026-10-31**: seis hooks (siete desde el 2026-12-24, con `test:hooks` 217/217) en `.claude/hooks/`, siete skills nuevas,
 tres agentes nuevos, los tests de la regla 6 y de las reglas del repositorio, y este ROADMAP.
 Detalle en [`METODO-DE-TRABAJO.md`](../tecnica/METODO-DE-TRABAJO.md) y en el apartado 11 de
 `fase-15.md`. [ADR-0027](../adr/ADR-0027-metodo-de-trabajo-con-paquetes-y-hooks.md) aceptado el
 2026-11-02 (P-03).
 
-Orden de las próximas sesiones (P-04, respuesta A con A1), una por prompt de `prompts/`:
+Orden de las próximas sesiones (P-04, respuesta A con A1), una por prompt. Los hechos están en
+`prompts/lanzados/` y los que quedan en `prompts/pendientes/`:
 
 1. El arreglo de Gastos (canal de miembros repetido) y averiguar la lista perdida:
-   [`T-15-gastos.md`](prompts/T-15-gastos.md). Hecho y visto en el POCO el 2026-11-02.
-2. T-16.1, herramientas para medir y foto de partida: [`T-16-1-herramientas.md`](prompts/T-16-1-herramientas.md).
+   [`T-15-gastos.md`](prompts/lanzados/T-15-gastos.md). Hecho y visto en el POCO el 2026-11-02.
+2. T-16.1, herramientas para medir y foto de partida: [`T-16-1-herramientas.md`](prompts/lanzados/T-16-1-herramientas.md).
    Hecho el 2026-11-03: `npm run inspect:screen`, el test de diseño con su lista de excepciones
    (21 entradas, 93 líneas) y la foto de las 15 pantallas en
    [`diseno/estado-de-partida.md`](../diseno/estado-de-partida.md). Diario en
    [`fase-16.md`](../phases/fase-16.md).
-3. T-16.2, el diseño sin código: [`T-16-2-diseno.md`](prompts/T-16-2-diseno.md). Hecho el
+3. T-16.2, el diseño sin código: [`T-16-2-diseno.md`](prompts/lanzados/T-16-2-diseno.md). Hecho el
    2026-11-03: `DESIGN.md` reescrito, [ADR-0028](../adr/ADR-0028-navegacion-por-pestanas.md)
    propuesto (dos pestañas, Lista y Gastos, por update a la 1.3.1 sin build) y los bocetos en
    [`diseno/bocetos.html`](../diseno/bocetos.html). Alejandro sacó Recetas y Menú semanal de la
@@ -71,7 +72,7 @@ Orden de las próximas sesiones (P-04, respuesta A con A1), una por prompt de `p
    [P-05](PREGUNTAS.md#p-05--marca-de-pendiente-de-enviar-en-cada-fila) respondida: cada artículo
    con un cambio en la cola lleva su marca en la fila, y la pinta el T-16.4.
 4. Incremento 6 del T-15, la pantalla del PIN con el diseño nuevo y la migración B:
-   [`T-15.md`](prompts/T-15.md). El código se hizo el 2026-11-03: la pantalla del PIN y los mensajes
+   [`T-15.md`](prompts/lanzados/T-15.md). El código se hizo el 2026-11-03: la pantalla del PIN y los mensajes
    de unirse están en el POCO con el update `01a1a227`. La B
    (`20261103120000_unclaimable_rows_and_exposed_pins.sql`), revisada dos veces por
    `migration-reviewer`, esperó a que Alejandro la aplicara: entró en el ensayo y en el real el
@@ -79,14 +80,15 @@ Orden de las próximas sesiones (P-04, respuesta A con A1), una por prompt de `p
    revisión de tests del mismo día. Se aparta de ADR-0026 en tres puntos, recogidos en
    [ADR-0029](../adr/ADR-0029-pin-temporal-expuesto-y-migracion-b-acotada.md), aceptado el 2026-11-17. Diario en
    [`fase-15.md`](../phases/fase-15.md), apartado 15.
-5. T-16.3 a T-16.7, con sus prompts en `prompts/T-16-*.md`.
+5. T-16.3 a T-16.7, con sus prompts en `prompts/pendientes/` y el orden en
+   [`ORDEN.md`](prompts/pendientes/ORDEN.md).
 6. Incrementos 5, 7, 8, 9, 10 y 11 del T-15, en el orden de la tabla de la auditoría, sin lo que
    absorbieron el arreglo de Gastos y el T-16 (ficha del T-16, «Absorbe»).
 - El guion de la fase 15 en un Android real (`fase-15.md`, apartado 4). El selector de listas ya se
   vio en el POCO (se abre y atrás lo cierra); falta cambiar de lista y el resto del guion.
 
 **Siguiente: T-16.3, la navegación por pestañas y fuera las sugerencias del catálogo
-(ADR-0030)**, con su prompt en [`prompts/T-16-3-navegacion.md`](prompts/T-16-3-navegacion.md).
+(ADR-0030)**, con su prompt en [`prompts/pendientes/T-16-3-navegacion.md`](prompts/pendientes/T-16-3-navegacion.md).
 ADR-0028, ADR-0029 y ADR-0030 aceptados el 2026-11-17. El incremento 6 queda cerrado: el tramo c5
 y el cambio de PIN desde la tarjeta pasaron en el POCO con la B aplicada (`fase-15.md`, «c5 con la
 B aplicada»), salvo cerrar la app y volver a abrirla, que no se comprobó. `ScreenHeader` y

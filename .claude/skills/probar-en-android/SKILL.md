@@ -21,6 +21,9 @@ lo que Alejandro cuenta que ve.
 3. **Dos móviles** si el cambio toca Realtime, presencia, notificaciones o la cola offline. Un cambio
    de sincronización probado en un solo cliente no está probado.
 
+Un emulador sirve para ver tamaños de tableta o usar `clearState`, pero no cierra un incremento: no
+hay push ni HyperOS. Montaje en `docs/guias/e2e-con-maestro.md`.
+
 ## El guion
 
 Pasos numerados, cada uno con lo que se hace y lo que se tiene que ver. Siempre entran:

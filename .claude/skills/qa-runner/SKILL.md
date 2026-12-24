@@ -53,6 +53,13 @@ Prueba la UI a mano.
 Lo que sí conviene tener cubierto siempre: generación y validación de `join_code`, el
 aislamiento por comunidad, y el rollback de una mutación optimista cuando la red falla.
 
+**La prueba tiene que poder fallar.** Un test nuevo que nunca se ha visto en rojo no demuestra nada:
+puede estar mirando el mock, o pasar sin llegar a la aserción. Por cada comportamiento nuevo, rompe a
+propósito la línea que lo hace (quita el filtro, invierte la condición, borra el rollback), corre solo
+ese test, comprueba que falla por ese motivo y deshaz la rotura editando el fichero. Si sigue en
+verde, el test no vale y se reescribe. En un arreglo de un fallo es más fácil: el test se escribe
+antes y tiene que fallar con el código viejo. En el informe se dice qué se rompió y qué test lo cazó.
+
 ## 4. Prueba manual
 
 Los tests no ven la app. Si el móvil está conectado por USB, pruébalo tú por `adb` y Maestro (skill
@@ -88,6 +95,9 @@ lo tenía escrito: los selectores son copias literales de esos textos.
 
 Actualiza `docs/phases/fase-N.md`: qué se hizo, qué se decidió y cómo probarlo.
 
+Pasa el prompt del incremento de `docs/plan/prompts/pendientes/` a `lanzados/`, quita su fila de
+`ORDEN.md` y corrige los enlaces que apuntaban a él.
+
 Si hubo una decisión de arquitectura — elegir una librería, cambiar la forma de los datos,
 descartar una alternativa — va un ADR en `docs/adr/` con contexto, decisión, alternativas
 consideradas y consecuencias. Lo valioso de un ADR es lo que se descartó y por qué; eso es
@@ -112,4 +122,5 @@ Y entonces pide la luz verde. No la des por hecha.
 - Reportar "todo correcto" sin haber corrido los comandos. Si algo falló, se dice, con la
   salida delante.
 - Commitear sin que lo pidan.
+- Dar por bueno un test nuevo que no se ha visto fallar.
 - Dar por buena una funcionalidad de sincronización probada en un único cliente.

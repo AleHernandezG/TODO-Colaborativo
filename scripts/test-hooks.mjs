@@ -1,7 +1,10 @@
 #!/usr/bin/env node
+import { Buffer } from 'node:buffer'
 import { spawnSync } from 'node:child_process'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+import { assessPackage } from '../.claude/hooks/lib/dependencies.mjs'
 
 const projectDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const hooksDir = join(projectDir, '.claude', 'hooks')
@@ -9,18 +12,44 @@ const hooksDir = join(projectDir, '.claude', 'hooks')
 const GIT = 'git '
 const GH = 'gh '
 
-function runHook(hook, payload) {
-  const result = spawnSync(process.execPath, [join(hooksDir, hook)], {
+function runHook(hook, payload, args = []) {
+  const result = spawnSync(process.execPath, [join(hooksDir, hook), ...args], {
     input: JSON.stringify(payload),
     encoding: 'utf8',
     env: { ...process.env, CLAUDE_PROJECT_DIR: projectDir },
   })
   const denied =
     result.status === 2 || /"permissionDecision"\s*:\s*"deny"/.test(result.stdout ?? '')
-  return { denied, stdout: result.stdout ?? '', stderr: result.stderr ?? '', status: result.status }
+  const asked = /"permissionDecision"\s*:\s*"ask"/.test(result.stdout ?? '')
+  return {
+    denied,
+    asked,
+    stdout: result.stdout ?? '',
+    stderr: result.stderr ?? '',
+    status: result.status,
+  }
 }
 
 const gitCases = [
+  ['bash -c "' + GIT + 'push"', true],
+  ['cmd //c "' + GIT + 'push"', true],
+  ['timeout 30 ' + GIT + 'push', true],
+  ['echo "$(' + GIT + 'push)"', true],
+  ['npm test & ' + GIT + 'push', true],
+  [GIT + 'reset --hard HEAD', true],
+  [GIT + 'clean -fd', true],
+  [GIT + 'checkout -- src/app/index.tsx', true],
+  [GIT + 'checkout .', true],
+  [GIT + 'restore src/app/index.tsx', true],
+  [GIT + 'stash drop', true],
+  [GIT + 'branch -D feat/x', true],
+  [GIT + 'reset HEAD src/app/index.tsx', false],
+  [GIT + 'clean -nd', false],
+  [GIT + 'restore --staged src/app/index.tsx', false],
+  [GIT + 'branch --list', false],
+  ['echo "' + GIT + 'push lo lanza Alejandro"', false],
+  ['grep -rn "' + GIT + 'commit" docs', false],
+  ['adb -s emulator-5554 ' + 'uninstall com.x', false],
   [GIT + 'commit -m "x"', true],
   [GIT + 'push origin main', true],
   [GIT + 'tag v1.0.0', true],
@@ -62,6 +91,13 @@ const gitCases = [
   [GH + 'api repos/x/y/pulls', false],
   ['npm run lint', false],
   ['echo ' + 'commit', false],
+]
+
+const confirmCases = [
+  ['adb shell pm clear com.x', true],
+  ['adb -s 1e5b87b9 shell pm clear com.x', true],
+  ['adb -s emulator-5554 shell pm clear com.x', false],
+  ['adb -e shell pm clear com.x', false],
 ]
 
 const migration = 'supabase/migrations/20261012130000_recipes_isolation_and_archived_members.sql'
@@ -163,11 +199,89 @@ const protectCases = [
   ],
 ]
 
+const ENV = '.env'
+const TYPES = 'src/shared/lib/db.types.ts'
+const generateTypes = 'npx supabase gen types typescript --remote > ' + TYPES
+
+const protectCommandCases = [
+  ['cat ' + ENV, true],
+  ['cat ./' + ENV + '.local', true],
+  ['cat ' + ENV + '*', true],
+  ['cd src && cat ../' + ENV, true],
+  ['grep SUPABASE ' + ENV, true],
+  ['bash -c "cat ' + ENV + '"', true],
+  ['cp ' + ENV + ' copia.txt', true],
+  ['echo X=1 >> ' + ENV, true],
+  ['source ' + ENV, true],
+  ['Get-Content ' + ENV, true],
+  ["node -e \"require('fs').readFileSync('" + ENV + '\')"', true],
+  ["sed -i 's/a/b/' " + TYPES, true],
+  ['rm ' + migration, true],
+  ['echo x > ' + acceptedAdr, true],
+  [generateTypes, false],
+  ['cat ' + ENV + '.example', false],
+  ['ls -la ' + ENV, false],
+  [GIT + 'check-ignore ' + ENV, false],
+  ['node --env-file=' + ENV + ' scripts/auth-users.mjs', false],
+  ['grep -rn "' + ENV + '" docs', false],
+  ['node -e "console.log(process.env.PATH)"', false],
+  ['cat ' + migration, false],
+  ['cat ' + acceptedAdr, false],
+  ['grep -n x ' + TYPES, false],
+]
+
 const fakeSupabaseSecret = 'sb_' + 'secret_' + 'A1b2C3d4E5f6G7h8I9j0K1l2'
 const fakeGithubToken = 'gh' + 'p_' + 'a'.repeat(36)
 const fakePrivateKey = '-----BEGIN ' + 'PRIVATE KEY-----'
 
+const fakeJwt = (role) =>
+  [
+    { alg: 'HS256', typ: 'JWT' },
+    { iss: 'supabase', role },
+  ]
+    .map((part) => Buffer.from(JSON.stringify(part)).toString('base64url'))
+    .concat('firma-de-mentira')
+    .join('.')
+const fakeConnection = (password) =>
+  'postgres' + '://postgres:' + password + '@db.x.co:5432/postgres'
+
 const secretCases = [
+  [
+    'service key en JWT',
+    { tool_name: 'Write', tool_input: { file_path: 'x.ts', content: fakeJwt('service_role') } },
+    true,
+  ],
+  [
+    'clave anónima en JWT',
+    { tool_name: 'Write', tool_input: { file_path: 'x.ts', content: fakeJwt('anon') } },
+    false,
+  ],
+  [
+    'conexión a Postgres con contraseña',
+    {
+      tool_name: 'Write',
+      tool_input: { file_path: 'x.md', content: fakeConnection('k'.repeat(14)) },
+    },
+    true,
+  ],
+  [
+    'conexión a Postgres con marcador',
+    {
+      tool_name: 'Write',
+      tool_input: { file_path: 'x.md', content: fakeConnection('[YOUR-PASSWORD]') },
+    },
+    false,
+  ],
+  [
+    'secret key en una orden',
+    { tool_name: 'Bash', tool_input: { command: 'X=' + fakeSupabaseSecret + ' node x.mjs' } },
+    true,
+  ],
+  [
+    'variable en una orden',
+    { tool_name: 'Bash', tool_input: { command: 'TOKEN="$SUPABASE_SECRET_KEY_LOCAL" node x.mjs' } },
+    false,
+  ],
   [
     'secret key de Supabase',
     { tool_name: 'Write', tool_input: { file_path: 'scripts/x.mjs', content: fakeSupabaseSecret } },
@@ -220,6 +334,38 @@ const secretCases = [
   ],
 ]
 
+const dependencyCases = [
+  ['npm install zod', true],
+  ['npm i -D vitest', true],
+  ['npx expo install expo-haptics', true],
+  ['npx expo install --fix', true],
+  ['npm update', true],
+  ['cd src && npm add zod', true],
+  ['npm install github:x/y', true],
+  ['npm ci', false],
+  ['npm ci --dry-run', false],
+  ['npm install', false],
+  ['npm install --dry-run zod', false],
+  ['npx expo install --check', false],
+  ['npm run lint', false],
+]
+
+const now = Date.parse('2026-12-24T00:00:00Z')
+const packument = (license, published) => ({
+  'dist-tags': { latest: '1.0.0' },
+  time: { '1.0.0': published, modified: published },
+  versions: { '1.0.0': { license } },
+})
+const assess = (license, published, downloads) =>
+  assessPackage({ name: 'x', range: '' }, packument(license, published), downloads, now).warnings
+const assessmentCases = [
+  ['paquete sano, sin avisos', assess('MIT', '2026-10-01', 50000), 0],
+  ['licencia GPL', assess('GPL-3.0', '2026-10-01', 50000), 1],
+  ['versión de hace tres días', assess('MIT', '2026-12-21', 50000), 1],
+  ['pocas descargas', assess('MIT', '2026-10-01', 12), 1],
+  ['abandonado', assess('MIT', '2023-01-01', 50000), 1],
+]
+
 let failures = 0
 let total = 0
 
@@ -229,7 +375,7 @@ function check(label, actual, expected) {
     process.stdout.write(`  ok    ${label}\n`)
   } else {
     failures += 1
-    process.stdout.write(`  FALLO ${label}: se esperaba ${expected ? 'bloquear' : 'dejar pasar'}\n`)
+    process.stdout.write(`  FALLO ${label}: se esperaba ${expected}, salió ${actual}\n`)
   }
 }
 
@@ -244,7 +390,21 @@ for (const tool of ['Bash', 'PowerShell']) {
   }
 }
 
+for (const [command, expected] of confirmCases) {
+  const { asked } = runHook('bloquear-escrituras-git.mjs', {
+    tool_name: 'Bash',
+    tool_input: { command },
+  })
+  check(`pregunta: ${command}`, asked, expected)
+}
+
 process.stdout.write('proteger-intocables.mjs\n')
+for (const tool of ['Bash', 'PowerShell']) {
+  for (const [command, expected] of protectCommandCases) {
+    const payload = { tool_name: tool, cwd: projectDir, tool_input: { command } }
+    check(`${tool}: ${command}`, runHook('proteger-intocables.mjs', payload).denied, expected)
+  }
+}
 for (const [label, payload, expected] of protectCases) {
   check(label, runHook('proteger-intocables.mjs', payload).denied, expected)
 }
@@ -253,6 +413,15 @@ process.stdout.write('bloquear-secretos.mjs\n')
 for (const [label, payload, expected] of secretCases) {
   check(label, runHook('bloquear-secretos.mjs', payload).denied, expected)
 }
+
+process.stdout.write('revisar-dependencias.mjs\n')
+const unreachableRegistry = 'http://127.0.0.1:9'
+for (const [command, expected] of dependencyCases) {
+  const payload = { tool_name: 'Bash', tool_input: { command } }
+  const { asked } = runHook('revisar-dependencias.mjs', payload, [unreachableRegistry])
+  check(`pregunta: ${command}`, asked, expected)
+}
+for (const [label, warnings, expected] of assessmentCases) check(label, warnings.length, expected)
 
 process.stdout.write('cargar-estado.mjs\n')
 const state = runHook('cargar-estado.mjs', { source: 'startup' })

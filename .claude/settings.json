@@ -69,7 +69,24 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/bloquear-escrituras-git.mjs\"",
-            "statusMessage": "Comprobando que no sea un commit, un push ni una escritura en GitHub"
+            "statusMessage": "Comprobando que no sea un commit, un push ni una escritura en GitHub",
+            "onFailure": "block"
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/proteger-intocables.mjs\"",
+            "onFailure": "block"
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/bloquear-secretos.mjs\"",
+            "onFailure": "block"
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/revisar-dependencias.mjs\"",
+            "timeout": 30,
+            "statusMessage": "Mirando si la orden cambia dependencias"
           }
         ]
       },
@@ -78,11 +95,13 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/proteger-intocables.mjs\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/proteger-intocables.mjs\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/bloquear-secretos.mjs\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/bloquear-secretos.mjs\"",
+            "onFailure": "block"
           }
         ]
       }

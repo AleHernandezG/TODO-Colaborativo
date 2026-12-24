@@ -169,6 +169,8 @@ Terminado cuando:
 
 Al terminar: git status, qué entra en el commit, qué no y por qué, el mensaje en inglés y las
 órdenes exactas.
+
+Lee también fase-15.md, apartado 14, «La prueba en el POCO»: botones de 44 dp con 3 dp de separación en Miembros, tres «Hacer admin» con la misma etiqueta y títulos cortados con la letra al máximo. Son casos que el script tiene que cazar.
 ```
 
 ## Lo que este prompt da por sentado

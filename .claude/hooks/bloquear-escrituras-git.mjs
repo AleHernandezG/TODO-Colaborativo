@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { readFileSync } from 'node:fs'
+import { decide, readPayload } from './lib/payload.mjs'
+import { parseCommands } from './lib/shell.mjs'
 
 const BLOCKED_GIT_SUBCOMMANDS = new Set([
   'commit',
@@ -10,6 +11,8 @@ const BLOCKED_GIT_SUBCOMMANDS = new Set([
   'cherry-pick',
   'revert',
   'am',
+  'filter-branch',
+  'filter-repo',
 ])
 const GIT_OPTIONS_WITH_VALUE = new Set([
   '-C',
@@ -34,36 +37,39 @@ const BLOCKED_GH_COMMANDS = new Map([
 ])
 const GH_API_WRITE_FLAGS = new Set(['-f', '-F', '--field', '--raw-field', '--input'])
 
-function splitIntoSegments(command) {
-  return command.split(/&&|\|\||[;|\n\r]/)
+function findDiscardedWork(subcommand, args) {
+  const has = (...flags) => args.some((arg) => flags.includes(arg))
+  const hasShort = (letter) => args.some((arg) => new RegExp(`^-[a-zA-Z]*${letter}`).test(arg))
+  if (subcommand === 'reset') return has('--hard') ? 'git reset --hard' : null
+  if (subcommand === 'clean') {
+    const isDryRun = hasShort('n') || has('--dry-run')
+    return !isDryRun && (hasShort('f') || has('--force')) ? 'git clean -f' : null
+  }
+  if (subcommand === 'checkout') {
+    return has('--', '.', '-f', '--force') ? 'git checkout de ficheros' : null
+  }
+  if (subcommand === 'restore') {
+    const onlyIndex = has('--staged', '-S') && !has('--worktree', '-W')
+    return onlyIndex ? null : 'git restore'
+  }
+  if (subcommand === 'stash') {
+    return ['drop', 'clear'].includes(args[0]) ? `git stash ${args[0]}` : null
+  }
+  if (subcommand === 'branch') return hasShort('D') ? 'git branch -D' : null
+  return null
 }
 
-function tokenize(segment) {
-  return segment
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((token) => token.replace(/^["'&(]+|["')]+$/g, ''))
-    .filter(Boolean)
-}
-
-function skipEnvAssignments(tokens) {
+function findBlockedGitCommand(args) {
   let index = 0
-  while (index < tokens.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(tokens[index])) index += 1
-  return index
-}
-
-function isExecutable(token, name) {
-  return new RegExp(`(^|[\\\\/])${name}(\\.exe)?$`, 'i').test(token ?? '')
-}
-
-function findBlockedGitCommand(tokens, start) {
-  let index = start + 1
-  while (index < tokens.length) {
-    const token = tokens[index]
+  while (index < args.length) {
+    const token = args[index]
     if (!token.startsWith('-')) {
       const subcommand = token.toLowerCase()
-      return BLOCKED_GIT_SUBCOMMANDS.has(subcommand) ? `git ${subcommand}` : null
+      if (BLOCKED_GIT_SUBCOMMANDS.has(subcommand)) {
+        return { kind: 'history', label: `git ${subcommand}` }
+      }
+      const discarded = findDiscardedWork(subcommand, args.slice(index + 1))
+      return discarded ? { kind: 'discard', label: discarded } : null
     }
     const [flag] = token.split('=')
     index += !token.includes('=') && GIT_OPTIONS_WITH_VALUE.has(flag) ? 2 : 1
@@ -71,29 +77,26 @@ function findBlockedGitCommand(tokens, start) {
   return null
 }
 
-function findBlockedGhCommand(tokens, start) {
-  const [group, action] = tokens.slice(start + 1).map((token) => token.toLowerCase())
-  if (!group) return null
+function isGhApiWrite(args) {
+  const methodIndex = args.findIndex((arg) => /^(-X|--method)/.test(arg))
+  const methodArg = args[methodIndex] ?? ''
+  const method = /^(-X|--method)$/.test(methodArg)
+    ? args[methodIndex + 1]
+    : methodArg.replace(/^(-X|--method=)/, '')
+  if (method) return method.toUpperCase() !== 'GET'
+  return args.some((arg) => GH_API_WRITE_FLAGS.has(arg.split('=')[0]))
+}
 
+function findBlockedGhCommand(args) {
+  const [group, action] = args.map((arg) => arg.toLowerCase())
   if (group === 'api') {
-    const args = tokens.slice(start + 2)
-    const methodIndex = args.findIndex(
-      (arg) => arg === '-X' || arg === '--method' || arg.startsWith('--method='),
-    )
-    const method =
-      methodIndex === -1
-        ? null
-        : (args[methodIndex].includes('=')
-            ? args[methodIndex].split('=')[1]
-            : args[methodIndex + 1]
-          )?.toUpperCase()
-    const hasWriteMethod = method && method !== 'GET'
-    const hasWriteBody = args.some((arg) => GH_API_WRITE_FLAGS.has(arg.split('=')[0]))
-    return hasWriteMethod || hasWriteBody ? 'gh api (con método de escritura o cuerpo)' : null
+    return isGhApiWrite(args.slice(1))
+      ? { kind: 'history', label: 'gh api (con método de escritura o cuerpo)' }
+      : null
   }
-
-  const blockedActions = BLOCKED_GH_COMMANDS.get(group)
-  return blockedActions?.has(action) ? `gh ${group} ${action}` : null
+  return BLOCKED_GH_COMMANDS.get(group)?.has(action)
+    ? { kind: 'history', label: `gh ${group} ${action}` }
+    : null
 }
 
 const EAS_READ_ONLY = new Set([
@@ -111,115 +114,84 @@ const BLOCKED_SUPABASE_COMMANDS = new Map([
   ['storage', new Set(['rm', 'cp', 'mv'])],
 ])
 
-function skipPackageRunner(tokens, start) {
-  const runner = tokens[start]?.toLowerCase()
-  if (!runner) return start
-  let index = start
-  if (isExecutable(runner, 'npx') || isExecutable(runner, 'bunx')) index += 1
-  else if (isExecutable(runner, 'npm') || isExecutable(runner, 'pnpm')) {
-    if (['exec', 'dlx', 'x'].includes(tokens[start + 1]?.toLowerCase())) index += 2
-    else return start
-  } else return start
-  while (index < tokens.length && tokens[index].startsWith('-')) index += 1
-  if (tokens[index] === '--') index += 1
-  return index
-}
-
-function findBlockedEasCommand(tokens, start) {
-  const subcommand = tokens
-    .slice(start + 1)
-    .find((token) => !token.startsWith('-'))
-    ?.toLowerCase()
+function findBlockedEasCommand(args) {
+  const subcommand = args.find((arg) => !arg.startsWith('-'))?.toLowerCase()
   if (!subcommand) return null
   if (EAS_READ_ONLY.has(subcommand) || /:(list|view|inspect)$/.test(subcommand)) return null
-  return `eas ${subcommand}`
+  return { kind: 'release', label: `eas ${subcommand}` }
 }
 
-function findBlockedSupabaseCommand(tokens, start) {
-  const words = tokens.slice(start + 1).filter((token) => !token.startsWith('-'))
-  const [group, action] = words.map((token) => token.toLowerCase())
-  return BLOCKED_SUPABASE_COMMANDS.get(group)?.has(action) ? `supabase ${group} ${action}` : null
+function findBlockedSupabaseCommand(args) {
+  const [group, action] = args.filter((arg) => !arg.startsWith('-')).map((arg) => arg.toLowerCase())
+  return BLOCKED_SUPABASE_COMMANDS.get(group)?.has(action)
+    ? { kind: 'release', label: `supabase ${group} ${action}` }
+    : null
 }
 
-function findBlockedDeviceCommand(tokens, start) {
-  const words = tokens.slice(start + 1).filter((token) => !token.startsWith('-'))
-  if (isExecutable(tokens[start], 'maestro') || isExecutable(tokens[start], 'maestro.bat')) {
-    return words[0]?.toLowerCase() === 'cloud' ? 'maestro cloud' : null
+function findBlockedMaestroCommand(args) {
+  const subcommand = args.find((arg) => !arg.startsWith('-'))?.toLowerCase()
+  return subcommand === 'cloud' ? { kind: 'paid', label: 'maestro cloud' } : null
+}
+
+function findBlockedAdbCommand(args) {
+  let index = 0
+  let targetsEmulator = false
+  while (index < args.length && args[index].startsWith('-')) {
+    if (args[index] === '-e') targetsEmulator = true
+    if (args[index] === '-s') targetsEmulator = /^emulator-\d+$/.test(args[index + 1] ?? '')
+    index += ['-s', '-t', '-H', '-P', '-L'].includes(args[index]) ? 2 : 1
   }
-  if (isExecutable(tokens[start], 'adb')) {
-    const args = tokens.slice(start + 1)
-    let index = 0
-    while (index < args.length && args[index].startsWith('-')) {
-      index += ['-s', '-t', '-H', '-P', '-L'].includes(args[index]) ? 2 : 1
-    }
-    const rest = args.slice(index).map((token) => token.toLowerCase())
-    if (rest[0] === 'uninstall') return 'adb uninstall'
-    if (rest[0] === 'shell' && rest[1] === 'pm' && rest[2] === 'uninstall') return 'adb uninstall'
+  if (targetsEmulator) return null
+  const rest = args.slice(index).join(' ').toLowerCase()
+  if (/^uninstall\b|^shell\b.*\b(pm|cmd package) uninstall\b/.test(rest)) {
+    return { kind: 'device', label: 'adb uninstall' }
   }
-  return null
-}
-
-function findBlockedCommand(command) {
-  for (const segment of splitIntoSegments(command)) {
-    const tokens = tokenize(segment)
-    const start = skipPackageRunner(tokens, skipEnvAssignments(tokens))
-    const blockedDevice = findBlockedDeviceCommand(tokens, start)
-    if (blockedDevice) return blockedDevice
-    if (isExecutable(tokens[start], 'eas') || /^eas-cli(@.*)?$/i.test(tokens[start] ?? '')) {
-      const blocked = findBlockedEasCommand(tokens, start)
-      if (blocked) return blocked
-    }
-    if (isExecutable(tokens[start], 'supabase') || /^supabase@/i.test(tokens[start] ?? '')) {
-      const blocked = findBlockedSupabaseCommand(tokens, start)
-      if (blocked) return blocked
-    }
-    if (isExecutable(tokens[start], 'git')) {
-      const blocked = findBlockedGitCommand(tokens, start)
-      if (blocked) return blocked
-    }
-    if (isExecutable(tokens[start], 'gh')) {
-      const blocked = findBlockedGhCommand(tokens, start)
-      if (blocked) return blocked
-    }
+  if (/^shell\b.*\b(pm|cmd package) clear\b/.test(rest)) {
+    return { kind: 'clear-data', label: 'adb shell pm clear' }
   }
   return null
 }
 
-function deny(blocked) {
-  const isRelease = /^(eas|supabase) /.test(blocked)
-  const isDevice = /^(adb|maestro) /.test(blocked)
-  const reason = isDevice
-    ? `Bloqueado: \`${blocked}\` ${
-        blocked === 'maestro cloud'
-          ? 'sube el APK a Maestro Cloud, que es de pago (regla 3 de CLAUDE.md).'
-          : 'borra la app y sus datos del móvil conectado, que es de una persona.'
-      } Para probar en el móvil, \`docs/guias/e2e-con-maestro.md\`. Si hace falta de verdad, que lo lance Alejandro con \`! ${blocked} ...\`.`
-    : `Bloqueado por la regla 4 de CLAUDE.md: \`${blocked}\` lo ejecuta solo Alejandro. ` +
-      (isRelease
-        ? 'Publica o cambia algo fuera del repo (EAS o el proyecto de Supabase). Prepara la orden exacta y la comprobación previa (skills publicar-version o aplicar-migracion) y entrégasela. '
-        : 'Deja los cambios en el árbol de trabajo y entrégale git status, qué entra y qué no, el mensaje de commit en inglés y las órdenes exactas. ') +
-      `Si quiere que se lance desde aquí, que lo escriba él con \`! ${blocked} ...\` en el prompt.`
-  process.stdout.write(
-    JSON.stringify({
-      hookSpecificOutput: {
-        hookEventName: 'PreToolUse',
-        permissionDecision: 'deny',
-        permissionDecisionReason: reason,
-      },
-    }),
-  )
+function findBlocked({ name, args }) {
+  if (name === 'git') return findBlockedGitCommand(args)
+  if (name === 'gh') return findBlockedGhCommand(args)
+  if (/^eas(-cli)?(@.*)?$/.test(name)) return findBlockedEasCommand(args)
+  if (/^supabase(@.*)?$/.test(name)) return findBlockedSupabaseCommand(args)
+  if (name === 'maestro') return findBlockedMaestroCommand(args)
+  if (name === 'adb') return findBlockedAdbCommand(args)
+  return null
 }
 
-let payload
-try {
-  payload = JSON.parse(readFileSync(0, 'utf8'))
-} catch {
-  process.exit(0)
+const REASONS = {
+  history: (label) =>
+    `Bloqueado por la regla 4 de CLAUDE.md: \`${label}\` lo ejecuta solo Alejandro. ` +
+    'Deja los cambios en el árbol de trabajo y entrégale git status, qué entra y qué no, el mensaje de commit en inglés y las órdenes exactas.',
+  release: (label) =>
+    `Bloqueado por la regla 4 de CLAUDE.md: \`${label}\` lo ejecuta solo Alejandro. ` +
+    'Publica o cambia algo fuera del repo (EAS o el proyecto de Supabase). Prepara la orden exacta y la comprobación previa (skills publicar-version o aplicar-migracion) y entrégasela.',
+  discard: (label) =>
+    `Bloqueado: \`${label}\` tira trabajo que no está en ningún commit, y en el árbol puede haber cambios de Alejandro. ` +
+    'Para deshacer algo tuyo, edita ese fichero. Para apartar cambios, díselo.',
+  paid: (label) =>
+    `Bloqueado: \`${label}\` sube el APK a Maestro Cloud, que es de pago (regla 3 de CLAUDE.md). Para probar en el móvil, docs/guias/e2e-con-maestro.md.`,
+  device: (label) =>
+    `Bloqueado: \`${label}\` borra la app y sus datos del móvil conectado, que es de una persona. Para cambiar de APK, \`adb install -r\`. En un emulador, \`adb -s emulator-5554\`.`,
+  'clear-data': (label) =>
+    `\`${label}\` borra la sesión y las listas de la app en el móvil conectado. En uno con listas de verdad se pregunta antes. En un emulador, \`adb -s emulator-5554\` no pregunta.`,
 }
 
+const payload = readPayload()
 const command = payload?.tool_input?.command
 if (typeof command !== 'string') process.exit(0)
 
-const blocked = findBlockedCommand(command)
-if (blocked) deny(blocked)
+for (const parsed of parseCommands(command, payload.tool_name)) {
+  const blocked = findBlocked(parsed)
+  if (!blocked) continue
+  const needsConfirmation = blocked.kind === 'clear-data'
+  const suffix = needsConfirmation
+    ? ''
+    : ` Si quiere que se lance desde aquí, que lo escriba él con \`! <orden>\` en el prompt.`
+  decide(needsConfirmation ? 'ask' : 'deny', REASONS[blocked.kind](blocked.label) + suffix)
+  break
+}
 process.exit(0)

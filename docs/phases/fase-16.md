@@ -319,8 +319,31 @@ pide una decisión:
   diálogos al 200 %) los dibuja cada incremento antes de escribirlos, y espera OK. El T-16.4 dibuja
   además `EditItemDialog`.
 
+### Herramientas, antes del incremento 3 (2026-12-24)
+
+Alejandro pidió revisar lo que usan sus otros proyectos y buscar un simulador de móviles y tabletas.
+No toca `src/` ni la base de datos.
+
+- **Prompts en dos carpetas**, `pendientes/` (con `ORDEN.md`) y `lanzados/`, porque en una sola no
+  se veía cuál tocaba. Las skills `qa-runner` y `cerrar-paquete` mueven el prompt al cerrar.
+- **Hooks**: analizan la orden en vez de buscar texto, cubren también la terminal y hay uno nuevo
+  para las dependencias. Detalle y límites en `METODO-DE-TRABAJO.md`, apartado 5.
+- **`npm run usage`** mide lo que se puede sin contratar nada. El 2026-12-24: 26 de 500 MB de base,
+  1,9 MB de fotos, 263 usuarios de 50.000 y 0 de 15 builds del mes. Se descartó un servicio de
+  vigilancia: con estos números basta mirarlo de vez en cuando. No mide el tráfico, los mensajes de
+  Realtime, los updates ni Sentry, y lo dice con el enlace a cada panel.
+- **`npm run test-lists`** encontró 82 listas de prueba entre las 97 de la base real, casi todas de
+  `test:rls` y `test:realtime`. Solo las enseña. Borrarlas es otra decisión: arrastra gastos y
+  miembros, y las fotos del almacenamiento no caen en cascada.
+- **`qa-runner`** pide ver cada test nuevo en rojo, y `architecture-guard` mira la privacidad de
+  logs, Sentry, notificaciones y URL (punto 11).
+- **El emulador** queda a medias: faltan el paquete y la imagen, que piden aceptar la licencia del SDK
+  (`docs/guias/e2e-con-maestro.md`, apartado «El emulador»).
+
 ## 6. Deuda asumida
 
+- El emulador no se ha arrancado: ni el APK 1.3.1 ni la tableta están probados en él.
+- 81 listas de prueba siguen en la base real, a la espera de que Alejandro decida.
 - El script no ve el `hitSlop` (apartado 4).
 - El test de diseño cuenta líneas, no casos, y no mira `src/shared/ui` ni las opacidades.
 - uiautomator da los rectángulos recortados a lo visible. Un botón que se sale por el borde mide lo

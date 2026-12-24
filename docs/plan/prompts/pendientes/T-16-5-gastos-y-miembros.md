@@ -2,7 +2,7 @@
 
 Rehace las pantallas de gastos (resumen, nuevo gasto, movimientos y detalle) y la de miembros con
 sus diálogos, según el `DESIGN.md` del incremento 2. Gastos dejó de cerrar la app con el arreglo del
-canal de miembros (`prompts/T-15-gastos.md`): esa regla, un hook de lectura no abre canales, no se
+canal de miembros (`prompts/lanzados/T-15-gastos.md`): esa regla, un hook de lectura no abre canales, no se
 pierde al rehacer la pantalla.
 
 Escrito el 2026-11-02 como incremento 6 y renumerado el 2026-11-03, cuando ADR-0028 sacó Recetas y

@@ -26,7 +26,7 @@ un revisor.
 
 Un paquete T-NN es la fase NN: mismo número y mismo diario (`docs/phases/fase-NN.md`). Dentro se
 trabaja por incrementos, **uno por sesión**, cada uno con su prompt de arranque en
-`docs/plan/prompts/` (o, para el T-15, en el apartado 7 de la auditoría del 2026-10-11, que ya los
+`docs/plan/prompts/pendientes/` (o, para el T-15, en el apartado 7 de la auditoría del 2026-10-11, que ya los
 tenía). Se trabaja en serie: varias sesiones a la vez inventan el mismo tipo con dos nombres y se
 pisan los documentos. El coste aceptado es que un incremento atascado en una pregunta para todo.
 
@@ -87,15 +87,17 @@ este, cómo se ve y qué promete la pantalla.
 
 Scripts de Node en `.claude/hooks/`, configurados en `.claude/settings.json`. Node porque corre igual
 en Windows y no depende del proyecto. Un bloqueo no se esquiva con otra herramienta: el mensaje dice
-qué hacer en su lugar. Se prueban con `npm run test:hooks` (89 comprobaciones el 2026-10-31, 103 el 2026-11-02), que
-parte las órdenes en trozos para que el hook de git no bloquee su propia prueba.
+qué hacer en su lugar. Se prueban con `npm run test:hooks` (217 comprobaciones el 2026-12-24;
+eran 103 el 2026-11-02), que parte las órdenes en trozos para que el hook de git no bloquee su propia
+prueba.
 
 | Hook | Evento | Qué hace |
 | --- | --- | --- |
 | `cargar-estado.mjs` | SessionStart | Imprime el bloque «Estado» del ROADMAP |
-| `bloquear-escrituras-git.mjs` | PreToolUse sobre `Bash\|PowerShell` | Deniega `git commit/push/merge/rebase/tag/cherry-pick/revert/am`, las escrituras de `gh`, `eas` salvo las de lectura (`whoami`, `*:list`, `*:view`) y `supabase db push/reset`, `migration repair`, `functions deploy` y `secrets set` |
-| `proteger-intocables.mjs` | PreToolUse sobre `Write\|Edit\|MultiEdit` | Bloquea `.env*` (salvo `.env.example`), `db.types.ts`, las migraciones que ya están en git y los ADR aceptados salvo su línea `Estado:` |
-| `bloquear-secretos.mjs` | PreToolUse sobre `Write\|Edit\|MultiEdit` | Bloquea escribir algo con forma de `sb_secret_`, clave privada, token de GitHub, Expo o Sentry, o una asignación larga a `apiKey`/`secret`/`token`/`password` |
+| `bloquear-escrituras-git.mjs` | PreToolUse sobre `Bash\|PowerShell` | Deniega `git commit/push/merge/rebase/tag/cherry-pick/revert/am`, las escrituras de `gh`, `eas` salvo las de lectura (`whoami`, `*:list`, `*:view`) y `supabase db push/reset`, `migration repair`, `functions deploy` y `secrets set`. También el git que tira trabajo sin commitear: `reset --hard`, `clean -f`, `checkout --`, `restore` (salvo solo `--staged`), `stash drop/clear`, `branch -D`. `adb shell pm clear` pregunta en un móvil y pasa en un emulador |
+| `proteger-intocables.mjs` | PreToolUse sobre `Write\|Edit\|MultiEdit` y `Bash\|PowerShell` | Bloquea `.env*` (salvo `.env.example`), `db.types.ts`, las migraciones que ya están en git y los ADR aceptados salvo su línea `Estado:`. En la terminal, leer `.env*` y escribir en los demás; `supabase gen types > db.types.ts` pasa |
+| `bloquear-secretos.mjs` | PreToolUse sobre `Write\|Edit\|MultiEdit` y `Bash\|PowerShell` | Bloquea escribir algo con forma de `sb_secret_`, clave privada, JWT `service_role`, conexión de Postgres con contraseña, token de GitHub, Expo o Sentry, o una asignación larga a `apiKey`/`secret`/`token`/`password` (esta última, solo en ficheros) |
+| `revisar-dependencias.mjs` | PreToolUse sobre `Bash\|PowerShell` | Pregunta antes de instalar un paquete de npm, con su licencia, antigüedad, descargas y si trae código nativo. Deniega uno que no existe en npm. `npm ci` y `npm install` sin paquetes pasan |
 | `formatear.mjs` | PostToolUse sobre `Write\|Edit\|MultiEdit` | Prettier sobre el `.ts/.tsx/.js/.mjs/.json` escrito. No toca Markdown, para no reformatear diarios enteros |
 | `comprobar-nucleo.mjs` | Stop | Si cambió el contenido de algún `src/features/*/domain/`, pasa `jest --testPathPattern "features.[a-z-]+.domain."` (34 ficheros de test, unos 30 s) y no deja terminar el turno si falla. Guarda la huella SHA-256 de la última pasada buena en `.claude/.ultima-verificacion-nucleo`, fuera de git |
 
@@ -108,6 +110,17 @@ La extensión a `eas` y `supabase` no está en el método: salió de este proyec
 aplicar una migración llega a los móviles o a la base de otras personas, que es lo mismo que un push
 pero peor de deshacer.
 
+**Lo que cambió el 2026-12-24.** Los hooks de la terminal buscaban texto con expresiones regulares y
+se les escapaba lo que iba dentro de `bash -c`, de un heredoc o tras una redirección. Ahora
+comparten `.claude/hooks/lib/shell.mjs`, que parte la orden en programas, argumentos y
+redirecciones. Los de protección llevan `"onFailure": "block"` (Claude Code 2.1.295 o posterior): si
+el hook se rompe, la orden no pasa. El de dependencias no lo lleva, porque consulta npm y sin red no
+debe parar el trabajo.
+
+Lo que no ven: un script que haga lo prohibido por dentro, o una vuelta como
+`git show HEAD:x > x`, que tira cambios igual que `git restore`. Pasó el mismo día que se
+escribieron, sin pérdidas. Son una red para despistes, no una frontera de seguridad.
+
 ## 6. Tests que vigilan reglas
 
 | Test | Regla |
@@ -116,6 +129,7 @@ pero peor de deshacer.
 | `src/shared/lib/i18n/__tests__/translations.test.ts` | Español e inglés con las mismas claves, placeholders y plurales |
 | `src/shared/lib/__tests__/repository-rules.test.ts` | Cada carpeta de `src/features/` está en el array `features` del lint, tiene `index.ts` y no deja ficheros sueltos en `presentation/` |
 | `src/shared/lib/__tests__/design-rules.test.ts` | `DESIGN.md` en `src/app` y `src/features/*/presentation`: nada de números en `fontSize`, `gap`, radios, `padding` o `margin`; ni hex, ni `rgb()`, ni clases con un color, un radio o un valor `[...]` fuera de los tokens; cada color con su `dark:`; nunca `allowFontScaling={false}`. Lo de antes del T-16 vive en `design-rules-exceptions.json`, que solo baja |
+| `scripts/__tests__/usage-report.test.ts` y `test-lists.test.ts` | Que `npm run usage` avisa al 50 % y al 80 % y no da por bueno lo que no pudo medir, y que `npm run test-lists` no toma por lista de prueba una de verdad |
 | `scripts/__tests__/screen-audit.test.ts` | Que `npm run inspect:screen` da como aplastado el título de 19 px de la fase 15 (`scripts/__fixtures__/`), y caza pulsables pequeños, juntos, sin nombre, repetidos o pisados |
 | `eslint.config.js` | Pureza de `domain/`, puerta por `index.ts`, Paper solo en `shared/ui` |
 | `npm run test:rls` | Regla 5: aislamiento entre comunidades |
@@ -175,6 +189,16 @@ Lo que se miró el 2026-11-02 para el rediseño (T-16) y tampoco entró:
   `expo-design-system`, `expo-animation`, `expo-native-ui`) sí sirven al T-16, con la salvedad de
   que `expo-native-ui` sigue la guía de Apple y aquí manda Android.
 
+Lo que se miró el 2026-12-24, buscando un simulador de móviles y tabletas:
+
+- **Android Emulator de Google**: es lo que se monta, gratis y sin dependencias en el repo
+  (apartado 10).
+- **apksim, agent-device, mobile-mcp y Argent**: capas para que un agente maneje el dispositivo. Ya
+  lo hacen `adb`, Maestro y `inspect:screen`.
+- **SimView y serve-sim**: para el simulador de iOS, que pide un Mac.
+- **Responsively**: enseña webs a varios tamaños, y esta app no tiene web.
+- **eas-simulator**: dispositivos en la nube, con cuota aparte.
+
 ## 8. Lo que no se montó del método, y por qué
 
 - **`docs/aprende/` y su diario.** El diario es `docs/phases/`, que ya cuenta el porqué. Mantener
@@ -228,9 +252,10 @@ es seguro para el móvil están en `docs/guias/e2e-con-maestro.md`; el procedimi
 
 Lo que se descartó:
 
-- **Un emulador en el PC.** No necesita el móvil, pero con 5,8 GB de RAM va justo, son de 4 a 6 GB de
-  descarga, puede pedir activar WHPX como administrador y no es el «Android real» que pide la regla.
-  Queda como alternativa si el móvil no está.
+- **Un emulador en el PC, como sustituto del móvil.** No es el «Android real» que pide la regla. El
+  2026-12-24 se recupera como complemento, para tamaños que no tenemos (una tableta) y para
+  `clearState` sin tocar listas de verdad. El motivo de entonces, 5,8 GB de RAM, ya no vale: el PC
+  tiene 31,8 GB. Montaje en `docs/guias/e2e-con-maestro.md`.
 - **Firebase Test Lab en su plan gratis.** Móviles en la nube, pero solo con Robo o instrumentación,
   no con flujos guiados como los de `.maestro/`.
 - **Maestro Cloud.** De pago.

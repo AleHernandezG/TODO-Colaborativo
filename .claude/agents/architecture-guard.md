@@ -49,6 +49,11 @@ ve.
 9. **Paper.** `react-native-paper` solo dentro de `src/shared/ui`, y solo `Snackbar`, `Dialog` y
    `Portal`.
 10. **Android.** Tras tocar navegación, que el atrás del sistema esté tratado a propósito.
+11. **Privacidad.** Nada de lo que escribe una persona (nombres, artículos, notas, gastos), ni el PIN,
+    ni el código de invitación, ni tokens de sesión o de push, sale en `console.*`, en lo que se manda
+    a Sentry (mensaje, `extra`, `tags`, `breadcrumbs`), en una `mutationKey` o `queryKey` que acabe en
+    un informe, ni en una URL. Un error lleva su operación y su código (ADR-0016), no el dato. El
+    texto de una notificación se ve con el móvil bloqueado: di qué enseña si el cambio lo toca.
 
 ## Informe
 

@@ -9,7 +9,7 @@ Organizada por **para qué sirve cada documento**, no por tema. Si buscas algo:
 | Ver qué se hizo en cada fase y cómo probarlo   | [`phases/`](./phases/)                                         |
 | Hacer una tarea concreta paso a paso           | [`guias/`](./guias/)                                           |
 | Saber **por dónde va** el proyecto y qué sigue | [`plan/ROADMAP.md`](./plan/ROADMAP.md), bloque «Estado»          |
-| Arrancar el siguiente incremento               | [`plan/prompts/`](./plan/prompts/)                              |
+| Arrancar el siguiente incremento               | [`plan/prompts/pendientes/ORDEN.md`](./plan/prompts/pendientes/ORDEN.md) |
 | Responder una duda que me toca decidir         | [`plan/PREGUNTAS.md`](./plan/PREGUNTAS.md)                      |
 | Saber dónde va un fichero nuevo                | [`tecnica/ESTRUCTURA.md`](./tecnica/ESTRUCTURA.md)              |
 | Ver versiones y licencias de las dependencias  | [`tecnica/STACK.md`](./tecnica/STACK.md)                        |
