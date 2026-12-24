@@ -333,8 +333,13 @@ No toca `src/` ni la base de datos.
   vigilancia: con estos números basta mirarlo de vez en cuando. No mide el tráfico, los mensajes de
   Realtime, los updates ni Sentry, y lo dice con el enlace a cada panel.
 - **`npm run test-lists`** encontró 82 listas de prueba entre las 97 de la base real, casi todas de
-  `test:rls` y `test:realtime`. Solo las enseña. Borrarlas es otra decisión: arrastra gastos y
-  miembros, y las fotos del almacenamiento no caen en cascada.
+  `test:rls` y `test:realtime`. Sin más, solo las enseña. Con
+  `--delete <código>` borra las de la vista previa y ninguna otra: el código sale de sus ids. El orden
+  es pagos, gastos, lista y fotos, porque el `on delete restrict` hacia `members` puede frenar el
+  borrado directo y las fotos no caen en cascada. No es una transacción: si falla, se para ahí.
+  Alejandro lo autorizó y se lanzó el mismo día: 81 listas y 5 fotos borradas, quedan 16. El primer
+  intento se paró sin borrar nada por un `401 PGRST303` («JWT issued at future») pasajero de
+  Supabase; ahora esa respuesta, y solo esa, se reintenta.
 - **`qa-runner`** pide ver cada test nuevo en rojo, y `architecture-guard` mira la privacidad de
   logs, Sentry, notificaciones y URL (punto 11).
 - **El emulador** queda a medias: faltan el paquete y la imagen, que piden aceptar la licencia del SDK
@@ -343,7 +348,8 @@ No toca `src/` ni la base de datos.
 ## 6. Deuda asumida
 
 - El emulador no se ha arrancado: ni el APK 1.3.1 ni la tableta están probados en él.
-- 81 listas de prueba siguen en la base real, a la espera de que Alejandro decida.
+- 227 usuarios anónimos huérfanos tras el borrado del 2026-12-24 (eran 87), hasta que se lance
+  `npm run users -- --delete-orphans`. Alguno puede ser un móvil con la app y sin lista.
 - El script no ve el `hitSlop` (apartado 4).
 - El test de diseño cuenta líneas, no casos, y no mira `src/shared/ui` ni las opacidades.
 - uiautomator da los rectángulos recortados a lo visible. Un botón que se sale por el borde mide lo
@@ -351,8 +357,6 @@ No toca `src/` ni la base de datos.
   se ven en la captura, no en el `.txt`.
 - La letra al 200 % es la que acepta `font_scale` por `adb`. No se comparó con el máximo del
   deslizador de HyperOS, que puede ser otro.
-- Dos usuarios anónimos huérfanos, el de la siembra y el que dejó `pm clear`, hasta que se lance
-  `npm run users -- --delete-orphans`.
 - Del incremento 2: los estados de la matriz de `DESIGN.md` marcados «Inc.» no están dibujados. Cada
   incremento los dibuja antes de escribir su pantalla.
 - Del incremento 2: la etiqueta de la barra nativa al 200 % y que el update llegue a la 1.3.1 están

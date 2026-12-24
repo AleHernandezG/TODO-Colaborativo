@@ -103,13 +103,18 @@ Para ver cuáles hay, con lo que lleva dentro cada una:
 npm run test-lists
 ```
 
-Es solo una vista previa, no sabe borrar. Reconoce los nombres exactos de los flujos (`E2E Maestro`,
+Sin más, es solo una vista previa. Reconoce los nombres exactos de los flujos (`E2E Maestro`,
 `E2E Offline`, `E2E PIN`, `E2E PIN cambiar`) y las `rls-test-*` y `rt-test-*` de los tests, y
 marca «conservar» en la `E2E PIN` más reciente, que es la sembrada del POCO.
 
-Se limpian a mano desde el panel de Supabase borrando esas filas de `communities` (los miembros y
-los artículos se van con ellas por el `on delete cascade`; las fotos del almacenamiento, no).
-Después:
+Al final imprime la orden para borrar exactamente esas, con un código que sale de sus ids:
+`npm run test-lists -- --delete <código>`, desde Git Bash. Si entretanto cambia el conjunto, el código
+deja de valer y no borra nada. La lanza Alejandro y no tiene vuelta atrás.
+
+No basta con borrar la fila de `communities` en el panel: `expenses` y `settlements` apuntan a
+`members` con `on delete restrict`, y las fotos del almacenamiento no caen en cascada. La orden borra
+pagos, gastos, la lista y sus fotos, en ese orden, y se para en el primer error. Después, los usuarios
+que se quedan sin lista:
 
 ```bash
 npm run users -- --delete-orphans

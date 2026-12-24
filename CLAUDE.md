@@ -482,7 +482,8 @@ npm run users -- --delete-orphans
 # del 50 % o no se pudo medir. Tráfico, Realtime, updates y Sentry se miran en sus paneles
 npm run usage
 
-# Listas que dejaron los tests en la base real. Solo las enseña, no borra
+# Listas que dejaron los tests en la base real. Solo las enseña; imprime la orden con --delete y un
+# código para borrar justo esas, que lanzo yo
 npm run test-lists
 
 # Medir la pantalla que está abierta en el Android: pulsables por debajo de 48 dp, separación,
