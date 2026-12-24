@@ -342,12 +342,22 @@ No toca `src/` ni la base de datos.
   Supabase; ahora esa respuesta, y solo esa, se reintenta.
 - **`qa-runner`** pide ver cada test nuevo en rojo, y `architecture-guard` mira la privacidad de
   logs, Sentry, notificaciones y URL (punto 11).
-- **El emulador** queda a medias: faltan el paquete y la imagen, que piden aceptar la licencia del SDK
-  (`docs/guias/e2e-con-maestro.md`, apartado «El emulador»).
+- **El emulador** funciona, con la licencia del SDK aceptada por Alejandro: `agora-movil` (411 dp de
+  ancho) y `agora-tableta` (1280 × 800 dp), los dos con Android 14 y la 1.3.1. Arrancan en unos 40 s.
+  - En el móvil se creó la lista `E2E Maestro` y se añadió «Pan», que llegó a la base real. Corría el
+    update `01a1a227`.
+  - Con la letra al 100 % y 411 dp, **la lista recién creada parece en blanco**: solo se ven los cinco
+    botones. El título ocupa 18 px de ancho y 913 de alto, y el campo de añadir queda fuera de la
+    pantalla hasta que se desplaza. Es el fallo de cabecera ya medido en el POCO y lo cierra el
+    T-16.3. Con 800 dp de ancho se ve bien.
+  - En la tableta en horizontal la app sale en vertical con bandas negras a los lados, por el
+    `orientation: portrait` de `app.json`. Se abrió solo sin red, para no crear otro usuario.
 
 ## 6. Deuda asumida
 
-- El emulador no se ha arrancado: ni el APK 1.3.1 ni la tableta están probados en él.
+- En la tableta solo se ha visto el arranque sin red. La lista se vio cambiando el tamaño de pantalla
+  del móvil virtual a 800 × 1280 dp, no en la tableta.
+- La lista `E2E Maestro` (`c6586412`) sigue en la base real, con un miembro y un artículo.
 - 227 usuarios anónimos huérfanos tras el borrado del 2026-12-24 (eran 87), hasta que se lance
   `npm run users -- --delete-orphans`. Alguno puede ser un móvil con la app y sin lista.
 - El script no ve el `hitSlop` (apartado 4).

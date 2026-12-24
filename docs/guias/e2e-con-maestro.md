@@ -73,10 +73,9 @@ ver la app en una tableta, probar con `clearState` y trabajar sin el cable. No r
 notificaciones push (`Device.isDevice` es `false`, ADR-0020) ni enseña lo que es de HyperOS.
 
 Vive en `~/tools/android-sdk`, fuera del repo y del `PATH`. Las herramientas de línea de órdenes
-24.0 están puestas desde el 2026-12-24, con la suma SHA-1 del índice de Google comprobada. Falta
-instalar el emulador y la imagen de Android 14, la del POCO: unos 2 GB de descarga. **Instalarlos es
-aceptar la licencia del SDK de Android** (https://developer.android.com/studio/terms), así que lo
-lanza Alejandro:
+24.0, el emulador y la imagen de Android 14, la del POCO, están puestos desde el 2026-12-24. Para
+montarlo en otro PC, la descarga son unos 2 GB e **instalarlos es aceptar la licencia del SDK de
+Android** (https://developer.android.com/studio/terms), así que lo lanza Alejandro:
 
 ```bash
 export SDK="$(cygpath -w ~/tools/android-sdk)"
@@ -86,6 +85,27 @@ export SDK="$(cygpath -w ~/tools/android-sdk)"
 
 Google ha cambiado `sdkmanager` por `android sdk`; el viejo avisa y llama al nuevo. `--no-metrics`
 evita que mande datos de uso.
+
+Hay dos dispositivos: `agora-movil` (perfil `pixel_7`) y `agora-tableta` (perfil `pixel_tablet`). Se
+crearon con `avdmanager.bat create avd -n <nombre> -k "system-images;android-34;google_apis;x86_64" -d <perfil>`.
+Para arrancar uno, desde Git Bash:
+
+```bash
+export ANDROID_HOME="$(cygpath -w ~/tools/android-sdk)"
+~/tools/android-sdk/emulator/emulator.exe -avd agora-movil -port 5554 -no-snapshot-save -no-metrics
+~/tools/platform-tools/adb.exe -s emulator-5554 emu kill
+```
+
+La primera orden ocupa la terminal; la última lo apaga desde otra. Lo que hay que saber:
+
+- «Cannot find AVD system path» significa que al SDK le faltan las carpetas `platforms` (vale vacía) y
+  `platform-tools` (copia de `~/tools/platform-tools`). Sin ellas el emulador no lo reconoce.
+- Viene en inglés y los flujos buscan textos en español. Los dos ya están en `es-ES`; en uno nuevo:
+  `adb root` y `adb shell "setprop persist.sys.locale es-ES; stop; start"`.
+- **Abrir la app ya crea un usuario anónimo en la base real**, aunque no se cree ninguna lista. Sin
+  red no lo crea. `agora-tableta` está en modo avión por eso.
+- Para ver la lista a tamaño de tableta sin otro usuario, en el móvil: `adb shell wm size 1600x2560` y
+  `adb shell wm density 320`. Se deshace con `reset` en las dos.
 
 El APK de `~/tools/apk/` trae `x86_64` y vale tal cual, pero **habla con el Supabase real**: cada
 lista creada en el emulador es una lista de verdad. Con el móvil y el emulador a la vez, `adb` pide

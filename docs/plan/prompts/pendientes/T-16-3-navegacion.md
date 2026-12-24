@@ -22,7 +22,9 @@ Lo que se encuentra:
 - `src/theme/tokens.js` ya tiene `iconSize`, `rowMinHeight` y `tabLabelSize`, pero
   `src/theme/index.ts` no los exporta todavía.
 - La foto de partida (`docs/diseno/estado-de-partida.md`): la cabecera de la lista, con cinco
-  botones, deja el título en 19 px con la letra al 115 %.
+  botones, deja el título en 19 px con la letra al 115 %. En el emulador, con 411 dp y la letra al
+  100 %, una lista recién creada parece en blanco: el campo de añadir queda fuera de la pantalla
+  (`fase-16.md`, «Herramientas, antes del incremento 3»). Se comprueba también con una lista vacía.
 - Absorbe de la auditoría (incremento 7) los puntos 4 y 5: «Finalizar compra» y el detalle de
   receta navegan con `useGoToList()` y dejan dos listas montadas, y tocar una notificación hace
   `push` de la ruta en la que ya se está. El detalle de receta desaparece con Recetas. El punto 6
