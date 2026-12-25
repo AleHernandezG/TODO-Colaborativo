@@ -150,8 +150,9 @@ Cada requisito se descompone en **Qué pide** → **Cómo se lleva a cabo** → 
 ### RF-9 · Reparto de gastos entre miembros, estilo Tricount (post-MVP)
 
 - **Qué:** al marcar un artículo como comprado, poder anotar **opcionalmente** cuánto costó,
-  quién lo pagó y entre quiénes se reparte. Una pantalla aparte muestra el balance de cada
-  miembro y la liquidación mínima («Ana debe 7,30 € a Luis»).
+  quién lo pagó y entre quiénes se reparte. Una pantalla aparte muestra tu saldo y la
+  liquidación mínima («Ana debe 7,30 € a Luis»). El saldo de cada miembro dejó de verse el
+  2026-12-25 (P-08); se sigue calculando.
 - **Cómo:** el gasto es una entidad propia ligada al artículo, con una tabla puente para los
   participantes del reparto. Los balances **se calculan, no se guardan**: funciones puras en
   `domain/`, testeables sin red. Importes en enteros (céntimos), nunca en coma flotante.
@@ -220,8 +221,9 @@ Cada requisito se descompone en **Qué pide** → **Cómo se lleva a cabo** → 
   partes iguales, avatares, el detalle del gasto) funciona sin cambiar una línea, porque habla de
   `member_id` y no de quién ha iniciado sesión. La alternativa, una tabla `guest_participants`,
   obligaría a duplicar cada clave foránea y a reescribir el dominio de balances entero.
-- **Aceptación:** un invitado se elige como pagador y como participante igual que cualquiera; su
-  balance sale en la pantalla de gastos con su etiqueta de invitado; **si esa persona acaba
+- **Aceptación:** un invitado se elige como pagador y como participante igual que cualquiera; sus
+  deudas salen en la pantalla de gastos, y en el reparto y el detalle dice «Sin la app, solo en los
+  gastos» (P-08); **si esa persona acaba
   instalando la app y entra con el código y ese mismo nombre, hereda su fila con su historial y su
   saldo**, que es lo que ya hace `join_community` con un miembro sin PIN.
 - **Depende de:** RF-11, porque quien añade invitados es un admin y el rol nace ahí.

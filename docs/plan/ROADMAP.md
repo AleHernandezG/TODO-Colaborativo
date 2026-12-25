@@ -93,20 +93,20 @@ Orden de las próximas sesiones (P-04, respuesta A con A1), una por prompt. Los 
    lista de excepciones de diseño baja a 13 entradas y 29 líneas. Diario en
    [`fase-16.md`](../phases/fase-16.md).
 7. T-16.5, gastos y miembros:
-   [`T-16-5-gastos-y-miembros.md`](prompts/lanzados/T-16-5-gastos-y-miembros.md). Hecho el 2026-12-25
-   y visto en los dos emuladores con el bundle puesto a mano. **Falta publicar el update y ver su
-   pie.** Sin build. Jest con 103 suites y 713 tests, `test:rls` 113/113, `test:realtime` 18/18, y la
+   [`T-16-5-gastos-y-miembros.md`](prompts/lanzados/T-16-5-gastos-y-miembros.md). Hecho,
+   publicado y visto en el emulador el 2026-12-25 (pie `v1.3.1 · 01a2ad58`). Sin build. Jest con 103
+   suites y 713 tests, `test:rls` 113/113, `test:realtime` 18/18, y la
    lista de excepciones de diseño baja a 7 entradas, solo de recetas y menú. Diario en
    [`fase-16.md`](../phases/fase-16.md).
 8. T-16.6 y T-16.7, con sus prompts en `prompts/pendientes/` y el orden en
    [`ORDEN.md`](prompts/pendientes/ORDEN.md).
-9. Incrementos 5, 7, 8, 9, 10 y 11 del T-15, en el orden de la tabla de la auditoría, sin lo que
+9. Incrementos 5, 7, 8, 12, 9, 10 y 11 del T-15, en el orden de `ORDEN.md` (el 12 sale de
+   [P-06](PREGUNTAS.md#p-06--restablecer-otra-vez-un-pin-temporal-que-se-perdió)), sin lo que
    absorbieron el arreglo de Gastos y el T-16 (ficha del T-16, «Absorbe»).
 - El guion de la fase 15 en el emulador (`fase-15.md`, apartado 4). El selector ya se vio en el POCO
   y el cambio de lista en el emulador, con el T-16.3; falta el resto del guion.
 
-**Siguiente: T-16.6, la bienvenida, crear una lista y unirse**, cuando esté publicado el update del
-T-16.5, con su prompt en
+**Siguiente: T-16.6, la bienvenida, crear una lista y unirse**, con su prompt en
 [`prompts/pendientes/T-16-6-entrada.md`](prompts/pendientes/T-16-6-entrada.md).
 Las pruebas se hacen en el emulador `agora-movil`, no en el POCO, desde el 2026-12-24.
 ADR-0028, ADR-0029 y ADR-0030 aceptados el 2026-11-17, y ADR-0031 el 2026-12-25. El incremento 6 queda cerrado: el tramo c5

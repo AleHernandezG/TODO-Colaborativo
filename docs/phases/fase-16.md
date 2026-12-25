@@ -2,8 +2,8 @@
 
 - **Fecha:** 2026-11-02 (abierta con el incremento 1)
 - **Estado:** Incrementos 1 a 5 hechos: las herramientas, la foto de partida, el diseño sin código,
-  la navegación por pestañas, la Lista con el modo supermercado, y gastos con miembros. El 5, a falta
-  de publicar su update y verlo. El 6 y el 7, pendientes. El paquete tenía ocho incrementos y queda en siete al salir Recetas y Menú.
+  la navegación por pestañas, la Lista con el modo supermercado, y gastos con miembros. El 6 y el 7,
+  pendientes. El paquete tenía ocho incrementos y queda en siete al salir Recetas y Menú.
 - **Commit:** pendiente, lo hace Alejandro.
 - **Decisión de fondo:** [P-04](../plan/PREGUNTAS.md#p-04--alcance-y-orden-del-rediseño) y la
   ficha del T-16 en el [ROADMAP](../plan/ROADMAP.md). La navegación, en
@@ -339,8 +339,9 @@ lanzaron: no cambia la base, los canales ni los hooks.
    uno y pulsa atrás: pregunta si se termina la compra.
 
 **Incremento 5, en los emuladores `agora-movil` y `agora-tableta`** (Android 14, APK 1.3.1), el
-2026-12-25, con el bundle puesto a mano y el pie todavía en `v1.3.1 · 01a2ace1`, el del T-16.4. **Falta
-ver el update publicado**, que se comprueba tras el `eas update`.
+2026-12-25, con el bundle puesto a mano y el pie todavía en `v1.3.1 · 01a2ace1`, el del T-16.4. El
+update se publicó ese día y se vio en `agora-movil` a la segunda apertura, con el pie
+`v1.3.1 · 01a2ad58`: Gastos, Miembros y atrás. El resto de la lista de abajo no se repitió con él.
 
 `inspect:screen`, antes (el POCO, T-16.1) y después (el emulador). «Repetidos» son controles que se
 anuncian igual. La lista de prueba no es la misma, así que el número de pulsables no se compara: tenía
@@ -379,8 +380,7 @@ Capturas en `~/tools/capturas/2026-12/t165-{claro,oscuro}-{100,200}/`.
   2494,13 €. Botón». Se leyó en su propio aviso en pantalla.
 - **PIN:** restablecer el de otra persona desde sus opciones, con atrás sin perder el temporal, y cambiar
   el propio. `pin-cambiar.yaml` está corregido para la pantalla nueva, pero **no se lanzó entero**.
-- **No comprobado:** la push, HyperOS, TalkBack en los diálogos nuevos, la app en inglés y el pie con el
-  update.
+- **No comprobado:** la push, HyperOS, TalkBack en los diálogos nuevos y la app en inglés.
 
 **Incremento 5, en el PC:** typecheck limpio, lint con 0 errores y 7 avisos, `test:coverage` con 103
 suites y 713 tests y 91,91 % de líneas (al empezar, 94 y 684), `test:rls` 113/113, `test:realtime` 18/18
@@ -696,7 +696,8 @@ Las doce primeras las aprobó Alejandro con el plan y sus dibujos:
 - **Las deudas entre otros dos** se ven y se pueden saldar: «Dani», «debe 4,50 € a Eva».
 - **Fuera de Gastos** «Quién ha puesto qué» y los movimientos recientes. El plan decía que
   repetían lo de Todos los gastos, y eso solo vale para los movimientos: el total por persona no tiene
-  sustituto. Lo vio la revisión de documentación y queda en P-08.
+  sustituto. Lo vio la revisión de documentación. Alejandro lo dejó fuera el mismo día (P-08), y RF-9 y
+  RF-12 están ajustados.
 - **Borrar una liquidación** pasa por un diálogo, porque no tiene pantalla de detalle.
 - **Lo que apuntó otro no lleva botón**, con el motivo escrito. Un botón que siempre falla no ayuda.
 - **Un fallo sin caché no enseña ninguna cifra**: un «Estás al día» calculado con datos a medias sería
@@ -778,11 +779,13 @@ Lo que salió después:
 - Del incremento 5: si no encuentra tu miembro entre los saldos, `use-expense-summary` da 0 €. No se ha
   visto que pase.
 - Del incremento 5: tu deuda no sale siempre la primera en «Quién debe a quién». Con 12 miembros, Carla
-  tenía la suya en cuarta posición. `DESIGN.md` no fija el orden: P-09.
-- Del incremento 5: Gastos ya no cumple RF-9 (el balance de cada miembro) ni RF-12 (el del invitado, con
-  su etiqueta) como están escritos. Se ajusta la especificación o vuelve el dato según P-08.
+  tenía la suya en cuarta posición. `DESIGN.md` no fija el orden. Decidido en P-09: las tuyas primero, en el
+  T-16.7.
 - `EditItemDialog` y el diálogo de terminar la compra no ponen un botón encima del otro al 200 %, como
   pide `DESIGN.md`. Son del T-16.4; lo vio la revisión del incremento 5.
+- Del incremento 5: a quien se le restablece el PIN, Miembros le pone «Sin la app, solo en los gastos»
+  hasta que vuelve a entrar. Es falso, y sale de que `isGuest` es toda fila sin sesión. Lo arregla el
+  incremento 12 del T-15 (P-06).
 - Del incremento 5: el campo del importe mide unos 3 dp más vacío que con texto.
 - Del incremento 5: queda en la base real la lista `E2E T165`, con 12 miembros entre invitados, Ana y
   Carla, y sus dos usuarios anónimos. `npm run test-lists` no la reconoce: solo mira los nombres de los flujos y de los

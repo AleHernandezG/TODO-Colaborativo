@@ -51,6 +51,8 @@ No explores src/ salvo para arreglar lo que salga de la pasada. Para un símbolo
 
 Dónde escribes:
   - src/ solo para lo pequeño que salga de la pasada (una etiqueta, un token, un área táctil)
+  - src/features/expenses/presentation/: en «Quién debe a quién», tus deudas van primero y después las
+    de los demás (P-09, ya decidido). Se ordena al pintar, con su test; domain/ no cambia
   - la lista de excepciones del test de diseño: solo las 7 de recetas y menú, con su motivo
   - .maestro/camino-feliz.yaml y cola-offline.yaml, solo si citan algo que cambió después del T-16.4
   - docs/diseno/estado-final.md (nuevo): la misma tabla que estado-de-partida, con lo de ahora

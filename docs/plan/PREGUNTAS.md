@@ -1,10 +1,16 @@
 # Preguntas
 
 Las dudas que decide Alejandro. Cada una lleva los hechos, las opciones y una recomendación; la
-respuesta va debajo con la fecha y el enlace a dónde acabó. Una pregunta respondida no se borra.
+respuesta va debajo con la fecha y el enlace a dónde acabó. Una pregunta respondida no se borra: pasa a «Respondidas».
 Si la respuesta es «no me convence», se da otra vuelta en la misma pregunta.
 
 El siguiente número libre es **P-10**.
+
+## Abiertas
+
+Ninguna.
+
+## Respondidas
 
 | Pregunta | Sobre qué | Bloquea | Estado |
 | --- | --- | --- | --- |
@@ -13,14 +19,12 @@ El siguiente número libre es **P-10**.
 | [P-03](#p-03--aceptar-el-adr-0027) | Aceptar el ADR-0027 | Nada | Respondida: aceptado |
 | [P-04](#p-04--alcance-y-orden-del-rediseño) | Alcance y orden del rediseño | Nada | Respondida: A con A1 |
 | [P-05](#p-05--marca-de-pendiente-de-enviar-en-cada-fila) | Marca de «pendiente de enviar» en cada fila | Nada | Respondida: A |
-| [P-06](#p-06--restablecer-otra-vez-un-pin-temporal-que-se-perdió) | Restablecer otra vez un PIN temporal perdido | Nada | Abierta |
-| [P-07](#p-07--gap-2-da-7-dp-en-android) | `gap-2` da 7 dp en Android | Nada; el T-16.3 decide | Respondida en parte: gap-3 en el T-15.6 |
-| [P-08](#p-08--lo-que-ha-puesto-cada-persona) | Lo que ha puesto cada persona | Nada | Abierta |
-| [P-09](#p-09--tu-deuda-la-primera) | Tu deuda, la primera | Nada | Abierta |
+| [P-06](#p-06--restablecer-otra-vez-un-pin-temporal-que-se-perdió) | Restablecer otra vez un PIN temporal perdido | Nada | Respondida: B, con su incremento |
+| [P-07](#p-07--gap-2-da-7-dp-en-android) | `gap-2` da 7 dp en Android | Nada | Respondida: A |
+| [P-08](#p-08--lo-que-ha-puesto-cada-persona) | Lo que ha puesto cada persona | Nada | Respondida: A |
+| [P-09](#p-09--tu-deuda-la-primera) | Tu deuda, la primera | Nada | Respondida: A |
 
----
-
-## P-01 · El texto del diálogo de fin de compra
+### P-01 · El texto del diálogo de fin de compra
 
 No bloqueaba nada. El texto nuevo ya estaba en `es.json` y `en.json`.
 
@@ -53,7 +57,7 @@ supermercado, no lo cambia sin volver a preguntar.
 
 ---
 
-## P-02 · Área táctil mínima: 44 pt o 48 dp
+### P-02 · Área táctil mínima: 44 pt o 48 dp
 
 Bloqueaba los incrementos 6 y 8 del T-15 y el diseño del T-16 (incremento 2), que fija las
 medidas de todas las pantallas. Respondida el 2026-11-02, al final de este apartado.
@@ -88,7 +92,7 @@ para ver cuánto queda.
 
 ---
 
-## P-03 · Aceptar el ADR-0027
+### P-03 · Aceptar el ADR-0027
 
 No bloqueaba nada: el método ya funcionaba con el ADR en Propuesto.
 
@@ -105,7 +109,7 @@ hook protege el ADR: un cambio al método va en un ADR nuevo.
 
 ---
 
-## P-04 · Alcance y orden del rediseño
+### P-04 · Alcance y orden del rediseño
 
 Bloqueaba el incremento 6 del T-15 (su pantalla del PIN) y la apertura del T-16. Respondida el
 2026-11-02, al final de este apartado.
@@ -145,7 +149,7 @@ nuevo, y después el resto del T-16. La ficha y los prompts están en el
 
 ---
 
-## P-05 · Marca de «pendiente de enviar» en cada fila
+### P-05 · Marca de «pendiente de enviar» en cada fila
 
 Bloqueaba solo el aspecto de la fila del T-16.4. Abierta el 2026-11-03 por el hallazgo 3 de
 `revisor-interfaz` sobre los bocetos del T-16.2 y respondida el mismo día, al final de este
@@ -182,7 +186,9 @@ un cambio en la cola, y TalkBack lo lee con la fila. C queda para más adelante,
 [`DESIGN.md`](../../DESIGN.md), apartado «Conexión», y en el prompt
 [`T-16-4-lista-y-supermercado.md`](prompts/lanzados/T-16-4-lista-y-supermercado.md).
 
-## P-06 · Restablecer otra vez un PIN temporal que se perdió
+---
+
+### P-06 · Restablecer otra vez un PIN temporal que se perdió
 
 No bloquea el incremento 6 del T-15. Abierta el 2026-11-03 por un hallazgo del cazador de fallos
 silenciosos sobre `ResetMemberPinDialog`.
@@ -214,6 +220,10 @@ Pasa igual al cambiar el tema o al girar el móvil si la orientación no está f
 como invitada y sin botón, y solo se pudo seguir porque era una lista de prueba (`fase-15.md`,
 apartado 15).
 
+El T-16.5 lo hace más visible. Miembros le pone a esa persona «Sin la app, solo en los gastos», y no es
+verdad: tiene la app y le falta entrar con el temporal. Visto el 2026-12-25 con Carla en `E2E T165`. La
+opción B da también el dato para corregir ese texto; la A y la C, no.
+
 Opciones:
 
 - **A. Dejar restablecer cualquier fila sin sesión.** Cambia una línea de `canResetPin`. A cambio,
@@ -230,9 +240,13 @@ Opciones:
 que de verdad se pierde sin cambiar qué es un invitado. Tampoco hace crecer la migración que cierra
 el agujero de las filas reclamables, que es la urgente.
 
+**Respuesta (2026-12-25): B.** Va en un incremento propio del T-15, el 12, porque lleva migración y su
+diseño se enseña antes. Entra también el texto falso de Miembros. Está en
+[`ORDEN.md`](prompts/pendientes/ORDEN.md).
+
 ---
 
-## P-07 · `gap-2` da 7 dp en Android
+### P-07 · `gap-2` da 7 dp en Android
 
 No bloquea nada. Abierta el 2026-11-03 por una medida de `inspect:screen` en el POCO, durante el
 incremento 6 del T-15.
@@ -258,11 +272,19 @@ Opciones:
   cada pantalla del T-16 que ya se haya medido hay que medirla otra vez. Hay que comprobar con
   context7 cómo se fija en la versión instalada antes de proponerlo como cambio.
 
-**Recomendación: B, al empezar el T-16.3 y antes de pintar ninguna pantalla.** Así se mide todo una
-sola vez y la escala dice lo que mide. Si se hace después, cada pantalla ya cerrada se vuelve a
-abrir.
+La recomendación del 2026-11-03 era B, al empezar el T-16.3. No se hizo: el rem sigue en 14. Los
+incrementos 3, 4 y 5 del T-16 han ido por A, con `gap-3` entre pulsables, y sus pantallas ya están
+medidas así.
 
-## P-08 · Lo que ha puesto cada persona
+**Recomendación (2026-12-25): A.** El momento barato para B ya pasó. Hacerlo ahora obliga a medir otra
+vez Lista, modo supermercado, Gastos y Miembros.
+
+**Respuesta (2026-12-25): A.** `gap-3` entre pulsables en cada pantalla y el rem se queda en 14. Es lo que
+ya pide [`DESIGN.md`](../../DESIGN.md), apartado «Espaciado y tamaños».
+
+---
+
+### P-08 · Lo que ha puesto cada persona
 
 No bloquea nada. Abierta el 2026-12-25, al cerrar el T-16.5.
 
@@ -279,7 +301,12 @@ RF-12, el del invitado con su etiqueta.
 **Recomendación: A.** La pantalla responde a «cuánto debo y a quién», y se puede volver a B si alguien lo
 echa en falta.
 
-## P-09 · Tu deuda, la primera
+**Respuesta (2026-12-25): A.** Se queda fuera. RF-9 y RF-12 están ajustados en
+[`especificacion-y-roadmap.md`](../especificacion-y-roadmap.md).
+
+---
+
+### P-09 · Tu deuda, la primera
 
 No bloquea nada. Abierta el 2026-12-25. En «Quién debe a quién», las filas van en el orden en que las
 calcula `domain/`. En la prueba con 12 miembros, Carla tenía la suya en cuarta posición.
@@ -288,3 +315,6 @@ calcula `domain/`. En la prueba con 12 miembros, Carla tenía la suya en cuarta 
 - **B. Dejarlo como está.** Nada que cambiar, y con muchas deudas hay que buscar la propia.
 
 **Recomendación: A**, en el próximo cambio que toque Gastos.
+
+**Respuesta (2026-12-25): A.** Tus deudas van primero. Lo hace el T-16.7
+([`T-16-7-cierre.md`](prompts/pendientes/T-16-7-cierre.md)); el código no ha cambiado todavía.
