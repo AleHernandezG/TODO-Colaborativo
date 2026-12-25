@@ -554,8 +554,8 @@ Lo que salió después:
   ninguna parte (el PDF nunca los llevó).
 - **Al añadir se escribe solo el nombre.** Cantidad, pasillo y foto se cambian tocando la fila. Iba en
   el plan aprobado, pero sin avisar de que contradice el punto 1 de ADR-0023. Esto y los emojis los
-  recoge [ADR-0031](../adr/ADR-0031-alta-solo-con-nombre-y-pasillos-sin-emojis.md), propuesto: falta
-  que Alejandro lo acepte, y entonces se apunta en la línea `Estado:` de los dos viejos.
+  recoge [ADR-0031](../adr/ADR-0031-alta-solo-con-nombre-y-pasillos-sin-emojis.md), aceptado el
+  2026-12-25 y apuntado en la línea `Estado:` de los dos viejos.
 - **El estado del canal de artículos** se publica en `items-channel-store.ts`. El canal lo abre la
   Lista y el supermercado necesita saber si está caído para pintar la franja; abrir otro repetiría el
   fallo de Gastos. Es client state, así que va en Zustand.

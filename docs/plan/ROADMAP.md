@@ -102,7 +102,7 @@ Orden de las próximas sesiones (P-04, respuesta A con A1), una por prompt. Los 
 **Siguiente: T-16.5, gastos y miembros**, con su prompt en
 [`prompts/pendientes/T-16-5-gastos-y-miembros.md`](prompts/pendientes/T-16-5-gastos-y-miembros.md).
 Las pruebas se hacen en el emulador `agora-movil`, no en el POCO, desde el 2026-12-24.
-ADR-0028, ADR-0029 y ADR-0030 aceptados el 2026-11-17. El incremento 6 queda cerrado: el tramo c5
+ADR-0028, ADR-0029 y ADR-0030 aceptados el 2026-11-17, y ADR-0031 el 2026-12-25. El incremento 6 queda cerrado: el tramo c5
 y el cambio de PIN desde la tarjeta pasaron en el POCO con la B aplicada (`fase-15.md`, «c5 con la
 B aplicada»), salvo cerrar la app y volver a abrirla, que no se comprobó. `ScreenHeader` y
 `ActionBar` ya están en `src/shared/ui` desde el incremento 6.

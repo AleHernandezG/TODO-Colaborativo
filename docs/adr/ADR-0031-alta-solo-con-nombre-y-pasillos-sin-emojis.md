@@ -1,6 +1,6 @@
 # ADR-0031: El alta pide solo el nombre, y los pasillos van sin emojis
 
-- Estado: Propuesto
+- Estado: Aceptado (2026-12-25)
 - Fecha: 2026-12-24
 - Relacionado: [ADR-0014](ADR-0014-origen-de-la-foto-del-articulo.md),
   [ADR-0023](ADR-0023-foto-en-alta-de-articulos-y-portada-de-recetas.md),
@@ -20,7 +20,7 @@ ADR aceptados:
 
 Alejandro aprobó las dos cosas con el plan del incremento, el 2026-12-24. El plan citaba ADR-0024,
 pero no avisaba de que quitar la foto del alta contradice ADR-0023: lo encontró
-`revisor-documentacion` al cerrar. Por eso este ADR sale como propuesto.
+`revisor-documentacion` al cerrar. Por eso salió como propuesto, y Alejandro lo aceptó el 2026-12-25.
 
 ## Alternativas
 

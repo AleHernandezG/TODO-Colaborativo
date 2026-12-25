@@ -22,7 +22,7 @@ Qué leer antes de tocar nada que no entiendas:
 | `docs/tecnica/ESTRUCTURA.md` | Dónde va cada cosa y dónde poner un fichero nuevo |
 | `docs/tecnica/STACK.md` | Versiones y licencias, con fecha de comprobación |
 | `docs/tecnica/METODO-DE-TRABAJO.md` | Cómo está montado Claude Code: skills, agentes, hooks y plugins, con su porqué |
-| `docs/adr/` | Las decisiones, con lo que se descartó: 30 aceptadas |
+| `docs/adr/` | Las decisiones, con lo que se descartó: 31 aceptadas |
 | `docs/phases/fase-N.md` | El diario de cada fase: qué se hizo, cómo probarlo, deuda asumida |
 | `DESIGN.md` | Cómo se ve la app. Léelo antes de pintar o tocar una pantalla |
 

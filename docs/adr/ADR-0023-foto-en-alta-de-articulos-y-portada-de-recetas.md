@@ -1,7 +1,7 @@
 # ADR-0023: Foto opcional en alta de artículos y foto de portada en recetas
 
 - **Fecha:** 2026-09-07
-- **Estado:** Aceptado
+- **Estado:** Aceptado; el punto 1, sustituido por [ADR-0031](ADR-0031-alta-solo-con-nombre-y-pasillos-sin-emojis.md)
 - **Decisores:** Equipo de TODO-Recetas-Móvil
 
 ---

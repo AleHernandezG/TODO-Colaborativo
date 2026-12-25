@@ -1,7 +1,7 @@
 # ADR-0024: Modo Supermercado y Categorización de Artículos por Pasillos
 
 - **Fecha:** 2026-09-07
-- **Estado:** Aceptado
+- **Estado:** Aceptado; los emojis de los pasillos, sustituidos por [ADR-0031](ADR-0031-alta-solo-con-nombre-y-pasillos-sin-emojis.md)
 - **Decisores:** Equipo de TODO-Recetas-Móvil
 
 ---
