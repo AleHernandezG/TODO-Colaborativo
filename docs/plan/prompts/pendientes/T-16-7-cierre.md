@@ -33,7 +33,7 @@ apunta en el ROADMAP con su motivo.
 
 No hagas commit, push, eas update, eas build ni supabase db push: los hooks los bloquean y los
 lanzo yo. Tampoco adb uninstall ni maestro cloud. Si al empezar git status trae algo, dímelo antes
-de tocar nada. Hay un .txt en docs/ que no se abre, no se lee y no entra en ningún commit.
+de tocar nada.
 
 El ritmo: me enseñas el plan y las decisiones de golpe, cada una con tu recomendación y la
 alternativa que descartas. Si contesto «adelante», van como las propones. A partir de ahí solo te

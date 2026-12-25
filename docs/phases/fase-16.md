@@ -790,3 +790,7 @@ Lo que salió después:
 - Del incremento 5: queda en la base real la lista `E2E T165`, con 12 miembros entre invitados, Ana y
   Carla, y sus dos usuarios anónimos. `npm run test-lists` no la reconoce: solo mira los nombres de los flujos y de los
   scripts.
+- Contraseña de la base expuesta, y ya no vale: el nombre de un `.txt` de `docs/` la llevaba desde el
+  2026-11-02 (`d1b9994`), con el repo en público. Alejandro la cambió en Supabase el 2026-12-25 y el
+  fichero sale del repo ese mismo día. Sigue en el historial, que no se reescribe: lo que queda ahí es
+  una contraseña anulada. La nueva no se escribe en ningún fichero del repo.
