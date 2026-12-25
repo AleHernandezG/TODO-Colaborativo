@@ -1,62 +1,79 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, View } from 'react-native'
 
-import { useErrorSnackbar } from '@/shared/hooks/use-error-snackbar'
+import { useLargeText } from '@/shared/hooks/use-large-text'
+import { useSlowPending } from '@/shared/hooks/use-slow-pending'
 import { useSnackbar } from '@/shared/hooks/use-snackbar'
+import { useSyncStatus } from '@/shared/hooks/use-sync-status'
 import { Dialog } from '@/shared/ui/Dialog'
 
 import type { CommunityMember } from '../../domain/community-repository'
+import { useMemberChangeFailure } from '../hooks/use-member-change-failure'
 import { useRemoveMember } from '../hooks/use-remove-member'
+import { DialogProblem } from './DialogProblem'
 
-type Props = {
+type ConfirmRemoveMemberDialogProps = {
   communityId: string
-  member: CommunityMember | null
+  member: CommunityMember
   onDismiss: () => void
 }
 
-export function ConfirmRemoveMemberDialog({ communityId, member, onDismiss }: Props) {
+export function ConfirmRemoveMemberDialog({
+  communityId,
+  member,
+  onDismiss,
+}: ConfirmRemoveMemberDialogProps) {
   const { t } = useTranslation()
+  const largeText = useLargeText()
+  const { online } = useSyncStatus()
   const showSnackbar = useSnackbar()
-  const showError = useErrorSnackbar()
+  const failure = useMemberChangeFailure(communityId)
   const removeMember = useRemoveMember(communityId)
+  const waitingLong = useSlowPending(removeMember.isPending)
+  const [problem, setProblem] = useState<string | null>(null)
+  const name = member.username
 
-  if (!member) return null
-
-  const handleConfirm = () => {
-    if (removeMember.isPending) return
-
+  const confirm = () => {
+    if (removeMember.isPending) {
+      return
+    }
+    if (!online) {
+      setProblem(t('members.errors.offline'))
+      return
+    }
+    setProblem(null)
     removeMember.mutate(member.id, {
       onSuccess: ({ status }) => {
         onDismiss()
-        const message =
-          status === 'deleted'
-            ? t('members.removeMember') + ': ' + member.username
-            : t('members.removeMember') + ' (' + member.username + ')'
-        showSnackbar(message)
+        showSnackbar(
+          t(status === 'deleted' ? 'members.removed' : 'members.removedKeepingExpenses', { name }),
+        )
       },
-      onError: (cause) => {
-        showError(cause, t('members.errors.removeFailed'))
-      },
+      onError: (cause) => setProblem(failure(cause, t('members.errors.removeFailed'))),
     })
   }
 
   return (
     <Dialog
-      visible={Boolean(member)}
-      title={t('members.deleteTitle', { name: member.username })}
+      stacked={largeText}
+      visible
+      dismissable={!removeMember.isPending}
+      title={t('members.deleteTitle', { name })}
       onDismiss={onDismiss}
       confirmLabel={t('members.deleteConfirm')}
-      onConfirm={handleConfirm}
-      confirmDisabled={removeMember.isPending}
+      confirmVariant="danger"
+      onConfirm={confirm}
+      confirmLoading={removeMember.isPending}
+      confirmLoadingLabel={waitingLong ? t('members.pin.waiting') : undefined}
       cancelLabel={t('common.cancel')}
+      cancelDisabled={removeMember.isPending}
     >
-      <View className="gap-2">
+      <View className="gap-3">
         <Text className="text-base text-content dark:text-content-dark">
-          {t('members.deleteBodyClean')}
+          {t('members.deleteBody')}
         </Text>
-        <Text className="text-sm text-muted dark:text-muted-dark">
-          {t('members.deleteBodyArchived')}
-        </Text>
+        <DialogProblem message={problem} />
       </View>
     </Dialog>
   )

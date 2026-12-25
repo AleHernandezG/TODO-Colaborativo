@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useErrorSnackbar } from '@/shared/hooks/use-error-snackbar'
 import { useSnackbar } from '@/shared/hooks/use-snackbar'
+import { useSyncStatus } from '@/shared/hooks/use-sync-status'
 
 import type { Settlement } from '../../domain/expense'
 import type { DeleteSettlementVariables } from '../mutations/expense-mutations'
@@ -15,6 +16,7 @@ export function useDeleteSettlement(communityId: string) {
   const queryClient = useQueryClient()
   const showSnackbar = useSnackbar()
   const showError = useErrorSnackbar()
+  const { online } = useSyncStatus()
   const { t } = useTranslation()
 
   const mutation = useMutation<void, Error, DeleteSettlementVariables>({
@@ -50,7 +52,7 @@ export function useDeleteSettlement(communityId: string) {
         remove({ communityId, settlementId: settlement.id })
       }, deleteUndoWindowMs)
 
-      showSnackbar(t('expenses.settlementDeleted'), {
+      showSnackbar(t(online ? 'expenses.settlementDeleted' : 'expenses.settlementDeleteQueued'), {
         label: t('common.undo'),
         onPress: () => {
           undone = true
@@ -59,6 +61,6 @@ export function useDeleteSettlement(communityId: string) {
         },
       })
     },
-    [remove, showSnackbar, t, communityId],
+    [remove, showSnackbar, t, communityId, online],
   )
 }

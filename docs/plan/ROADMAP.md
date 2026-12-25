@@ -92,15 +92,22 @@ Orden de las próximas sesiones (P-04, respuesta A con A1), una por prompt. Los 
    `camino-feliz` y `cola-offline` enteros. Sin build. Jest con 94 suites y 684 tests, y la
    lista de excepciones de diseño baja a 13 entradas y 29 líneas. Diario en
    [`fase-16.md`](../phases/fase-16.md).
-7. T-16.5 a T-16.7, con sus prompts en `prompts/pendientes/` y el orden en
+7. T-16.5, gastos y miembros:
+   [`T-16-5-gastos-y-miembros.md`](prompts/lanzados/T-16-5-gastos-y-miembros.md). Hecho el 2026-12-25
+   y visto en los dos emuladores con el bundle puesto a mano. **Falta publicar el update y ver su
+   pie.** Sin build. Jest con 103 suites y 713 tests, `test:rls` 113/113, `test:realtime` 18/18, y la
+   lista de excepciones de diseño baja a 7 entradas, solo de recetas y menú. Diario en
+   [`fase-16.md`](../phases/fase-16.md).
+8. T-16.6 y T-16.7, con sus prompts en `prompts/pendientes/` y el orden en
    [`ORDEN.md`](prompts/pendientes/ORDEN.md).
-8. Incrementos 5, 7, 8, 9, 10 y 11 del T-15, en el orden de la tabla de la auditoría, sin lo que
+9. Incrementos 5, 7, 8, 9, 10 y 11 del T-15, en el orden de la tabla de la auditoría, sin lo que
    absorbieron el arreglo de Gastos y el T-16 (ficha del T-16, «Absorbe»).
 - El guion de la fase 15 en el emulador (`fase-15.md`, apartado 4). El selector ya se vio en el POCO
   y el cambio de lista en el emulador, con el T-16.3; falta el resto del guion.
 
-**Siguiente: T-16.5, gastos y miembros**, con su prompt en
-[`prompts/pendientes/T-16-5-gastos-y-miembros.md`](prompts/pendientes/T-16-5-gastos-y-miembros.md).
+**Siguiente: T-16.6, la bienvenida, crear una lista y unirse**, cuando esté publicado el update del
+T-16.5, con su prompt en
+[`prompts/pendientes/T-16-6-entrada.md`](prompts/pendientes/T-16-6-entrada.md).
 Las pruebas se hacen en el emulador `agora-movil`, no en el POCO, desde el 2026-12-24.
 ADR-0028, ADR-0029 y ADR-0030 aceptados el 2026-11-17, y ADR-0031 el 2026-12-25. El incremento 6 queda cerrado: el tramo c5
 y el cambio de PIN desde la tarjeta pasaron en el POCO con la B aplicada (`fase-15.md`, «c5 con la
@@ -136,10 +143,10 @@ de aquí y se apunta en el diario de la fase que lo cerró.
   cuatro intentos de 12 s y Query los repite tres veces (fase 16, incremento 4). Mientras, la franja
   dice que no se llega al servidor. Se arregla en `src/shared/lib` y vale para todas las pantallas.
 - **Con un `Dialog` abierto, TalkBack pasa por lo que hay detrás.** La Lista y el modo supermercado
-  esconden su contenido, pero no las dos pestañas, y las demás pantallas no esconden nada (fase 16,
-  incremento 4). Pide un arreglo único en `Dialog` o en el layout.
-- **`pr-review-toolkit:silent-failure-hunter` no se ha pasado sobre el T-16.4**, que toca estados de
-  error: no estaba disponible en esa sesión.
+  esconden su contenido, y desde el T-16.5 también las de gastos y Miembros, pero no las dos pestañas
+  (fase 16, incrementos 4 y 5). Pide un arreglo único en `Dialog` o en el layout.
+- **`pr-review-toolkit:silent-failure-hunter` no se ha pasado sobre el T-16.4 ni el T-16.5**, que tocan
+  estados de error: no estaba disponible en esas sesiones.
 - **TypeScript 6** sigue excluido de `expo doctor` a propósito (fase 15, apartado 6).
 - **La atribución de Open Food Facts** es obligatoria si el catálogo llega a traer datos suyos
   (`docs/guias/fuentes-de-datos-del-catalogo.md`).
@@ -177,7 +184,7 @@ detrás de los dos incrementos que cambian código.
 | ------- | ----------------------------------------- | -------------------------- | ------------------------------------------ |
 | T-0…T-14 | MVP y fases post-MVP                     | Cerradas                   | [`docs/phases/`](../phases/)               |
 | T-15    | Varias listas y plan de arreglos          | Abierto, incrementos 3 a 11 | [`fase-15.md`](../phases/fase-15.md)      |
-| T-16    | Rediseño de las pantallas                 | Abierto, incrementos 1 a 4 hechos | [`fase-16.md`](../phases/fase-16.md) |
+| T-16    | Rediseño de las pantallas                 | Abierto, incrementos 1 a 5 hechos | [`fase-16.md`](../phases/fase-16.md) |
 
 ## Fichas
 
@@ -221,7 +228,7 @@ los tres flujos de Maestro al día (7).
 de miembros del 7 (los hace el arreglo de Gastos) y los puntos 4, 5 y 6 (hechos en el T-16.3); del
 incremento 8, el bloque 3 de accesibilidad y diseño (lo de artículos y modo supermercado, hecho en
 el T-16.4; lo de miembros, en el T-16.5) y, en miembros, los mensajes
-concatenados del bloque 2 (T-16.5). El fallo 23, blanco sobre el primario en oscuro, va al T-16.3
+concatenados del bloque 2 (hechos en el T-16.5). El fallo 23, blanco sobre el primario en oscuro, va al T-16.3
 por `src/shared/ui`; el aviso de unos 12 s sin red (hallazgo 5 de `fase-15.md`) está diseñado en la
 `StatusStrip` y se pinta en el T-16.3, sin tocar el timeout. Los bloques 1 y 2 del incremento 8 y
 el resto del 7 se quedan en el T-15.

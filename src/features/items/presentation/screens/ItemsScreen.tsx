@@ -15,6 +15,7 @@ import {
   ViewersLine,
 } from '@/features/community'
 import { useConnectionState } from '@/shared/hooks/use-connection-state'
+import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh'
 import { BuildTag } from '@/shared/ui/BuildTag'
 import { Button } from '@/shared/ui/Button'
 import { Chip } from '@/shared/ui/Chip'
@@ -38,7 +39,6 @@ import { useExportListPdf } from '../hooks/use-export-list-pdf'
 import { useItems } from '../hooks/use-items'
 import { useItemsRealtime } from '../hooks/use-items-realtime'
 import { useKeyboardVisible } from '../hooks/use-keyboard-visible'
-import { usePullToRefresh } from '../hooks/use-pull-to-refresh'
 import { useQueuedItemIds } from '../hooks/use-queued-item-ids'
 import { useTogglePurchased } from '../hooks/use-toggle-purchased'
 

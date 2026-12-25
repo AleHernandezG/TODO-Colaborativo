@@ -8,6 +8,9 @@ const mockRefetchSettlements = jest.fn()
 const mockRefetchMembers = jest.fn()
 const mockSeen: { active: string; expenses: string }[] = []
 
+jest.mock('../../hooks/use-queued-expense-ids', () => ({
+  useQueuedExpenseIds: () => new Set(),
+}))
 jest.mock('expo-router', () => ({
   Redirect: () => null,
   useRouter: () => ({ push: jest.fn() }),
@@ -24,7 +27,13 @@ jest.mock('@/features/community', () => ({
     const [mountedFor] = useState(mockActiveId)
     return <Text testID="mounted-for">{mountedFor}</Text>
   },
-  useCommunityMembers: () => ({ data: [], refetch: mockRefetchMembers }),
+  useCommunityMembers: (communityId: string) => ({
+    data: [
+      { id: 'ana', username: 'Ana', isSelf: true },
+      { id: `debtor-${communityId}`, username: `Deudor de ${communityId}`, isSelf: false },
+    ],
+    refetch: mockRefetchMembers,
+  }),
   useActiveCommunityStore: (selector: (state: unknown) => unknown) =>
     selector({
       membership: { community: { id: mockActiveId, name: mockActiveId }, username: 'Ana' },
@@ -36,13 +45,11 @@ jest.mock('@/shared/hooks/use-connection-state', () => ({
 }))
 jest.mock('@/shared/hooks/use-failure-message', () => ({ useFailureMessage: () => jest.fn() }))
 jest.mock('../../components/BalanceSummaryCard', () => ({ BalanceSummaryCard: () => null }))
-jest.mock('../../components/DebtTransfersCard', () => ({ DebtTransfersCard: () => null }))
-jest.mock('../../components/MemberBalanceList', () => ({ MemberBalanceList: () => null }))
-jest.mock('../../components/SettleDebtModal', () => ({ SettleDebtModal: () => null }))
-jest.mock('../../components/MovementRow', () => ({
-  MovementRow: ({ movement }: { movement: unknown }) => {
+jest.mock('../../components/SettleDebtDialog', () => ({ SettleDebtDialog: () => null }))
+jest.mock('../../components/DebtRow', () => ({
+  DebtRow: ({ transfer }: { transfer: { fromUsername: string } }) => {
     const { Text } = jest.requireActual('react-native')
-    return <Text>{/Cena de \w+/.exec(JSON.stringify(movement))?.[0]}</Text>
+    return <Text>{transfer.fromUsername}</Text>
   },
 }))
 
@@ -54,17 +61,14 @@ jest.mock('../../hooks/use-expenses', () => ({
         {
           id: `expense-${communityId}`,
           communityId,
-          description: `Cena de ${communityId}`,
+          description: 'Cena',
           amountCents: 1200,
           currency: 'EUR',
-          paidBy: 'member-1',
-          splits: [],
+          paidByMemberId: 'ana',
+          shares: [{ id: 'share-1', memberId: `debtor-${communityId}`, shareCents: 1200 }],
           createdAt: '2026-12-01T10:00:00Z',
         },
       ],
-      isLoading: false,
-      isError: false,
-      isPaused: false,
       error: null,
       failureReason: null,
       isFetching: false,
@@ -75,22 +79,22 @@ jest.mock('../../hooks/use-expenses', () => ({
 jest.mock('../../hooks/use-settlements', () => ({
   useSettlements: () => ({ data: [], refetch: mockRefetchSettlements }),
 }))
-jest.mock('../../hooks/use-expenses-realtime', () => ({ useExpensesRealtime: () => 'connected' }))
-jest.mock('../../hooks/use-expense-summary', () => ({
-  useExpenseSummary: () => ({ balances: [], myBalance: null, totalSpentCents: 0, transfers: [] }),
+jest.mock('@/shared/hooks/use-sync-status', () => ({
+  useSyncStatus: () => ({ online: true, pendingChanges: 0 }),
 }))
+jest.mock('../../hooks/use-expenses-realtime', () => ({ useExpensesRealtime: () => 'connected' }))
 
 describe('ExpensesScreen al cambiar de lista', () => {
   it('se vuelve a montar sin enseñar nada de la lista anterior', async () => {
     mockActiveId = 'home'
     const view = await render(<ExpensesScreen />)
-    expect(view.getByText('Cena de home')).toBeTruthy()
+    expect(view.getByText('Deudor de home')).toBeTruthy()
 
     mockActiveId = 'work'
     await view.rerender(<ExpensesScreen />)
 
-    expect(view.getByText('Cena de work')).toBeTruthy()
-    expect(view.queryByText('Cena de home')).toBeNull()
+    expect(view.getByText('Deudor de work')).toBeTruthy()
+    expect(view.queryByText('Deudor de home')).toBeNull()
     expect(view.getByTestId('mounted-for')).toHaveTextContent('work')
     expect(mockSeen.filter(({ active, expenses }) => active !== expenses)).toEqual([])
   })

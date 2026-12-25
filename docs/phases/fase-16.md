@@ -1,8 +1,9 @@
 # Fase 16: Rediseño de las pantallas
 
 - **Fecha:** 2026-11-02 (abierta con el incremento 1)
-- **Estado:** Incrementos 1 a 4 hechos: las herramientas, la foto de partida, el diseño sin código,
-  la navegación por pestañas, y la Lista con el modo supermercado. Del 5 al 7, pendientes. El paquete tenía ocho incrementos y queda en siete al salir Recetas y Menú.
+- **Estado:** Incrementos 1 a 5 hechos: las herramientas, la foto de partida, el diseño sin código,
+  la navegación por pestañas, la Lista con el modo supermercado, y gastos con miembros. El 5, a falta
+  de publicar su update y verlo. El 6 y el 7, pendientes. El paquete tenía ocho incrementos y queda en siete al salir Recetas y Menú.
 - **Commit:** pendiente, lo hace Alejandro.
 - **Decisión de fondo:** [P-04](../plan/PREGUNTAS.md#p-04--alcance-y-orden-del-rediseño) y la
   ficha del T-16 en el [ROADMAP](../plan/ROADMAP.md). La navegación, en
@@ -136,6 +137,39 @@ No cambian `domain/`, `data/` ni las mutaciones. Tampoco hay nada nativo: va por
 - `design-rules-exceptions.json` baja de 18 entradas y 89 líneas a 13 y 29, sin ninguna de estas dos
   pantallas.
 - `camino-feliz.yaml` y `cola-offline.yaml`, desfasados desde la fase 15, vuelven a valer.
+
+### Incremento 5: gastos y miembros (2026-12-25)
+
+No cambian `domain/` ni las mutaciones. Tampoco hay nada nativo: va por update a la 1.3.1.
+
+- **Gastos** abre por tu saldo dicho en palabras, y debajo quién debe a quién, con «Saldar» en cada
+  fila. Los movimientos recientes salen de la pantalla: están en Todos los gastos. «Quién ha puesto qué»
+  desaparece, y con él lo que ha puesto y el saldo de cada persona, que ya no se ven en ningún sitio
+  (P-08).
+- **Nuevo gasto** es una pantalla sin teclado al entrar: el importe primero, quién pagó en un selector
+  de una línea, entre quiénes se reparte y Guardar en la `ActionBar`. Los errores salen debajo de su
+  campo y se van al corregirlo.
+- **Todos los gastos** agrupa por mes y año. Una liquidación lleva icono y la palabra «Liquidación», y
+  al tocarla abre un diálogo desde el que se borra.
+- **Gasto** enseña la cifra en `text-4xl` y Borrar abajo, en `danger`, con «Deshacer» en el aviso. Lo
+  que apuntó otra persona no lleva botón: dice «Solo puede borrarlo quien lo apuntó.» (ADR-0005).
+- **La marca de pendiente** llega a los gastos: `useQueuedExpenseIds`, sobre `useQueuedIds` de
+  `src/shared/hooks`, que ahora usan también los artículos.
+- **Miembros**: quien es admin tiene un solo control por persona, «Opciones de Bea», con sus acciones en
+  un diálogo y quitar aparte, en `danger`. Tu fila lleva «Tu PIN». El invitado dice «Sin la app, solo en los gastos» y la presencia va en texto.
+- **Cargando, vacío, sin caché y error** son casos distintos en las cinco pantallas. Lo decide
+  `useReads` y lo pinta `ReadsGate`; si hay caché y la recarga falla, se ven los datos y el error.
+- **La lista de miembros se guarda en disco** (`meta: { persist: true }`), así que Miembros y Nuevo gasto
+  abren sin red tras un arranque en frío.
+- **El canal y la presencia** se leen de dos stores (`members-channel-store.ts`, `viewers-store.ts`) que
+  rellena quien ya los tenía abiertos. Ninguna pantalla nueva abre un canal, y `<MembersRealtime />`
+  sigue en la raíz.
+- **En `src/shared/ui`**: `Avatar`, `SelectField` y `ReadsGate`. `Dialog` y `PickerDialog` tienen tope de
+  alto; en el segundo, «Cerrar» pasa a ser un botón de texto y se puede bloquear. `Input` gana el tamaño grande con sufijo, `ListRow` el modo
+  apilado y `StatusStrip` el texto propio sin red.
+- `design-rules-exceptions.json` baja de 13 entradas a 7, todas de recetas y menú.
+- Del incremento 8 del T-15 quedan hechos los mensajes interpolados de miembros (bloque 2) y el error de
+  `MembersScreen` que se confundía con «vacío» (bloque 3).
 
 ## 3. Verificación
 
@@ -303,6 +337,68 @@ lanzaron: no cambia la base, los canales ni los hooks.
    app del todo y ábrela: sigue ahí con su marca. Quita el modo avión: la marca se va y hay un solo pan.
 6. En la última fila, «Ir a comprar». Atrás sin marcar nada vuelve a la Lista. Entra otra vez, marca
    uno y pulsa atrás: pregunta si se termina la compra.
+
+**Incremento 5, en los emuladores `agora-movil` y `agora-tableta`** (Android 14, APK 1.3.1), el
+2026-12-25, con el bundle puesto a mano y el pie todavía en `v1.3.1 · 01a2ace1`, el del T-16.4. **Falta
+ver el update publicado**, que se comprueba tras el `eas update`.
+
+`inspect:screen`, antes (el POCO, T-16.1) y después (el emulador). «Repetidos» son controles que se
+anuncian igual. La lista de prueba no es la misma, así que el número de pulsables no se compara: tenía
+12 miembros y 4 movimientos.
+
+| Pantalla y letra | Pulsables | Menos de 48 dp | Separaciones de menos de 8 dp | Repetidos |
+| --- | --- | --- | --- | --- |
+| Gastos, 100 % | 6 → 8 | 6 → 0 | 0 → 0 | 1 → 0 |
+| Nuevo gasto, 100 % | 20 → 13 | 18 → 0 | 21 → 5 | 5 → 0 |
+| Todos los gastos, 100 % | 6 → 5 | 2 → 0 | 0 → 3 | 0 → 0 |
+| Gasto, 100 % | 1 → 2 | 1 → 0 | 0 → 0 | 0 → 0 |
+| Miembros, 100 % | 10 → 14 | 10 → 0 | 4 → 0 | 1 → 0 |
+| Gastos, 200 % | 5 → 7 | 1 → 0 | 0 → 0 | 1 → 0 |
+| Nuevo gasto, 200 % | 20 → 10 | 10 → 0 | 13 → 3 | 5 → 0 |
+| Todos los gastos, 200 % | 6 → 5 | 1 → 0 | 0 → 2 | 0 → 0 |
+| Gasto, 200 % | 1 → 2 | 1 → 0 | 0 → 0 | 0 → 0 |
+| Miembros, 200 % | 10 → 9 | 5 → 0 | 4 → 0 | 1 → 0 |
+
+En oscuro sale lo mismo que en claro en las diez. No hay textos aplastados, controles sin nombre ni nada
+fuera de pantalla. Lo que marca son filas de una lista que se tocan, con el mismo criterio que en el
+incremento 4, y un «se pisan» en Todos los gastos al 200 % que es un píxel de redondeo entre dos filas.
+Capturas en `~/tools/capturas/2026-12/t165-{claro,oscuro}-{100,200}/`.
+
+- **Con red:** un gasto con coma y otro con punto, 0,01 € y 9999,99 €, saldar, borrar y Deshacer.
+- **Sin red:** el gasto entra en la cola, el aviso dice «Farmacia: se enviará al recuperar la conexión.»,
+  la marca sigue tras matar la app y, al volver la red, se envió una sola vez.
+- **Miembros encima de Gastos y atrás**, sin que se cierre la app. Añadir un invitado, quitar a Bea y
+  verla después en saldos, movimientos y detalle con «Ya no está en la lista». Sin red, añadir y quitar
+  dicen «Sin conexión. No ha cambiado nada.»
+- **12 miembros y un nombre de 40 caracteres**, en el reparto y en «¿Quién pagó?», también al 200 %.
+- **Dos aparatos:** «Panaderia», 24,00 €, creado en el móvil, apareció solo en la tableta y su saldo pasó
+  de «Estás al día» a «Debes 2,00 €». Miembros del móvil dijo «Viendo la lista ahora» de Carla.
+- **Servidor cortado y sin caché:** cargando con la franja y, a los 57 s, el error con «Reintentar» en
+  Gastos y Miembros. Nunca «no hay gastos». Al volver el servidor se recuperó solo; el botón no se pulsó.
+- **TalkBack:** lee «Tu saldo: Te deben 5019,37 €», «Dani, te debe 2494,13 €» y «Saldar con Dani,
+  2494,13 €. Botón». Se leyó en su propio aviso en pantalla.
+- **PIN:** restablecer el de otra persona desde sus opciones, con atrás sin perder el temporal, y cambiar
+  el propio. `pin-cambiar.yaml` está corregido para la pantalla nueva, pero **no se lanzó entero**.
+- **No comprobado:** la push, HyperOS, TalkBack en los diálogos nuevos, la app en inglés y el pie con el
+  update.
+
+**Incremento 5, en el PC:** typecheck limpio, lint con 0 errores y 7 avisos, `test:coverage` con 103
+suites y 713 tests y 91,91 % de líneas (al empezar, 94 y 684), `test:rls` 113/113, `test:realtime` 18/18
+y `test:hooks` 217/217. `npm ci --dry-run` y `expo export` sin error. Se rompieron a propósito 33 líneas,
+de una en una, y cada una la cazó su test.
+
+**Cómo probar el incremento 5 a mano**, tras el `eas update` y con la app abierta dos veces:
+
+1. El pie de Lista enseña el id del update nuevo, no `01a2ace1`.
+2. Gastos abre por «Tu saldo». «Nuevo gasto» no saca el teclado solo. Guarda sin rellenar: sale un error
+   debajo de cada campo.
+3. Escribe `10,5`, pon «Farmacia» y guarda: son 10,50 €.
+4. Con el modo avión, apunta otro: el aviso dice que se enviará. Cierra la app y ábrela: sigue con su
+   marca. Quita el modo avión: la marca se va y hay uno solo.
+5. En una deuda, «Saldar» y confirmar. En Todos los gastos sale como «Liquidación»: tócala, bórrala y
+   pulsa «Deshacer».
+6. Miembros: añade un invitado, abre «Opciones de…» y quítalo. Atrás vuelve a Gastos sin cerrar la app.
+7. Con otro móvil en la misma lista, apunta un gasto: aparece en el otro sin tocar nada.
 
 ## 4. Cómo se usa el script
 
@@ -589,6 +685,48 @@ Lo que salió después:
 - **`pr-review-toolkit:silent-failure-hunter` no se pasó**: no estaba disponible en la sesión. El prompt
   lo pedía porque se tocan estados de error.
 
+### Incremento 5 (2026-12-25)
+
+Las doce primeras las aprobó Alejandro con el plan y sus dibujos:
+
+- **El importe** usa `decimal-pad` y admite coma o punto, con dos decimales. El `€` va fuera del texto
+  editable. Se descartó escribir en céntimos con la coma automática: quien no lo espera teclea 10 y
+  apunta diez céntimos.
+- **El invitado** se distingue por su segunda línea, «Sin la app, solo en los gastos», no por el color.
+- **Las deudas entre otros dos** se ven y se pueden saldar: «Dani», «debe 4,50 € a Eva».
+- **Fuera de Gastos** «Quién ha puesto qué» y los movimientos recientes. El plan decía que
+  repetían lo de Todos los gastos, y eso solo vale para los movimientos: el total por persona no tiene
+  sustituto. Lo vio la revisión de documentación y queda en P-08.
+- **Borrar una liquidación** pasa por un diálogo, porque no tiene pantalla de detalle.
+- **Lo que apuntó otro no lleva botón**, con el motivo escrito. Un botón que siempre falla no ayuda.
+- **Un fallo sin caché no enseña ninguna cifra**: un «Estás al día» calculado con datos a medias sería
+  mentira.
+- **Los miembros se guardan en disco.** Sin eso no se puede apuntar un gasto sin red tras cerrar la app.
+- **La marca de pendiente** en la fila y en el detalle del gasto.
+- **Sin red, los cambios de miembros no se lanzan** y se dice que no ha cambiado nada. Las mutaciones no
+  se tocan: son del incremento 8 del T-15.
+- **La presencia y el canal, por stores**, como el de artículos. Abrir otro canal repetiría el fallo de
+  Gastos.
+- **Agrupar por mes** vive en `presentation/`: es cómo se enseña, no una regla del dinero.
+
+Lo que salió después:
+
+- **El saldo avisa si cuenta con cambios sin enviar.** La línea no estaba en los bocetos. Sin ella el
+  saldo da por hecho un gasto que el grupo todavía no tiene (regla 6). La pidió la revisión de interfaz.
+- **Un reparto que deja a alguien en 0 céntimos no se guarda** y dice que quites a alguien. La base lo
+  rechazaría y el gasto se perdería después, ya en la cola.
+- **Si otro salda la deuda con el diálogo abierto**, no se apunta un segundo pago: avisa y se cierra.
+- **Si un cambio de miembros se queda sin respuesta**, se vuelve a pedir la lista, porque pudo llegar.
+- **Miembros tiene su texto sin red** en la franja. El general promete un envío que aquí no existe.
+- **Los diálogos tienen tope de alto** (`useDialogMaxHeight`). Con 12 miembros y la letra al 200 %,
+  «¿Quién pagó?» se metía debajo de la barra de estado. Vale para todos los diálogos.
+- **De `architecture-guard` y `revisor-interfaz`**, todo lo del cambio quedó aplicado. Lo que ya estaba
+  de antes va al apartado 6.
+- **`pr-review-toolkit:silent-failure-hunter` no se pasó**: no estaba disponible en la sesión.
+- **Dos tropiezos con el emulador.** Un `pm clear` sin copia previa borró la sesión anónima que tenía, y
+  se siguió con una lista nueva. Y apagarlo sin `sync` dejó el fichero del update a 0 bytes. Lo segundo
+  está ya en la guía de Maestro.
+
 ## 6. Deuda asumida
 
 - En la tableta solo se ha visto el arranque sin red. La lista se vio cambiando el tamaño de pantalla
@@ -607,12 +745,8 @@ Lo que salió después:
   incremento los dibuja antes de escribir su pantalla.
 - Del incremento 2: las 7 entradas de recetas y menú se quedan para siempre en
   `design-rules-exceptions.json` mientras esas pantallas no vuelvan.
-- Del incremento 3: `StatusStrip` no está en Miembros. Va en el T-16.5. En modo supermercado la puso el
-  T-16.4.
 - Del incremento 3: `RecipeDetailScreen` conserva un `push('/list')`. Nadie monta esa pantalla; si
   vuelve, tiene que usar `useGoToTab`.
-- Del incremento 3: la etiqueta «Admin» de Miembros sale en negro sobre casi negro en modo oscuro,
-  porque usa un color `accent` que no existe en los tokens. Ya estaba; la arregla el T-16.5.
 - Del incremento 3: cambiar de lista A → B → A muy deprisa puede dejar muerto el canal de Realtime.
   Es la deuda del incremento 7 del T-15.
 - Del incremento 3: quedan en la base real las listas `E2E Segunda`, `E2E PIN` y `E2E PIN cambiar`,
@@ -633,3 +767,23 @@ Lo que salió después:
 - Del incremento 4: quedan en la base real una lista `E2E T164`, tres `E2E Offline` y una
   `E2E Maestro`; las dos últimas son de la prueba con el update, el 2026-12-25.
   `npm run test-lists` no reconoce la primera, porque su nombre no está entre los de los flujos.
+- Del incremento 5: abrir Todos los gastos, Nuevo gasto o Gasto con un enlace directo, sin pasar por
+  Gastos, enseña la franja de Realtime caído. Es cierto, y ninguna notificación lleva ahí.
+- Del incremento 5: sin caché y con el servidor rechazando la conexión, «Reintentar» tarda 57 s. Es la
+  misma causa que los 170 s del incremento 4.
+- Del incremento 5, de antes y para el incremento 8 del T-15: repetir el nombre de un invitado dice «No
+  se pudo añadir al invitado. (23505)» en vez de que ya existe; rotar el código sin respuesta da un
+  mensaje genérico, sin mirar antes si hay red; y sin caché, el error del código sale en gris y sin
+  «Reintentar» propio.
+- Del incremento 5: si no encuentra tu miembro entre los saldos, `use-expense-summary` da 0 €. No se ha
+  visto que pase.
+- Del incremento 5: tu deuda no sale siempre la primera en «Quién debe a quién». Con 12 miembros, Carla
+  tenía la suya en cuarta posición. `DESIGN.md` no fija el orden: P-09.
+- Del incremento 5: Gastos ya no cumple RF-9 (el balance de cada miembro) ni RF-12 (el del invitado, con
+  su etiqueta) como están escritos. Se ajusta la especificación o vuelve el dato según P-08.
+- `EditItemDialog` y el diálogo de terminar la compra no ponen un botón encima del otro al 200 %, como
+  pide `DESIGN.md`. Son del T-16.4; lo vio la revisión del incremento 5.
+- Del incremento 5: el campo del importe mide unos 3 dp más vacío que con texto.
+- Del incremento 5: queda en la base real la lista `E2E T165`, con 12 miembros entre invitados, Ana y
+  Carla, y sus dos usuarios anónimos. `npm run test-lists` no la reconoce: solo mira los nombres de los flujos y de los
+  scripts.

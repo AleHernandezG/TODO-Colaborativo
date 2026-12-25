@@ -209,6 +209,9 @@ td.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
 .buildtag { text-align: center; padding: 6px 0 2px; }
 .pinbig { display: flex; justify-content: center; gap: 12px; }
 .pinbig span { min-width: 52px; padding: 8px 0; text-align: center; border-radius: 10px; background: var(--a-surface); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .only-big { display: none; }
+  .big .only-big { display: inline; }
+  .big .only-normal { display: none; }
 </style>
 
 <main id="app">
@@ -519,9 +522,19 @@ td.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
       <div class="row"><span class="avatar t-base">B</span><span class="main"><span class="t-lg">Bea</span><span class="t-sm muted">Viendo la lista ahora</span></span><span class="iconbtn">${I('more_vert')}</span></div>
       <div class="row"><span class="avatar t-base">C</span><span class="main"><span class="t-lg">Carla</span><span class="t-sm muted">Admin</span></span><span class="iconbtn">${I('more_vert')}</span></div>
       <div class="row"><span class="avatar t-base">D</span><span class="main"><span class="t-lg">Dani</span><span class="t-sm muted">Miembro</span></span><span class="iconbtn">${I('more_vert')}</span></div>
-      <div class="row"><span class="avatar t-base">E</span><span class="main"><span class="t-lg">Eva</span><span class="t-sm muted">Invitada, sin la app</span></span><span class="iconbtn">${I('more_vert')}</span></div>
+      <div class="row"><span class="avatar t-base">E</span><span class="main"><span class="t-lg">Eva</span><span class="t-sm muted">Sin la app, solo en los gastos</span></span><span class="iconbtn">${I('more_vert')}</span></div>
       <div class="px" style="padding-top:8px">${btn('Añadir invitado', 'text', 'person_add')}</div>`,
   });
+
+  const codeCard = `<div class="pad"><div class="card">
+          <span class="t-base fw6">Código para unirse a Casa</span>
+          <span class="code t-4xl">K7M-Q4R</span>
+          <span class="t-sm muted">Caduca el 10 de noviembre</span>
+          <div class="btnrow">${btn('Compartir', 'primary', 'share', 'sm')}${btn('Copiar', 'secondary', 'content_copy', 'sm')}</div>
+          ${btn('Generar un código nuevo', 'text', 'refresh')}
+        </div></div>`;
+  S.membersLoading = (o) => phone(o, { header: subHeader('Miembros'), body: `${codeCard}${loadingBlock('Cargando los miembros…')}` });
+  S.membersError = (o) => phone(o, { header: subHeader('Miembros'), body: `${codeCard}${errorBlock('No se pudieron cargar los miembros. (42501)')}` });
 
   S.memberOpts = (o) => phone(o, {
     header: subHeader('Miembros'),
@@ -558,55 +571,126 @@ td.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
     kbNum: true,
   });
 
-  S.expenses = (o) => phone(o, {
+  const debtRow = (n, text) => `<div class="row"><span class="avatar t-base">${n[0]}</span><span class="main"><span class="t-lg">${n}</span><span class="t-base tab">${text}</span><span class="only-big">${btn('Saldar', 'secondary', null, 'sm t-base')}</span></span><span class="only-normal">${btn('Saldar', 'secondary', null, 'sm t-base')}</span></div>`;
+  const total = (v) => `<div class="total"><span class="t-sm muted">Gasto total de la lista</span><span class="t-xl fw7 tab">${v}</span></div>`;
+  const balance = (v) => `<div class="card"><span class="t-base muted">Tu saldo</span><span class="t-3xl fw7 tab">${v}</span></div>`;
+  const expensesScreen = (o, body, bar = true) => phone(o, {
     header: appHeader(o, 'Casa', ['group']),
-    body: `<div class="pad" style="gap:16px">
-        <div class="card"><span class="t-base muted">Tu saldo</span><span class="t-3xl fw7 tab">Te deben 23,40 €</span></div>
-        <span class="t-xl fw7">Quién debe a quién</span>
-      </div>
-      <div class="row"><span class="avatar t-base">B</span><span class="main"><span class="t-lg">Bea</span><span class="t-base tab">te debe 12,00 €</span></span>${btn('Saldar', 'secondary', null, 'sm t-base')}</div>
-      <div class="row"><span class="avatar t-base">C</span><span class="main"><span class="t-lg">Carla</span><span class="t-base tab">te debe 15,90 €</span></span>${btn('Saldar', 'secondary', null, 'sm t-base')}</div>
-      <div class="row"><span class="avatar t-base">D</span><span class="main"><span class="t-lg">Dani</span><span class="t-base tab">le debes 4,50 €</span></span>${btn('Saldar', 'secondary', null, 'sm t-base')}</div>
-      <div class="pad" style="gap:4px">
-        <div class="total"><span class="t-sm muted">Gasto total de la lista</span><span class="t-xl fw7 tab">244,88 €</span></div>
-        ${btn('Ver todos los gastos', 'text', 'history')}
-      </div>`,
-    abar: abar(btn('Nuevo gasto', 'primary', 'add')),
+    strip: strip(o, o.strip),
+    body,
+    snack: o.snack || '',
+    abar: bar ? abar(btn('Nuevo gasto', 'primary', 'add')) : '',
     tabs: 1,
   });
 
-  const people = [['Tú (Ana)', true], ['Bea', true], ['Carla', true], ['Dani', false], ['Eva, invitada', true]];
+  S.expenses = (o) => expensesScreen(o, `<div class="pad" style="display:flex;flex-direction:column;gap:16px">
+        ${balance('Te deben 23,40 €')}
+        <span class="t-xl fw7">Quién debe a quién</span>
+      </div>
+      ${debtRow('Bea', 'te debe 12,00 €')}${debtRow('Carla', 'te debe 11,40 €')}${debtRow('Dani', 'debe 4,50 € a Eva')}
+      <div class="pad" style="gap:4px">
+        ${total('244,88 €')}
+        ${btn('Ver todos los gastos', 'text', 'history')}
+      </div>`);
+  S.expensesLimits = (o) => expensesScreen(o, `<div class="pad" style="display:flex;flex-direction:column;gap:16px">
+        ${balance('Debes 9999,99 €')}
+        <span class="t-xl fw7">Quién debe a quién</span>
+      </div>
+      ${debtRow('Maximiliana de los Ángeles Fernández Ruiz', 'le debes 9999,99 €')}${debtRow('Dani', 'debe 0,01 € a Maximiliana de los Ángeles Fernández Ruiz')}`);
+  S.expensesSettled = (o) => expensesScreen(o, `<div class="pad" style="display:flex;flex-direction:column;gap:16px">
+        ${balance('Estás al día')}
+        <span class="t-xl fw7">Quién debe a quién</span>
+        <span class="t-base muted">No hay deudas pendientes.</span>
+        ${total('244,88 €')}${btn('Ver todos los gastos', 'text', 'history')}
+      </div>`);
+  S.expensesEmpty = (o) => expensesScreen(o, `<div class="empty">
+        <span class="t-xl fw7">Todavía no hay gastos</span>
+        <span class="t-base muted">Apunta lo que paga cada persona y aquí sale quién debe a quién.</span>
+      </div>`);
+  S.expensesLoading = (o) => expensesScreen(o, loadingBlock('Cargando los gastos…'));
+  S.expensesError = (o) => expensesScreen(o, errorBlock('No se pudo calcular el saldo. (42501)'));
+  S.settle = (o) => phone(o, {
+    header: appHeader(o, 'Casa', ['group']),
+    body: debtRow('Bea', 'te debe 12,00 €'),
+    tabs: 1,
+    overlay: `<div class="scrim"><div class="dialog">
+        <span class="t-xl fw7">Saldar con Bea</span>
+        <span class="t-base">Bea te ha pagado 12,00 €. Se apunta como liquidación. La app no mueve dinero.</span>
+        <div class="acts">${btn('Apuntar el pago', 'primary')}${btn('Cancelar', 'text')}</div>
+      </div></div>`,
+  });
+
+  const NOAPP = 'Sin la app, solo en los gastos';
+  const people = [['Ana (tú)', true], ['Bea', true], ['Carla', true], ['Dani', false], ['Eva', true, NOAPP]];
+  const shareRow = (n, sub, right, left = '') => `<div class="row" style="padding:4px 0">${left}<span class="main"><span class="t-lg">${n}</span>${sub ? `<span class="t-sm muted">${sub}</span>` : ''}</span><span class="t-base tab ${right === '—' ? 'muted' : ''}">${right}</span></div>`;
   S.newExpense = (o) => phone(o, {
     header: subHeader('Nuevo gasto'),
+    strip: strip(o, o.strip),
     bodyClass: 'pad',
-    body: `${field('Importe', o.kb ? '54,2' : '54,20 €', { big: true, focus: o.kb })}
+    body: `${field('Importe en euros', o.err ? '' : o.kb ? '54,2' : '54,20', { big: true, focus: o.kb, trail: '<span class="t-3xl muted" style="margin-left:auto">€</span>', err: o.err ? 'Escribe un importe mayor que cero, como 12,50.' : '' })}
       ${o.kb ? '' : `${field('Concepto', 'Mercadona')}
-      <div class="field"><span class="lab t-base">Pagó</span><span class="box t-base"><span class="grow">Tú (Ana)</span>${I('expand_more')}</span></div>
+      <div class="field"><span class="lab t-base">Pagó</span><span class="box t-base"><span class="grow">Ana (tú)</span>${I('expand_more')}</span></div>
       <span class="lab t-base fw6">Se reparte entre</span>
-      <div>${people.map(([n, on]) => `<div class="row" style="padding:4px 0">${chk(on)}<span class="main"><span class="t-lg">${n}</span></span><span class="t-base tab muted">${on ? '13,55 €' : '—'}</span></div>`).join('')}</div>`}`,
+      <div>${people.map(([n, on, sub]) => shareRow(n, sub, on ? '13,55 €' : '—', chk(on))).join('')}</div>`}`,
     abar: abar(btn('Guardar gasto', 'primary')),
     kb: o.kb,
     kbNum: true,
   });
+  S.newExpenseLoading = (o) => phone(o, { header: subHeader('Nuevo gasto'), body: loadingBlock('Cargando los miembros…') });
+  S.newExpenseError = (o) => phone(o, { header: subHeader('Nuevo gasto'), body: errorBlock('No se pudieron cargar los miembros. (42501)') });
+  S.payer = (o) => phone(o, {
+    header: subHeader('Nuevo gasto'),
+    body: '',
+    overlay: `<div class="scrim"><div class="dialog">
+        <span class="t-xl fw7">¿Quién pagó?</span>
+        <div class="opts">${people.map(([n, , sub], i) => `<div class="opt">${chk(i === 0, true)}<span class="main"><span class="t-lg">${n}</span>${sub ? `<span class="t-sm muted">${sub}</span>` : ''}</span></div>`).join('')}</div>
+        <div class="acts">${btn('Cerrar', 'text')}</div>
+      </div></div>`,
+  });
 
+  const moveRow = (ic, a, b, c, pend) => `<div class="row"><span class="thumb">${I(ic)}</span><span class="main"><span class="t-lg">${a}</span>${pend ? PENDING : ''}<span class="t-sm muted">${b}</span>${'<span class="t-lg fw6 tab only-big">' + c + '</span>'}</span><span class="t-lg fw6 tab only-normal">${c}</span></div>`;
   S.history = (o) => phone(o, {
     header: subHeader('Todos los gastos'),
-    body: `<div class="sect t-base"><span class="grow">Noviembre</span></div>
-      ${[['receipt_long', 'Mercadona', 'Pagó Bea · 1 nov', '54,20 €'], ['sync_alt', 'Dani pagó a Ana', 'Liquidación · 1 nov', '12,00 €'], ['receipt_long', 'Gasolina', 'Pagó Carla · 31 oct', '60,00 €']].map(([ic, a, b, c]) => `<div class="row"><span class="thumb">${I(ic)}</span><span class="main"><span class="t-lg">${a}</span><span class="t-sm muted">${b}</span></span><span class="t-lg fw6 tab">${c}</span></div>`).join('')}
-      <div class="sect t-base"><span class="grow">Octubre</span></div>
-      <div class="row"><span class="thumb">${I('receipt_long')}</span><span class="main"><span class="t-lg">Cena de cumpleaños</span><span class="t-sm muted">Pagó Ana · 25 oct</span></span><span class="t-lg fw6 tab">118,68 €</span></div>`,
+    strip: strip(o, o.strip),
+    snack: o.snack || '',
+    body: `<div class="sect t-base"><span class="grow">Noviembre de 2026</span></div>
+      ${o.strip ? moveRow('receipt_long', 'Farmacia', 'Pagó Ana · 2 nov', '9,95 €', true) : ''}
+      ${moveRow('receipt_long', 'Mercadona', 'Pagó Bea · 1 nov', '54,20 €')}
+      ${moveRow('sync_alt', 'Dani pagó a Ana', 'Liquidación · 1 nov', '12,00 €')}
+      <div class="sect t-base"><span class="grow">Octubre de 2026</span></div>
+      ${moveRow('receipt_long', 'Gasolina', 'Pagó Carla · 31 oct', '60,00 €')}
+      ${moveRow('receipt_long', 'Cena de cumpleaños', 'Pagó Ana · 25 oct', '118,68 €')}`,
+  });
+  S.historyEmpty = (o) => phone(o, { header: subHeader('Todos los gastos'), body: `<div class="empty"><span class="t-xl fw7">Todavía no hay gastos</span><span class="t-base muted">Cuando apuntes uno, saldrá aquí.</span></div>` });
+  S.historyLoading = (o) => phone(o, { header: subHeader('Todos los gastos'), body: loadingBlock('Cargando los gastos…') });
+  S.historyError = (o) => phone(o, { header: subHeader('Todos los gastos'), body: errorBlock('No se pudieron cargar los gastos. (42501)') });
+  S.settlement = (o) => phone(o, {
+    header: subHeader('Todos los gastos'),
+    body: moveRow('sync_alt', 'Dani pagó a Ana', 'Liquidación · 1 nov', '12,00 €'),
+    overlay: `<div class="scrim"><div class="dialog">
+        <span class="t-xl fw7">Liquidación</span>
+        <span class="t-3xl fw7 tab">12,00 €</span>
+        <span class="t-base">Dani pagó a Ana el 1 de noviembre de 2026.</span>
+        <div class="acts">${o.other ? '<span class="t-sm muted">Solo puede borrarla quien la apuntó.</span>' : btn('Borrar la liquidación', 'danger', 'delete')}${btn('Cerrar', 'text')}</div>
+      </div></div>`,
   });
 
   S.expense = (o) => phone(o, {
     header: subHeader('Gasto'),
+    strip: strip(o, o.strip),
     bodyClass: 'pad',
     body: `<span class="t-4xl fw7 tab">54,20 €</span>
       <span class="t-xl fw6">Mercadona</span>
+      ${o.pend ? PENDING : ''}
       <span class="t-base muted">Pagó Bea · 1 de noviembre de 2026</span>
       <span class="t-base fw6" style="padding-top:8px">Repartido entre 4</span>
-      <div>${['Tú (Ana)', 'Bea', 'Carla', 'Eva, invitada'].map((n) => `<div class="row" style="padding:4px 0"><span class="main"><span class="t-lg">${n}</span></span><span class="t-lg tab">13,55 €</span></div>`).join('')}</div>`,
-    abar: abar(btn('Borrar gasto', 'danger', 'delete')),
+      <div>${[['Ana (tú)'], ['Bea'], ['Carla', 'Ya no está en la lista'], ['Eva', NOAPP]].map(([n, sub]) => shareRow(n, sub, '13,55 €')).join('')}</div>
+      ${o.other ? '<span class="t-sm muted">Solo puede borrarlo quien lo apuntó.</span>' : ''}`,
+    abar: o.other ? '' : abar(btn('Borrar gasto', 'danger', 'delete')),
   });
+  S.expenseLoading = (o) => phone(o, { header: subHeader('Gasto'), body: loadingBlock('Cargando el gasto…') });
+  S.expenseError = (o) => phone(o, { header: subHeader('Gasto'), body: errorBlock('No se pudo cargar el gasto. (42501)') });
+  S.expenseGone = (o) => phone(o, { header: subHeader('Gasto'), body: `<div class="empty"><span class="t-xl fw7">Este gasto ya no está</span><span class="t-base muted">Se ha borrado de la lista.</span>${btn('Ver todos los gastos', 'secondary', 'history', 'sm')}</div>` });
 
   S.welcome = (o) => phone(o, {
     body: `<div class="welcome">
@@ -658,6 +742,13 @@ td.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
         { name: 'Opciones de un miembro', route: 'Dialog sobre /members', inc: 'T-16.5', s: 'memberOpts', notes: [
           'Cada etiqueta dice a quién afecta, para TalkBack y para la vista.',
           'Quitar de la lista va separado del resto por 16 dp y en color de borrar.'] },
+        { name: 'Miembros cargando', route: '/members', inc: 'T-16.5', s: 'membersLoading', notes: [
+          'El código y los miembros cargan por separado: que falte uno no tapa el otro.'] },
+        { name: 'Miembros, error de carga', route: '/members', inc: 'T-16.5', s: 'membersError', notes: [
+          'Dice qué falló, con su código, y ofrece reintentar. Nunca «no hay miembros».'] },
+        { name: 'Opciones de un miembro al 200 %', route: 'Dialog sobre /members', inc: 'T-16.5', s: 'memberOpts', o: { force: 2 }, notes: [
+          'Las opciones hacen scroll. El título y «Cerrar» se quedan fijos.',
+          'Quien no tiene la app solo ofrece «Quitar a Eva de la lista».'] },
       ],
     },
     {
@@ -711,20 +802,71 @@ td.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
       screens: [
         { name: 'Gastos', route: '/expenses', inc: 'T-16.5', s: 'expenses', notes: [
           'Arriba, tu saldo dicho en palabras. Debajo, quién debe a quién, con «Saldar» en cada fila.',
-          '«Saldar» se ve corto y se anuncia «Saldar con Bea, 12,00 €».',
-          'El total va con su etiqueta encima, que al 200 % salía pegado («lista244,88 €»).',
-          'La inicial crece con la letra: el círculo es un mínimo, no un tamaño fijo.'] },
+          '«Saldar» se ve corto y se anuncia «Saldar con Bea, 12,00 €». Entre otras dos personas, «Saldar lo que Dani debe a Eva, 4,50 €».',
+          'El cálculo deja a cada persona debiendo o cobrando, nunca las dos cosas: no puede salir «te debe» y «le debes» en la misma pantalla.',
+          'El total va con su etiqueta encima. La inicial crece con la letra: el círculo es un mínimo.'] },
+        { name: 'Gastos, sin deudas', route: '/expenses', inc: 'T-16.5', s: 'expensesSettled', notes: [
+          'Sale cuando hay gastos y nadie debe nada.'] },
+        { name: 'Gastos, vacía', route: '/expenses', inc: 'T-16.5', s: 'expensesEmpty', notes: [
+          'Solo cuando han cargado gastos, liquidaciones y miembros y no hay ninguno de los dos primeros.'] },
+        { name: 'Gastos cargando sin caché', route: '/expenses', inc: 'T-16.5', s: 'expensesLoading', notes: [
+          'Hasta que están las tres lecturas (gastos, liquidaciones y miembros) no se pinta un saldo.',
+          'Sin red y sin caché: «Sin conexión y todavía no hay gastos guardados en este móvil.»'] },
+        { name: 'Gastos, error de carga', route: '/expenses', inc: 'T-16.5', s: 'expensesError', notes: [
+          'Si falla una de las tres lecturas y no hay caché, no hay saldo: un saldo a medias sería falso.',
+          'Con caché se pinta lo que había y el fallo va en la franja.'] },
+        { name: 'Gastos sin red', route: '/expenses', inc: 'T-16.5', s: 'expenses', o: { strip: 'offline', snack: snack('Farmacia: se enviará al recuperar la conexión.', null, 170) }, notes: [
+          'El aviso sale al volver de Nuevo gasto. No dice «guardado».'] },
+        { name: 'Gastos, límites al 200 %', route: '/expenses', inc: 'T-16.5', s: 'expensesLimits', o: { force: 2 }, notes: [
+          'Nombre de 40 caracteres, 0,01 € y 9999,99 €. «Saldar» baja debajo del texto con la letra grande.'] },
+        { name: 'Saldar', route: 'Dialog sobre /expenses', inc: 'T-16.5', s: 'settle', notes: [
+          'Dice qué se apunta y que la app no mueve dinero.'] },
         { name: 'Nuevo gasto', route: '/expenses/new', inc: 'T-16.5', s: 'newExpense', notes: [
-          'Sin teclado al entrar. El importe primero y grande.',
-          'Quién pagó es un selector de una línea, así cada nombre sale una sola vez en la pantalla.',
-          'Filas del reparto de 56 dp, con la cuota al lado. La de la invitada lo dice.',
-          'Sin red, al guardar: «Se guardará al recuperar la conexión».'] },
+          'Sin teclado al entrar. El importe primero y grande, con el € fuera de lo que se escribe.',
+          'Quién pagó es un selector de una línea.',
+          'La fila entera marca y desmarca. La cuota va al lado, y quien no tiene la app lo lleva en la segunda línea.'] },
+        { name: 'Nuevo gasto, importe sin rellenar', route: '/expenses/new', inc: 'T-16.5', s: 'newExpense', o: { err: true }, notes: [
+          'El error sale al pulsar Guardar, debajo de su campo, y se va al corregirlo.'] },
+        { name: 'Quién pagó', route: 'Dialog sobre /expenses/new', inc: 'T-16.5', s: 'payer', notes: [
+          'Tocar un nombre lo elige y cierra.'] },
+        { name: 'Nuevo gasto cargando sin caché', route: '/expenses/new', inc: 'T-16.5', s: 'newExpenseLoading', notes: [
+          'Sin miembros no se puede repartir, así que no se enseña el formulario a medias.'] },
+        { name: 'Nuevo gasto, error de carga', route: '/expenses/new', inc: 'T-16.5', s: 'newExpenseError', notes: [
+          'Solo si no hay miembros en caché. Con caché sale el formulario.'] },
+        { name: 'Nuevo gasto sin red', route: '/expenses/new', inc: 'T-16.5', s: 'newExpense', o: { strip: 'offline' }, notes: [
+          'Guardar sigue activo: el gasto entra en la cola con su id y vuelve a Gastos con el aviso «se enviará».'] },
         { name: 'Todos los gastos', route: '/expenses/history', inc: 'T-16.5', s: 'history', notes: [
-          'Agrupados por mes. Una liquidación lleva su icono y dice «Liquidación», no solo otro color.',
-          'Tocar una fila abre el gasto.'] },
+          'Agrupados por mes y año. Una liquidación lleva su icono y dice «Liquidación».',
+          'Tocar un gasto lo abre. Tocar una liquidación abre su diálogo.'] },
+        { name: 'Todos los gastos, vacía', route: '/expenses/history', inc: 'T-16.5', s: 'historyEmpty', notes: [
+          'Solo con las lecturas bien hechas.'] },
+        { name: 'Todos los gastos cargando', route: '/expenses/history', inc: 'T-16.5', s: 'historyLoading', notes: [
+          'Solo sin caché.'] },
+        { name: 'Todos los gastos, error de carga', route: '/expenses/history', inc: 'T-16.5', s: 'historyError', notes: [
+          'También si fallan solo las liquidaciones: sin ellas la lista estaría incompleta.'] },
+        { name: 'Todos los gastos sin red', route: '/expenses/history', inc: 'T-16.5', s: 'history', o: { strip: 'offline' }, notes: [
+          'Lo que sigue en la cola lleva la misma marca que un artículo.'] },
+        { name: 'Todos los gastos al 200 %', route: '/expenses/history', inc: 'T-16.5', s: 'history', o: { force: 2 }, notes: [
+          'El importe baja debajo del texto.'] },
+        { name: 'Liquidación', route: 'Dialog sobre /expenses/history', inc: 'T-16.5', s: 'settlement', notes: [
+          'Sustituye a la «✕» de la fila. Al borrar, aviso con «Deshacer».'] },
+        { name: 'Liquidación apuntada por otra persona', route: 'Dialog sobre /expenses/history', inc: 'T-16.5', s: 'settlement', o: { other: true }, notes: [
+          'Sin botón de borrar y con el porqué.'] },
         { name: 'Gasto', route: '/expenses/[id]', inc: 'T-16.5', s: 'expense', notes: [
           'La cifra protagonista en text-4xl. Borrar abajo, en color de borrar, con «Deshacer» en el aviso.',
-          'Atrás de 48 dp, que era lo único que fallaba.'] },
+          'Quien ya no está en la lista conserva su nombre y su cuota.'] },
+        { name: 'Gasto apuntado por otra persona', route: '/expenses/[id]', inc: 'T-16.5', s: 'expense', o: { other: true }, notes: [
+          'Solo lo borra quien lo apuntó (ADR-0005), así que no hay botón y se dice por qué.'] },
+        { name: 'Gasto, ya no está', route: '/expenses/[id]', inc: 'T-16.5', s: 'expenseGone', notes: [
+          'Solo si los gastos han cargado bien y este no está.'] },
+        { name: 'Gasto cargando', route: '/expenses/[id]', inc: 'T-16.5', s: 'expenseLoading', notes: [
+          'Al abrirlo sin caché.'] },
+        { name: 'Gasto, error de carga', route: '/expenses/[id]', inc: 'T-16.5', s: 'expenseError', notes: [
+          'Un fallo de carga nunca dice «ya no está».'] },
+        { name: 'Gasto sin red', route: '/expenses/[id]', inc: 'T-16.5', s: 'expense', o: { strip: 'offline', pend: true }, notes: [
+          'Un gasto en la cola lo dice debajo del concepto.'] },
+        { name: 'Gasto al 200 %', route: '/expenses/[id]', inc: 'T-16.5', s: 'expense', o: { force: 2 }, notes: [
+          'El contenido hace scroll y Borrar se queda fijo.'] },
       ],
     },
     {

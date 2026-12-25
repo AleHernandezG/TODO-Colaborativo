@@ -27,6 +27,6 @@ export function useCommunityMembers(
       return supabaseCommunityRepository.listMembers(communityId, { includeArchived })
     },
     enabled: Boolean(communityId),
-    networkMode: 'offlineFirst',
+    meta: { persist: true },
   })
 }

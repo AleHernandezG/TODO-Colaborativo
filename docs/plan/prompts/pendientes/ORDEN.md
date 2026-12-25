@@ -10,9 +10,8 @@ Si esto y el bloque «Estado» del [ROADMAP](../../ROADMAP.md) no coinciden, man
 
 | Orden | Prompt | Qué hace | Antes tiene que estar |
 | --- | --- | --- | --- |
-| 1, el siguiente | [`T-16-5-gastos-y-miembros.md`](T-16-5-gastos-y-miembros.md) | Rehace gastos y miembros | El commit y el update del T-16.4 |
-| 2 | [`T-16-6-entrada.md`](T-16-6-entrada.md) | Rehace la bienvenida, crear una lista y unirse | El 1 |
-| 3 | [`T-16-7-cierre.md`](T-16-7-cierre.md) | Pasada final por todas las pantallas y cierre del T-16 | Los dos anteriores |
+| 1, el siguiente | [`T-16-6-entrada.md`](T-16-6-entrada.md) | Rehace la bienvenida, crear una lista y unirse | El commit y el update del T-16.5 |
+| 2 | [`T-16-7-cierre.md`](T-16-7-cierre.md) | Pasada final por todas las pantallas y cierre del T-16 | El 1 |
 
 ## Después, pero todavía sin prompt que se pueda pegar
 
@@ -23,12 +22,12 @@ del incremento N del T-15», que lo reescribe aquí con la skill `prompt-de-paqu
 
 | Orden | Incremento del T-15 | Qué hace | Qué ha cambiado desde que se escribió |
 | --- | --- | --- | --- |
-| 4 | 5 | Updates por aire y aviso de versión nueva | Le toca también el aviso en Sentry y «volver a esa lista» cuando se pierde la sesión (`fase-15.md`, apartado 14) |
-| 5 | 7 | Realtime duplicado | Los puntos 1 a 3 están hechos y los 4, 5 y 6 los hizo el T-16.3. Queda el registro de canales y el resto del 7 |
-| 6 | 8 | Mutaciones y textos de las fases 7 a 12 | El bloque 3 y los mensajes de miembros los hace el T-16. El área táctil son 48 dp, no 44 (P-02) |
-| 7 | 9 | Cobertura por carpeta | Los porcentajes son de octubre: se miden otra vez |
-| 8 | 10 | Documentación y guion en el Android de las fases 7 a 15 | `CLAUDE.md` ya no lleva estado, y Recetas y Menú ya no tienen pantalla |
-| 9 | 11 | Guía de prueba interna en Google Play | Pide cerrados el 5 y el 6. El 6 ya lo está |
+| 3 | 5 | Updates por aire y aviso de versión nueva | Le toca también el aviso en Sentry y «volver a esa lista» cuando se pierde la sesión (`fase-15.md`, apartado 14) |
+| 4 | 7 | Realtime duplicado | Los puntos 1 a 3 están hechos y los 4, 5 y 6 los hizo el T-16.3. Queda el registro de canales y el resto del 7 |
+| 5 | 8 | Mutaciones y textos de las fases 7 a 12 | El bloque 3 de las pantallas que se ven y los mensajes de miembros los hizo el T-16. Suma tres de miembros: invitado repetido (23505), rotar el código sin respuesta y el error del código sin «Reintentar» (`fase-16.md`, apartado 6). El área táctil son 48 dp, no 44 (P-02) |
+| 6 | 9 | Cobertura por carpeta | Los porcentajes son de octubre: se miden otra vez |
+| 7 | 10 | Documentación y guion en el Android de las fases 7 a 15 | `CLAUDE.md` ya no lleva estado, y Recetas y Menú ya no tienen pantalla |
+| 8 | 11 | Guía de prueba interna en Google Play | Pide cerrados los incrementos 5 y 6. El 6 ya lo está |
 
 Las pruebas se hacen en el emulador `agora-movil` desde el 2026-12-24, no en el POCO: montaje y límites
 en `docs/guias/e2e-con-maestro.md`. Donde un prompt viejo diga POCO, se lee emulador.

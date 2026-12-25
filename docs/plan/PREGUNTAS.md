@@ -4,7 +4,7 @@ Las dudas que decide Alejandro. Cada una lleva los hechos, las opciones y una re
 respuesta va debajo con la fecha y el enlace a dónde acabó. Una pregunta respondida no se borra.
 Si la respuesta es «no me convence», se da otra vuelta en la misma pregunta.
 
-El siguiente número libre es **P-08**.
+El siguiente número libre es **P-10**.
 
 | Pregunta | Sobre qué | Bloquea | Estado |
 | --- | --- | --- | --- |
@@ -15,6 +15,8 @@ El siguiente número libre es **P-08**.
 | [P-05](#p-05--marca-de-pendiente-de-enviar-en-cada-fila) | Marca de «pendiente de enviar» en cada fila | Nada | Respondida: A |
 | [P-06](#p-06--restablecer-otra-vez-un-pin-temporal-que-se-perdió) | Restablecer otra vez un PIN temporal perdido | Nada | Abierta |
 | [P-07](#p-07--gap-2-da-7-dp-en-android) | `gap-2` da 7 dp en Android | Nada; el T-16.3 decide | Respondida en parte: gap-3 en el T-15.6 |
+| [P-08](#p-08--lo-que-ha-puesto-cada-persona) | Lo que ha puesto cada persona | Nada | Abierta |
+| [P-09](#p-09--tu-deuda-la-primera) | Tu deuda, la primera | Nada | Abierta |
 
 ---
 
@@ -259,3 +261,30 @@ Opciones:
 **Recomendación: B, al empezar el T-16.3 y antes de pintar ninguna pantalla.** Así se mide todo una
 sola vez y la escala dice lo que mide. Si se hace después, cada pantalla ya cerrada se vuelve a
 abrir.
+
+## P-08 · Lo que ha puesto cada persona
+
+No bloquea nada. Abierta el 2026-12-25, al cerrar el T-16.5.
+
+«Quién ha puesto qué» salió de Gastos con el plan del T-16.5, y el motivo escrito era que repetía Todos
+los gastos. No es verdad para una parte: lo que ha puesto y el saldo de cada persona solo se veían ahí.
+Quedan tu saldo, las deudas con su importe y cada movimiento. RF-9 pide el balance de cada miembro y
+RF-12, el del invitado con su etiqueta.
+
+- **A. Dejarlo fuera** y ajustar RF-9 y RF-12. Las deudas ya dicen quién paga a quién y cuánto. Se pierde
+  ver el total que ha adelantado cada uno.
+- **B. Recuperarlo al final de Gastos**, plegado, con el diseño nuevo. El cálculo sigue en `domain/`. Con
+  12 miembros son hasta 12 filas más y necesita su boceto.
+
+**Recomendación: A.** La pantalla responde a «cuánto debo y a quién», y se puede volver a B si alguien lo
+echa en falta.
+
+## P-09 · Tu deuda, la primera
+
+No bloquea nada. Abierta el 2026-12-25. En «Quién debe a quién», las filas van en el orden en que las
+calcula `domain/`. En la prueba con 12 miembros, Carla tenía la suya en cuarta posición.
+
+- **A. Las tuyas primero** y después las de los demás. Se ordena en `presentation/`, sin tocar el cálculo.
+- **B. Dejarlo como está.** Nada que cambiar, y con muchas deudas hay que buscar la propia.
+
+**Recomendación: A**, en el próximo cambio que toque Gastos.

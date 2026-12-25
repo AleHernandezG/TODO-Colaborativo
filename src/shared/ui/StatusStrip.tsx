@@ -8,6 +8,7 @@ export type ConnectionStatus = 'ok' | 'offline' | 'checking' | 'unreachable' | '
 type StatusStripProps = {
   status: ConnectionStatus
   code: string | null
+  offlineLabel?: string
 }
 
 const icons: Record<Exclude<ConnectionStatus, 'ok'>, IconName> = {
@@ -17,10 +18,12 @@ const icons: Record<Exclude<ConnectionStatus, 'ok'>, IconName> = {
   channelDown: 'sync',
 }
 
-export function StatusStrip({ status, code }: StatusStripProps) {
+export function StatusStrip({ status, code, offlineLabel }: StatusStripProps) {
   return (
     <View collapsable={false} accessibilityLiveRegion="polite">
-      {status === 'ok' ? null : <StripMessage status={status} code={code} />}
+      {status === 'ok' ? null : (
+        <StripMessage status={status} code={code} offlineLabel={offlineLabel} />
+      )}
     </View>
   )
 }
@@ -28,12 +31,14 @@ export function StatusStrip({ status, code }: StatusStripProps) {
 function StripMessage({
   status,
   code,
+  offlineLabel,
 }: {
   status: Exclude<ConnectionStatus, 'ok'>
   code: string | null
+  offlineLabel?: string
 }) {
   const { t } = useTranslation()
-  const message = t(`connection.${status}`)
+  const message = status === 'offline' && offlineLabel ? offlineLabel : t(`connection.${status}`)
   const text = code ? t('errors.withCode', { message, code }) : message
 
   return (

@@ -1,29 +1,28 @@
 import { Redirect, useRouter } from 'expo-router'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native'
+import { RefreshControl, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import type { Membership } from '@/features/community'
-import { CommunityHeader, useActiveCommunityStore, useCommunityMembers } from '@/features/community'
-import { useConnectionState } from '@/shared/hooks/use-connection-state'
-import { useFailureMessage } from '@/shared/hooks/use-failure-message'
+import { CommunityHeader, useActiveCommunityStore } from '@/features/community'
+import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh'
+import { useReadsConnection } from '@/shared/hooks/use-reads-connection'
+import { ActionBar } from '@/shared/ui/ActionBar'
 import { Button } from '@/shared/ui/Button'
+import { EmptyState } from '@/shared/ui/EmptyState'
+import { ReadsError, ReadsGate } from '@/shared/ui/ReadsGate'
 import { StatusStrip } from '@/shared/ui/StatusStrip'
+import { tabularNums } from '@/theme'
 
 import type { DebtTransfer } from '../../domain/expense'
-import { toMovements } from '../../domain/movements'
+import { formatCents } from '../../domain/money'
 import { BalanceSummaryCard } from '../components/BalanceSummaryCard'
-import { DebtTransfersCard } from '../components/DebtTransfersCard'
-import { MemberBalanceList } from '../components/MemberBalanceList'
-import { MovementRow } from '../components/MovementRow'
-import { SettleDebtModal } from '../components/SettleDebtModal'
+import { DebtRow } from '../components/DebtRow'
+import { SettleDebtDialog } from '../components/SettleDebtDialog'
 import { useExpenseSummary } from '../hooks/use-expense-summary'
-import { useExpenses } from '../hooks/use-expenses'
 import { useExpensesRealtime } from '../hooks/use-expenses-realtime'
-import { useSettlements } from '../hooks/use-settlements'
-
-const recentCount = 3
+import { useQueuedExpenseIds } from '../hooks/use-queued-expense-ids'
 
 export function ExpensesScreen() {
   const membership = useActiveCommunityStore((state) => state.membership)
@@ -39,172 +38,117 @@ function ExpensesSummary({ membership }: { membership: Membership }) {
   const communityId = membership.community.id
   const { t } = useTranslation()
   const router = useRouter()
-
-  const { data: members = [], refetch: refetchMembers } = useCommunityMembers(communityId)
-  const {
-    data: expenses = [],
-    isLoading,
-    isError,
-    isPaused,
-    error,
-    failureReason,
-    isFetching,
-    refetch,
-  } = useExpenses(communityId)
-  const {
-    data: settlements = [],
-    error: settlementsError,
-    failureReason: settlementsFailure,
-    isFetching: fetchingSettlements,
-    refetch: refetchSettlements,
-  } = useSettlements(communityId)
-  const { balances, myBalance, totalSpentCents, transfers } = useExpenseSummary(communityId)
-
-  const channel = useExpensesRealtime(communityId)
-  const connection = useConnectionState({
-    channel,
-    loading: isFetching || fetchingSettlements,
-    loadError: error ?? failureReason ?? settlementsError ?? settlementsFailure,
-  })
-  const failureMessage = useFailureMessage()
-
-  const [selectedTransfer, setSelectedTransfer] = useState<DebtTransfer | null>(null)
-
-  const movements = useMemo(() => toMovements(expenses, settlements), [expenses, settlements])
-
-  const loadErrorMessage = useMemo(
-    () => (isError ? failureMessage(error, t('expenses.loadError')) : ''),
-    [isError, error, failureMessage, t],
-  )
-
-  const refreshAll = () => {
-    void refetch()
-    void refetchSettlements()
-    void refetchMembers()
-  }
-
-  const nothingYet = movements.length === 0 && !isLoading && !isError && !isPaused
+  const { reads, transfers, myBalanceCents, totalSpentCents, selfId, isEmpty } =
+    useExpenseSummary(communityId)
+  const connection = useReadsConnection(useExpensesRealtime(communityId), reads)
+  const hasQueuedChanges = useQueuedExpenseIds(communityId).size > 0
+  const pull = usePullToRefresh(reads.refetch, reads.isFetching)
+  const [settling, setSettling] = useState<DebtTransfer | null>(null)
 
   return (
     <SafeAreaView
       edges={['top', 'left', 'right']}
+      importantForAccessibility={settling === null ? 'auto' : 'no-hide-descendants'}
       className="flex-1 bg-background dark:bg-background-dark"
     >
       <CommunityHeader active={membership} />
       <StatusStrip status={connection.status} code={connection.code} />
 
       <ScrollView
-        contentContainerStyle={{ padding: 16, paddingBottom: 24, gap: 16, flexGrow: 1 }}
-        refreshControl={
-          <RefreshControl
-            refreshing={(isFetching || fetchingSettlements) && !isLoading}
-            onRefresh={refreshAll}
-          />
-        }
+        contentContainerClassName="grow pb-6"
+        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />}
       >
-        {isLoading ? (
-          <View
-            accessible
-            accessibilityLabel={t('expenses.loading')}
-            className="flex-1 items-center justify-center gap-3 py-10"
-          >
-            <ActivityIndicator size="large" />
-            <Text className="text-base text-muted dark:text-muted-dark">
-              {t('expenses.loading')}
-            </Text>
-          </View>
-        ) : isError && movements.length === 0 ? (
-          <View className="flex-1 items-center justify-center gap-4 py-10">
-            <Text
-              accessibilityLiveRegion="polite"
-              className="text-center text-base text-muted dark:text-muted-dark"
-            >
-              {loadErrorMessage}
-            </Text>
-            <Button
-              label={t('common.retry')}
-              onPress={refreshAll}
-              variant="secondary"
-              fullWidth={false}
+        <ReadsGate
+          reads={reads}
+          loading={t('expenses.loading')}
+          failed={t('expenses.balanceError')}
+          offline={t('expenses.noCachedExpenses')}
+        >
+          {connection.staleError ? (
+            <ReadsError
+              error={connection.staleError}
+              message={t('expenses.loadError')}
+              reads={reads}
             />
-          </View>
-        ) : isPaused && movements.length === 0 ? (
-          <View accessible className="flex-1 items-center justify-center gap-2 py-10">
-            <Text className="text-5xl">☁</Text>
-            <Text className="text-center text-base text-muted dark:text-muted-dark">
-              {t('expenses.noCachedExpenses')}
-            </Text>
-          </View>
-        ) : nothingYet ? (
-          <View accessible className="flex-1 items-center justify-center gap-2 py-10">
-            <Text className="text-5xl">🧾</Text>
-            <Text
-              accessibilityRole="header"
-              className="text-center text-lg font-semibold text-content dark:text-content-dark"
-            >
-              {t('expenses.emptyTitle')}
-            </Text>
-            <Text className="text-center text-base text-muted dark:text-muted-dark">
-              {t('expenses.emptyHint')}
-            </Text>
-          </View>
-        ) : (
-          <>
-            <BalanceSummaryCard myBalance={myBalance} totalSpentCents={totalSpentCents} />
+          ) : null}
 
-            <DebtTransfersCard transfers={transfers} onSettle={setSelectedTransfer} />
+          {isEmpty ? (
+            <EmptyState title={t('expenses.emptyTitle')} message={t('expenses.emptyHint')} />
+          ) : (
+            <>
+              <View className="gap-4 p-4">
+                <BalanceSummaryCard
+                  balanceCents={myBalanceCents}
+                  hasQueuedChanges={hasQueuedChanges}
+                />
+                <Text
+                  accessibilityRole="header"
+                  className="text-xl font-bold text-content dark:text-content-dark"
+                >
+                  {t('expenses.debtsTitle')}
+                </Text>
+                {transfers.length === 0 ? (
+                  <Text className="text-base text-muted dark:text-muted-dark">
+                    {t('expenses.noPendingDebts')}
+                  </Text>
+                ) : null}
+              </View>
 
-            <MemberBalanceList balances={balances} members={members} />
-
-            <View className="gap-2">
-              <Text
-                accessibilityRole="header"
-                className="text-sm font-semibold uppercase text-muted dark:text-muted-dark"
-              >
-                {t('expenses.recentMovementsTitle')}
-              </Text>
-
-              {movements.slice(0, recentCount).map((movement) => (
-                <MovementRow
-                  key={movement.id}
-                  movement={movement}
-                  members={members}
-                  onOpen={
-                    movement.kind === 'expense'
-                      ? () =>
-                          router.push({
-                            pathname: '/expenses/[id]',
-                            params: { id: movement.id },
-                          })
-                      : undefined
-                  }
+              {transfers.map((transfer) => (
+                <DebtRow
+                  key={`${transfer.fromMemberId}-${transfer.toMemberId}`}
+                  transfer={transfer}
+                  selfId={selfId}
+                  onSettle={() => setSettling(transfer)}
                 />
               ))}
 
-              <Button
-                label={t('expenses.seeAllMovements', { count: movements.length })}
-                onPress={() => router.push('/expenses/history')}
-                variant="secondary"
-                size="sm"
-              />
-            </View>
-          </>
-        )}
+              <View className="gap-4 p-4">
+                <View accessible className="gap-1">
+                  <Text className="text-sm text-muted dark:text-muted-dark">
+                    {t('expenses.totalSpent')}
+                  </Text>
+                  <Text
+                    style={tabularNums}
+                    className="text-xl font-bold text-content dark:text-content-dark"
+                  >
+                    {formatCents(totalSpentCents)}
+                  </Text>
+                </View>
+                <Button
+                  label={t('expenses.seeAll')}
+                  icon="history"
+                  variant="text"
+                  onPress={() => router.push('/expenses/history')}
+                />
+              </View>
+            </>
+          )}
+        </ReadsGate>
       </ScrollView>
 
-      <View className="border-t border-line px-4 py-3 dark:border-line-dark">
+      <ActionBar>
         <Button
-          label={t('expenses.addExpenseButton')}
+          label={t('expenses.newExpense')}
+          icon="add"
           onPress={() => router.push('/expenses/new')}
         />
-      </View>
+      </ActionBar>
 
-      <SettleDebtModal
-        visible={Boolean(selectedTransfer)}
-        onDismiss={() => setSelectedTransfer(null)}
-        communityId={communityId}
-        transfer={selectedTransfer}
-      />
+      {settling ? (
+        <SettleDebtDialog
+          communityId={communityId}
+          transfer={settling}
+          selfId={selfId}
+          stillOwed={transfers.some(
+            (transfer) =>
+              transfer.fromMemberId === settling.fromMemberId &&
+              transfer.toMemberId === settling.toMemberId &&
+              transfer.amountCents === settling.amountCents,
+          )}
+          onDismiss={() => setSettling(null)}
+        />
+      ) : null}
     </SafeAreaView>
   )
 }

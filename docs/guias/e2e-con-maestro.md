@@ -116,7 +116,7 @@ La primera orden ocupa la terminal; la última lo apaga desde otra. Lo que hay q
 
 El APK de `~/tools/apk/` trae `x86_64` y vale tal cual, pero **habla con el Supabase real**: cada
 lista creada en el emulador es una lista de verdad. Con dos Android a la vez, `adb` pide
-elegir con `-s emulator-5554`; el hook deja pasar `pm clear` solo con ese destino.
+elegir con `-s emulator-5554` y Maestro con `--device emulator-5554`, delante de `test`; el hook deja pasar `pm clear` solo con ese destino.
 
 ### Ver el código nuevo antes de publicarlo
 
@@ -138,6 +138,10 @@ $A shell am force-stop com.alejandrohernandez.listacompra
 El fichero tiene que quedar con el dueño de la app (`chown u0_a192:u0_a192`; el número sale de `ls -l`).
 **El pie sigue enseñando el id del update viejo**, así que con esta vía no vale como prueba de versión:
 se dice en el diario. Al terminar se devuelve `original.hbc`.
+
+Antes de apagar el emulador, `$A shell sync`. Sin eso el fichero puede quedar a 0 bytes y la app arranca
+con el bundle del APK sin avisar. Y antes de un `pm clear`, una copia: borra también la sesión anónima, y
+con ella las listas de ese emulador.
 
 `clearState` borra también ese bundle, y entonces el flujo prueba la versión que trae el APK. Para un
 flujo con `clearState`, se parte por ahí en tramos con un `launchApp` normal. Antes de cada tramo,
@@ -180,6 +184,12 @@ Se quita con las mismas órdenes y `-D` en vez de `-I`.
 ninguno de los dos se sabe qué lee. Lo que sí pasa por él es el ratón de la consola del emulador,
 `adb -s emulator-5554 emu event mouse <x> <y> 0 <1|0>` (1 pulsa, 0 suelta). Al terminar se apaga y se
 comprueba que `settings get secure enabled_accessibility_services` da `null`.
+
+Para ver escrito lo que lee, con `adb root` se añaden `pref_tts_overlay` a `true` y `pref_log_level` a
+`2` en `/data/user_de/0/com.google.android.marvin.talkback/shared_prefs/`, con TalkBack apagado y
+guardando antes una copia. Sale en un recuadro abajo, que se ve en la captura, y en `logcat` con la
+etiqueta `talkback`. La primera vez pide permiso para notificaciones y ese diálogo tapa la app: se cierra
+con `input tap`.
 
 ### Una foto en la galería
 

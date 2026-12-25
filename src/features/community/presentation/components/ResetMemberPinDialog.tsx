@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { Text, View } from 'react-native'
 
 import { useFailureMessage } from '@/shared/hooks/use-failure-message'
+import { useLargeText } from '@/shared/hooks/use-large-text'
 import { useSlowPending } from '@/shared/hooks/use-slow-pending'
 import { useSnackbar } from '@/shared/hooks/use-snackbar'
+import { useSyncStatus } from '@/shared/hooks/use-sync-status'
 import { copyToClipboard } from '@/shared/lib/share'
 import { Dialog } from '@/shared/ui/Dialog'
 import { tabularNums } from '@/theme'
@@ -12,6 +14,7 @@ import { tabularNums } from '@/theme'
 import type { CommunityMember } from '../../domain/community-repository'
 import { useResetMemberPin } from '../hooks/use-reset-member-pin'
 import { useIssuedPinStore } from '../stores/issued-pin-store'
+import { DialogProblem } from './DialogProblem'
 
 type ResetMemberPinDialogProps = {
   communityId: string
@@ -27,6 +30,8 @@ export function ResetMemberPinDialog({
   onDismiss,
 }: ResetMemberPinDialogProps) {
   const { t } = useTranslation()
+  const largeText = useLargeText()
+  const { online } = useSyncStatus()
   const showSnackbar = useSnackbar()
   const failureMessage = useFailureMessage()
   const resetPin = useResetMemberPin(communityId)
@@ -56,6 +61,7 @@ export function ResetMemberPinDialog({
 
     return (
       <Dialog
+        stacked={largeText}
         visible
         dismissable={false}
         title={t('members.tempPinTitle', { name: issued.name })}
@@ -93,6 +99,10 @@ export function ResetMemberPinDialog({
     if (resetPin.isPending) {
       return
     }
+    if (!online) {
+      setResetProblem(t('members.errors.offline'))
+      return
+    }
     setResetProblem(null)
     resetPin.mutate(
       { viewer, target },
@@ -116,6 +126,7 @@ export function ResetMemberPinDialog({
 
   return (
     <Dialog
+      stacked={largeText}
       visible
       dismissable={!resetPin.isPending}
       title={t('members.resetConfirmTitle', { name })}
@@ -131,14 +142,7 @@ export function ResetMemberPinDialog({
         <Text className="text-base text-content dark:text-content-dark">
           {t('members.resetConfirmBody', { name })}
         </Text>
-        {resetProblem ? (
-          <Text
-            accessibilityLiveRegion="polite"
-            className="text-base text-danger dark:text-danger-dark"
-          >
-            {resetProblem}
-          </Text>
-        ) : null}
+        <DialogProblem message={resetProblem} />
       </View>
     </Dialog>
   )

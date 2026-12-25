@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { type AccessibilityProps, Pressable, Text, View } from 'react-native'
 
-import { rowMinHeight } from '@/theme'
+import { rowMinHeight, tabularNums } from '@/theme'
 
 import { Icon, type IconName } from './Icon'
 
@@ -20,8 +20,10 @@ type ListRowProps = Pick<
   leading?: ReactNode
   media?: ReactNode
   trailing?: ReactNode
+  stacked?: boolean
+  subtitleSize?: 'sm' | 'base'
   height?: keyof typeof rowMinHeight
-  onPress: () => void
+  onPress?: () => void
   accessibilityLabel: string
 }
 
@@ -33,21 +35,16 @@ export function ListRow({
   leading,
   media,
   trailing,
+  stacked = false,
+  subtitleSize = 'sm',
   height = 'default',
   onPress,
   accessibilityLabel,
   accessibilityRole = 'button',
   ...accessibility
 }: ListRowProps) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole={accessibilityRole}
-      accessibilityLabel={accessibilityLabel}
-      {...accessibility}
-      style={{ minHeight: rowMinHeight[height] }}
-      className="flex-row items-center gap-3 border-b border-line px-4 py-1 active:opacity-70 dark:border-line-dark"
-    >
+  const content = (
+    <>
       {leading ? (
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           {leading}
@@ -55,28 +52,66 @@ export function ListRow({
       ) : null}
       {media}
 
-      <View className="flex-1">
-        <Text
-          className={`text-lg ${
-            struck
-              ? 'text-muted line-through dark:text-muted-dark'
-              : 'text-content dark:text-content-dark'
-          }`}
-        >
-          {title}
-        </Text>
-        {note ? (
-          <View className="flex-row items-center gap-1">
-            <Icon name={note.icon} color="textMuted" />
-            <Text className="flex-1 text-sm text-muted dark:text-muted-dark">{note.text}</Text>
-          </View>
-        ) : null}
-        {subtitle ? (
-          <Text className="text-sm text-muted dark:text-muted-dark">{subtitle}</Text>
-        ) : null}
+      <View className="flex-1 gap-1">
+        <View {...(onPress ? {} : { accessible: true, accessibilityLabel })}>
+          <Text
+            className={`text-lg ${
+              struck
+                ? 'text-muted line-through dark:text-muted-dark'
+                : 'text-content dark:text-content-dark'
+            }`}
+          >
+            {title}
+          </Text>
+          {note ? (
+            <View className="flex-row items-center gap-1">
+              <Icon name={note.icon} color="textMuted" />
+              <Text className="flex-1 text-sm text-muted dark:text-muted-dark">{note.text}</Text>
+            </View>
+          ) : null}
+          {subtitle ? (
+            <Text
+              style={tabularNums}
+              className={
+                subtitleSize === 'base'
+                  ? 'text-base text-content dark:text-content-dark'
+                  : 'text-sm text-muted dark:text-muted-dark'
+              }
+            >
+              {subtitle}
+            </Text>
+          ) : null}
+        </View>
+        {stacked ? trailing : null}
       </View>
 
-      {trailing}
+      {trailing && !stacked ? <View>{trailing}</View> : null}
+    </>
+  )
+
+  const style = { minHeight: rowMinHeight[height] }
+
+  if (!onPress) {
+    return (
+      <View
+        style={style}
+        className="flex-row items-center gap-3 border-b border-line px-4 py-1 dark:border-line-dark"
+      >
+        {content}
+      </View>
+    )
+  }
+
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole={accessibilityRole}
+      accessibilityLabel={accessibilityLabel}
+      {...accessibility}
+      style={style}
+      className="flex-row items-center gap-3 border-b border-line px-4 py-1 active:opacity-70 dark:border-line-dark"
+    >
+      {content}
     </Pressable>
   )
 }

@@ -603,6 +603,10 @@ El aviso de estado es la `StatusStrip`, y qué enseña lo decide `useConnectionS
 loadError })`, de `shared/hooks`. No pinta nada mientras haya conexión: un indicador verde
 permanente ocupa sitio y enseña a ignorar la zona donde luego sale lo importante.
 
+Una pantalla que lee varias consultas las junta con `useReads([...])` y pinta su cuerpo dentro de
+`ReadsGate`, que separa cargando, sin red sin caché, error y datos. La franja sale entonces de
+`useReadsConnection`. Ejemplo: `ExpensesScreen`.
+
 | Estado | Cuándo |
 | --- | --- |
 | `offline` | Sin red, al momento |
@@ -633,11 +637,11 @@ export interface PresenceRepository {
 El puerto habla de nombres, no de `presenceState()`. Los detalles de la API de Supabase (y sus
 tres trampas silenciosas) están en la skill `supabase-data`; aquí importa dónde vive el estado:
 
-**Ni Query ni Zustand: `useState` en el hook.** No es server state (no se lee, no se invalida,
-no se cachea, no sobrevive a la pantalla) ni client state compartido (solo lo usa quien lo
-mira). Es la tercera categoría, y forzar cualquiera de las dos herramientas solo añade
-ceremonia y estado global que limpiar. La regla que sigue en pie es no duplicar en un store
-nada que venga del servidor, y esto no viene de ninguna tabla.
+**En un store que escribe un solo hook.** `useViewers` abre el canal en la Lista y publica quién hay en
+`viewers-store.ts`; Miembros lo lee con `useOthersViewing`, sin abrir otro canal. Hasta el T-16.5 era
+un `useState`, porque solo lo usaba la Lista. El store guarda de qué lista es cada dato y se vacía al
+soltar el canal. No duplica nada del servidor: la presencia no sale de ninguna tabla. El estado de los
+canales va igual, en `items-channel-store`, `expenses-channel-store` y `members-channel-store`.
 
 **Canal aparte de `items`.** Dos canales son dos topics sobre el mismo websocket, no dos
 conexiones: no hay coste de red. Compartirlo sí costaría, atando el ciclo de vida de dos
@@ -1033,8 +1037,8 @@ SF Symbols en iOS, con los nombres de la tabla de `DESIGN.md`. Uno nuevo entra e
 con la del sistema, así que `Icon` divide por `fontScale` para quedarse en 24. `Icon` se esconde de
 TalkBack; el nombre lo pone `IconButton`, con `accessibilityLabel` obligatorio.
 
-Los glifos de texto (`✕`, `←`) que quedan en las pantallas sin rediseñar se van con el T-16.5 y el
-T-16.6. Mientras estén, su peso acompaña al del texto de al lado.
+Los glifos de texto (`✕`, `←`) solo quedan en recetas y menú, que están escondidas (ADR-0028). Mientras
+estén, su peso acompaña al del texto de al lado.
 
 ## Accesibilidad
 

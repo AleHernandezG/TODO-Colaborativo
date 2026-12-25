@@ -1,110 +1,60 @@
 import { useTranslation } from 'react-i18next'
-import { Pressable, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 
 import type { CommunityMember } from '@/features/community'
-import { minTouchTarget, tabularNums } from '@/theme'
+import { useLargeText } from '@/shared/hooks/use-large-text'
+import { Icon } from '@/shared/ui/Icon'
+import { ListRow } from '@/shared/ui/ListRow'
+import { tabularNums } from '@/theme'
 
 import { formatCents } from '../../domain/money'
 import type { Movement } from '../../domain/movements'
-import { timeOf } from '../../domain/movements'
-import { useMemberName, useMemberUsername } from '../hooks/use-member-name'
-import { MemberAvatar } from './MemberAvatar'
+import { useDateLabels } from '../hooks/use-date-labels'
+import { useMemberNames } from '../hooks/use-member-name'
 
-type Props = {
+type MovementRowProps = {
   movement: Movement
   members: CommunityMember[]
-  onOpen?: () => void
-  onDelete?: () => void
+  queued: boolean
+  onOpen: () => void
 }
 
-export function MovementRow({ movement, members, onOpen, onDelete }: Props) {
+export function MovementRow({ movement, members, queued, onOpen }: MovementRowProps) {
   const { t } = useTranslation()
-  const nameOf = useMemberName(members)
-  const usernameOf = useMemberUsername(members)
+  const largeText = useLargeText()
+  const { shortDate } = useDateLabels()
+  const { paidBy, settlementText } = useMemberNames(members)
 
-  const time = timeOf(movement.at)
-
-  if (movement.kind === 'settlement') {
-    const { settlement } = movement
-    const title = t('expenses.settlementDone', {
-      from: nameOf(settlement.fromMemberId),
-      to: nameOf(settlement.toMemberId),
-    })
-
-    return (
-      <View className="flex-row items-center gap-3 rounded-lg border border-line bg-surface p-3 dark:border-line-dark dark:bg-surface-dark">
-        <View className="h-9 w-9 items-center justify-center rounded-full bg-background dark:bg-background-dark">
-          <Text className="text-base">🤝</Text>
-        </View>
-
-        <View className="flex-1 gap-0.5">
-          <Text className="text-base font-semibold text-content dark:text-content-dark">
-            {title}
-          </Text>
-          <Text className="text-xs text-muted dark:text-muted-dark">
-            {t('expenses.settlementKind')}
-            {time ? ` · ${time}` : ''}
-          </Text>
-        </View>
-
-        <Text
-          style={tabularNums}
-          className="text-base font-bold text-success dark:text-success-dark"
-        >
-          {formatCents(settlement.amountCents)}
-        </Text>
-
-        {onDelete ? (
-          <Pressable
-            onPress={onDelete}
-            accessibilityRole="button"
-            accessibilityLabel={t('expenses.deleteSettlement')}
-            accessibilityHint={t('expenses.deleteExpenseHint')}
-            style={{ minWidth: minTouchTarget, minHeight: minTouchTarget }}
-            className="items-center justify-center rounded-md active:opacity-70"
-          >
-            <Text className="text-lg text-danger dark:text-danger-dark">✕</Text>
-          </Pressable>
-        ) : null}
-      </View>
-    )
-  }
-
-  const { expense } = movement
-  const payer = nameOf(expense.paidByMemberId)
-  const subtitle = `${t('expenses.paidBy', { name: payer })} · ${t('expenses.splitBetween', {
-    count: expense.shares.length,
-  })}${time ? ` · ${time}` : ''}`
+  const isExpense = movement.kind === 'expense'
+  const title = isExpense ? movement.expense.description : settlementText(movement.settlement)
+  const kind = isExpense ? paidBy(movement.expense.paidByMemberId) : t('expenses.settlementKind')
+  const { amountCents, currency } = isExpense ? movement.expense : movement.settlement
+  const amount = formatCents(amountCents, currency)
+  const subtitle = `${kind} · ${shortDate(movement.at)}`
+  const queuedText = queued ? t('expenses.queued') : null
 
   return (
-    <Pressable
-      onPress={onOpen}
-      disabled={!onOpen}
-      accessibilityRole="button"
-      accessibilityLabel={`${expense.description}, ${formatCents(expense.amountCents)}, ${subtitle}`}
-      accessibilityHint={onOpen ? t('expenses.openExpenseHint') : undefined}
-      style={{ minHeight: minTouchTarget }}
-      className="flex-row items-center gap-3 rounded-lg border border-line bg-surface p-3 dark:border-line-dark dark:bg-surface-dark active:opacity-70"
-    >
-      <MemberAvatar name={usernameOf(expense.paidByMemberId)} size="sm" />
-
-      <View className="flex-1 gap-0.5">
+    <ListRow
+      title={title}
+      note={queuedText ? { icon: 'hourglass', text: queuedText } : undefined}
+      subtitle={subtitle}
+      leading={
+        <View className="h-11 w-11 items-center justify-center rounded-sm border border-line bg-surface dark:border-line-dark dark:bg-surface-dark">
+          <Icon name={isExpense ? 'receipt' : 'settlement'} color="textMuted" />
+        </View>
+      }
+      stacked={largeText}
+      trailing={
         <Text
-          numberOfLines={1}
-          className="text-base font-semibold text-content dark:text-content-dark"
+          style={tabularNums}
+          className="text-lg font-semibold text-content dark:text-content-dark"
         >
-          {expense.description}
+          {amount}
         </Text>
-        <Text numberOfLines={1} className="text-xs text-muted dark:text-muted-dark">
-          {subtitle}
-        </Text>
-      </View>
-
-      <Text style={tabularNums} className="text-base font-bold text-content dark:text-content-dark">
-        {formatCents(expense.amountCents)}
-      </Text>
-
-      {onOpen ? <Text className="text-lg text-muted dark:text-muted-dark">›</Text> : null}
-    </Pressable>
+      }
+      onPress={onOpen}
+      accessibilityLabel={[title, amount, subtitle, queuedText].filter(Boolean).join(', ')}
+      accessibilityHint={t(isExpense ? 'expenses.openExpenseHint' : 'expenses.openSettlementHint')}
+    />
   )
 }

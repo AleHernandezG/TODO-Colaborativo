@@ -1,10 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 
 import { useAppForeground } from '@/shared/hooks/use-app-foreground'
 
 import { supabaseExpenseRepository } from '../../data/supabase-expense-repository'
-import type { ExpensesChannelStatus } from '../../domain/expense-repository'
+import { useExpensesChannelStatus, useExpensesChannelStore } from '../stores/expenses-channel-store'
 import { expensesKey } from './use-expenses'
 import { settlementsKey } from './use-settlements'
 
@@ -13,10 +13,11 @@ const subscribeSettleMs = 1500
 
 export function useExpensesRealtime(communityId: string) {
   const queryClient = useQueryClient()
-  const [status, setStatus] = useState<ExpensesChannelStatus>('connecting')
+  const status = useExpensesChannelStatus(communityId)
   const scheduleRefresh = useRef<(delay: number) => void>(() => {})
 
   useEffect(() => {
+    const { setStatus, clear } = useExpensesChannelStore.getState()
     let timer: ReturnType<typeof setTimeout> | undefined
     let stopped = false
 
@@ -48,7 +49,7 @@ export function useExpensesRealtime(communityId: string) {
         if (stopped) {
           return
         }
-        setStatus(next)
+        setStatus(communityId, next)
         if (next === 'connected') {
           schedule(subscribeSettleMs)
         }
@@ -60,6 +61,7 @@ export function useExpensesRealtime(communityId: string) {
       clearTimeout(timer)
       scheduleRefresh.current = () => {}
       unsubscribe()
+      clear()
     }
   }, [communityId, queryClient])
 

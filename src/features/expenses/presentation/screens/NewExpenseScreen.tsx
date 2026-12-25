@@ -1,21 +1,32 @@
 import { Redirect } from 'expo-router'
-import { useState } from 'react'
+import { type ReactNode, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, ScrollView, Text, View } from 'react-native'
+import { ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import type { CommunityMember } from '@/features/community'
 import { useActiveCommunityStore, useCommunityMembers } from '@/features/community'
+import { useReads } from '@/shared/hooks/use-reads'
+import { useReadsConnection } from '@/shared/hooks/use-reads-connection'
+import { useSnackbar } from '@/shared/hooks/use-snackbar'
+import { useSyncStatus } from '@/shared/hooks/use-sync-status'
+import { ActionBar } from '@/shared/ui/ActionBar'
 import { Button } from '@/shared/ui/Button'
-import { Checkbox } from '@/shared/ui/Checkbox'
+import { CheckboxMark } from '@/shared/ui/Checkbox'
 import { Input } from '@/shared/ui/Input'
-import { minTouchTarget, tabularNums } from '@/theme'
+import { ListRow } from '@/shared/ui/ListRow'
+import { ReadsError, ReadsGate } from '@/shared/ui/ReadsGate'
+import { ScreenHeader } from '@/shared/ui/ScreenHeader'
+import { SelectField } from '@/shared/ui/SelectField'
+import { StatusStrip } from '@/shared/ui/StatusStrip'
+import { tabularNums } from '@/theme'
 
 import { formatCents, parseCurrencyToCents, splitEvenly } from '../../domain/money'
-import { ExpensesHeader } from '../components/ExpensesHeader'
-import { MemberAvatar } from '../components/MemberAvatar'
+import { PayerDialog } from '../components/PayerDialog'
 import { useCreateExpense } from '../hooks/use-create-expense'
 import { useGoBack } from '../hooks/use-go-back'
+import { useMemberNames } from '../hooks/use-member-name'
+import { useExpensesChannelStatus } from '../stores/expenses-channel-store'
 
 export function NewExpenseScreen() {
   const membership = useActiveCommunityStore((state) => state.membership)
@@ -24,210 +35,232 @@ export function NewExpenseScreen() {
     return <Redirect href="/" />
   }
 
-  return <NewExpenseForm communityId={membership.community.id} />
+  return <NewExpense key={membership.community.id} communityId={membership.community.id} />
 }
 
-function NewExpenseForm({ communityId }: { communityId: string }) {
+function NewExpense({ communityId }: { communityId: string }) {
   const { t } = useTranslation()
   const goBack = useGoBack('/expenses')
-
-  const { data: members = [] } = useCommunityMembers(communityId)
-  const { mutate: createExpense } = useCreateExpense(communityId)
-
-  const [description, setDescription] = useState('')
-  const [amountText, setAmountText] = useState('')
-  const [paidByMemberId, setPaidByMemberId] = useState<string | null>(null)
-  const [unselectedIds, setUnselectedIds] = useState<string[]>([])
-  const [descriptionError, setDescriptionError] = useState<string | null>(null)
-  const [amountError, setAmountError] = useState<string | null>(null)
-
-  const payerId = paidByMemberId ?? members.find((m) => m.isSelf)?.id ?? members[0]?.id ?? ''
-  const selectedIds = members.map((m) => m.id).filter((id) => !unselectedIds.includes(id))
-
-  const parsedCents = parseCurrencyToCents(amountText)
-  const shares = parsedCents ? splitEvenly(parsedCents, selectedIds) : {}
-  const perPerson = selectedIds.length > 0 ? shares[selectedIds[0]] : undefined
-
-  const toggleMember = (memberId: string) => {
-    setUnselectedIds((current) =>
-      current.includes(memberId) ? current.filter((id) => id !== memberId) : [...current, memberId],
-    )
-  }
-
-  const save = () => {
-    setDescriptionError(null)
-    setAmountError(null)
-
-    const trimmed = description.trim()
-    if (!trimmed) {
-      setDescriptionError(t('expenses.errors.descriptionRequired'))
-      return
-    }
-
-    if (!parsedCents) {
-      setAmountError(t('expenses.errors.invalidAmount'))
-      return
-    }
-
-    if (selectedIds.length === 0) {
-      setAmountError(t('expenses.errors.noParticipants'))
-      return
-    }
-
-    createExpense({
-      itemId: null,
-      paidByMemberId: payerId,
-      amountCents: parsedCents,
-      description: trimmed,
-      shares: Object.entries(shares).map(([memberId, shareCents]) => ({ memberId, shareCents })),
-    })
-
-    goBack()
-  }
+  const membersQuery = useCommunityMembers(communityId, { includeArchived: true })
+  const reads = useReads([membersQuery])
+  const connection = useReadsConnection(useExpensesChannelStatus(communityId), reads)
+  const members = useMemo(
+    () => (membersQuery.data ?? []).filter((member) => !member.removedAt),
+    [membersQuery.data],
+  )
 
   return (
     <SafeAreaView className="flex-1 bg-background dark:bg-background-dark">
-      <ExpensesHeader
-        title={t('expenses.newExpenseTitle')}
+      <ScreenHeader
+        title={t('expenses.newExpense')}
         backLabel={t('expenses.back')}
         onBack={goBack}
       />
-
-      <ScrollView
-        contentContainerStyle={{ padding: 16, paddingBottom: 24, gap: 20 }}
-        keyboardShouldPersistTaps="handled"
+      <StatusStrip status={connection.status} code={connection.code} />
+      <ReadsGate
+        reads={reads}
+        loading={t('expenses.loadingMembers')}
+        failed={t('expenses.membersError')}
+        offline={t('expenses.noCachedMembers')}
       >
-        <Input
-          label={t('expenses.descriptionLabel')}
-          placeholder={t('expenses.descriptionPlaceholder')}
-          value={description}
-          onChangeText={setDescription}
-          error={descriptionError}
-          autoFocus
-        />
-
-        <Input
-          label={t('expenses.amountLabel')}
-          placeholder="0,00 €"
-          value={amountText}
-          onChangeText={setAmountText}
-          error={amountError}
-          keyboardType="numeric"
-        />
-
-        <View className="gap-3">
-          <Text className="text-base font-medium text-content dark:text-content-dark">
-            {t('expenses.whoPaidLabel')}
-          </Text>
-          <View className="flex-row flex-wrap gap-2">
-            {members.map((member) => (
-              <PayerChip
-                key={member.id}
-                member={member}
-                selected={member.id === payerId}
-                onPress={() => setPaidByMemberId(member.id)}
+        <NewExpenseForm
+          communityId={communityId}
+          members={members}
+          notice={
+            connection.staleError ? (
+              <ReadsError
+                error={connection.staleError}
+                message={t('expenses.membersError')}
+                reads={reads}
               />
-            ))}
-          </View>
-        </View>
-
-        <View className="gap-3">
-          <Text className="text-base font-medium text-content dark:text-content-dark">
-            {t('expenses.splitAmongLabel')}
-          </Text>
-
-          <View className="gap-1 rounded-lg border border-line bg-surface p-2 dark:border-line-dark dark:bg-surface-dark">
-            {members.map((member) => {
-              const checked = selectedIds.includes(member.id)
-              const share = shares[member.id]
-              return (
-                <Pressable
-                  key={member.id}
-                  onPress={() => toggleMember(member.id)}
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked }}
-                  accessibilityLabel={member.isSelf ? t('expenses.you') : member.username}
-                  style={{ minHeight: minTouchTarget }}
-                  className="flex-row items-center gap-3 rounded-md px-1 active:opacity-70"
-                >
-                  <Checkbox
-                    checked={checked}
-                    onToggle={() => toggleMember(member.id)}
-                    accessibilityLabel={member.username}
-                  />
-                  <MemberAvatar name={member.username} size="sm" highlighted={member.isSelf} />
-                  <Text
-                    numberOfLines={1}
-                    className="flex-1 text-base text-content dark:text-content-dark"
-                  >
-                    {member.isSelf ? t('expenses.you') : member.username}
-                  </Text>
-                  {checked && share ? (
-                    <Text
-                      style={tabularNums}
-                      className="text-base font-semibold text-content dark:text-content-dark"
-                    >
-                      {formatCents(share)}
-                    </Text>
-                  ) : null}
-                </Pressable>
-              )
-            })}
-          </View>
-
-          {perPerson ? (
-            <Text
-              accessibilityLiveRegion="polite"
-              className="text-sm text-muted dark:text-muted-dark"
-            >
-              {t('expenses.perPerson', { amount: formatCents(perPerson) })}
-            </Text>
-          ) : null}
-        </View>
-      </ScrollView>
-
-      <View className="gap-2 border-t border-line px-4 py-3 dark:border-line-dark">
-        <Button label={t('expenses.saveExpense')} onPress={save} />
-        <Button label={t('common.cancel')} onPress={goBack} variant="secondary" size="sm" />
-      </View>
+            ) : null
+          }
+          onSaved={goBack}
+        />
+      </ReadsGate>
     </SafeAreaView>
   )
 }
 
-function PayerChip({
-  member,
-  selected,
-  onPress,
-}: {
-  member: CommunityMember
-  selected: boolean
-  onPress: () => void
-}) {
+type NewExpenseFormProps = {
+  communityId: string
+  members: CommunityMember[]
+  notice: ReactNode
+  onSaved: () => void
+}
+
+type FormErrors = { amount?: string; description?: string; split?: string }
+
+function NewExpenseForm({ communityId, members, notice, onSaved }: NewExpenseFormProps) {
   const { t } = useTranslation()
+  const { online } = useSyncStatus()
+  const showSnackbar = useSnackbar()
+  const { mutate: createExpense } = useCreateExpense(communityId)
+  const { labelOf, noteOf } = useMemberNames(members)
+
+  const [amountText, setAmountText] = useState('')
+  const [description, setDescription] = useState('')
+  const [chosenPayerId, setChosenPayerId] = useState<string | null>(null)
+  const [excludedIds, setExcludedIds] = useState<string[]>([])
+  const [choosingPayer, setChoosingPayer] = useState(false)
+  const [errors, setErrors] = useState<FormErrors>({})
+  const [saved, setSaved] = useState(false)
+
+  const payer =
+    members.find((member) => member.id === chosenPayerId) ??
+    members.find((member) => member.isSelf) ??
+    members[0]
+  const participantIds = members
+    .map((member) => member.id)
+    .filter((id) => !excludedIds.includes(id))
+  const amountCents = parseCurrencyToCents(amountText)
+  const shares = amountCents ? splitEvenly(amountCents, participantIds) : {}
+
+  const toggle = (memberId: string) => {
+    setErrors((current) => ({ ...current, split: undefined }))
+    setExcludedIds((current) =>
+      current.includes(memberId) ? current.filter((id) => id !== memberId) : [...current, memberId],
+    )
+  }
+
+  const splitError = () => {
+    if (participantIds.length === 0) {
+      return t('expenses.errors.noParticipants')
+    }
+    return Object.values(shares).some((shareCents) => shareCents === 0)
+      ? t('expenses.errors.shareTooSmall')
+      : undefined
+  }
+
+  const save = () => {
+    const trimmed = description.trim()
+    const found: FormErrors = {
+      amount: amountCents ? undefined : t('expenses.errors.invalidAmount'),
+      description: trimmed ? undefined : t('expenses.errors.descriptionRequired'),
+      split: splitError(),
+    }
+    setErrors(found)
+
+    if (!amountCents || !payer || Object.values(found).some(Boolean)) {
+      return
+    }
+
+    setSaved(true)
+    createExpense({
+      itemId: null,
+      paidByMemberId: payer.id,
+      amountCents,
+      description: trimmed,
+      shares: Object.entries(shares).map(([memberId, shareCents]) => ({ memberId, shareCents })),
+    })
+    if (!online) {
+      showSnackbar(t('expenses.expenseQueued', { description: trimmed }))
+    }
+    onSaved()
+  }
 
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
-      accessibilityLabel={member.isSelf ? t('expenses.you') : member.username}
-      style={{ minHeight: minTouchTarget }}
-      className={`flex-row items-center justify-center rounded-full border px-4 active:opacity-70 ${
-        selected
-          ? 'border-primary bg-primary dark:border-primary-dark dark:bg-primary-dark'
-          : 'border-line-strong bg-surface dark:border-line-strong-dark dark:bg-surface-dark'
-      }`}
+    <View
+      importantForAccessibility={choosingPayer ? 'no-hide-descendants' : 'auto'}
+      className="flex-1"
     >
-      <Text
-        className={`text-base font-semibold ${
-          selected
-            ? 'text-on-primary dark:text-on-primary-dark'
-            : 'text-content dark:text-content-dark'
-        }`}
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="pb-6"
+        keyboardShouldPersistTaps="handled"
       >
-        {selected ? '✓ ' : ''}
-        {member.isSelf ? t('expenses.you') : member.username}
-      </Text>
-    </Pressable>
+        {notice}
+        <View className="gap-4 p-4">
+          <Input
+            label={t('expenses.amountLabel')}
+            value={amountText}
+            onChangeText={(text) => {
+              setAmountText(text)
+              setErrors((current) => ({ ...current, amount: undefined, split: undefined }))
+            }}
+            error={errors.amount}
+            keyboardType="decimal-pad"
+            size="lg"
+            suffix="€"
+          />
+          <Input
+            label={t('expenses.descriptionLabel')}
+            placeholder={t('expenses.descriptionPlaceholder')}
+            value={description}
+            onChangeText={(text) => {
+              setDescription(text)
+              setErrors((current) => ({ ...current, description: undefined }))
+            }}
+            error={errors.description}
+          />
+          {payer ? (
+            <SelectField
+              label={t('expenses.payerLabel')}
+              value={labelOf(payer.id)}
+              onPress={() => setChoosingPayer(true)}
+              accessibilityLabel={t('expenses.payerValue', { name: labelOf(payer.id) })}
+              accessibilityHint={t('expenses.payerHint')}
+            />
+          ) : null}
+          <Text
+            accessibilityRole="header"
+            className="text-base font-semibold text-content dark:text-content-dark"
+          >
+            {t('expenses.splitLabel')}
+          </Text>
+          {errors.split ? (
+            <Text
+              accessibilityLiveRegion="polite"
+              className="text-sm text-danger dark:text-danger-dark"
+            >
+              {errors.split}
+            </Text>
+          ) : null}
+        </View>
+
+        {members.map(({ id }) => {
+          const checked = !excludedIds.includes(id)
+          const share = checked && amountCents ? formatCents(shares[id] ?? 0) : null
+          const spokenShare = checked ? share : t('expenses.shareNone')
+          return (
+            <ListRow
+              key={id}
+              title={labelOf(id)}
+              subtitle={noteOf(id)}
+              leading={<CheckboxMark checked={checked} />}
+              trailing={
+                <Text
+                  style={tabularNums}
+                  className={`text-base ${
+                    share
+                      ? 'text-content dark:text-content-dark'
+                      : 'text-muted dark:text-muted-dark'
+                  }`}
+                >
+                  {share ?? '—'}
+                </Text>
+              }
+              onPress={() => toggle(id)}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked }}
+              accessibilityLabel={[labelOf(id), noteOf(id), spokenShare].filter(Boolean).join(', ')}
+            />
+          )
+        })}
+      </ScrollView>
+
+      <ActionBar>
+        <Button label={t('expenses.saveExpense')} onPress={save} disabled={saved} />
+      </ActionBar>
+
+      {choosingPayer && payer ? (
+        <PayerDialog
+          members={members}
+          payerId={payer.id}
+          onSelect={setChosenPayerId}
+          onDismiss={() => setChoosingPayer(false)}
+        />
+      ) : null}
+    </View>
   )
 }

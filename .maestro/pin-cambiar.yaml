@@ -60,7 +60,7 @@ tags:
 - extendedWaitUntil:
     visible: 'PIN cambiado'
     timeout: 20000
-- assertVisible: 'Miembros de la lista'
+- assertVisible: 'Miembros'
 
 - launchApp:
     clearState: true
@@ -120,8 +120,9 @@ tags:
     timeout: 20000
 - tapOn: 'Miembros y código de invitación'
 - extendedWaitUntil:
-    visible: 'Restablecer el PIN de Bea'
+    visible: 'Opciones de Bea'
     timeout: 15000
+- tapOn: 'Opciones de Bea'
 - tapOn: 'Restablecer el PIN de Bea'
 - tapOn: 'Restablecer'
 - extendedWaitUntil:
@@ -135,7 +136,9 @@ tags:
 - assertVisible:
     id: 'temp-pin'
 - tapOn: 'Hecho'
-- assertNotVisible: 'Restablecer el PIN de Bea'
+- assertNotVisible:
+    id: 'temp-pin'
+- assertVisible: 'Opciones de Bea'
 
 - launchApp:
     clearState: true

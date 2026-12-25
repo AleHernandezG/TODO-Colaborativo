@@ -1,10 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 
 import { useAppForeground } from '@/shared/hooks/use-app-foreground'
 
 import { supabaseCommunityRepository } from '../../data/supabase-community-repository'
-import type { MembersChannelStatus } from '../../domain/community-repository'
+import { useMembersChannelStatus, useMembersChannelStore } from '../stores/members-channel-store'
 import { allCommunityMembersKey } from './use-community-members'
 
 const eventCoalesceMs = 300
@@ -12,10 +12,7 @@ const subscribeSettleMs = 1500
 
 export function useMembersRealtime(communityId: string | null | undefined) {
   const queryClient = useQueryClient()
-  const [reported, setReported] = useState<{
-    communityId: string
-    status: MembersChannelStatus
-  } | null>(null)
+  const status = useMembersChannelStatus(communityId)
   const scheduleRefresh = useRef<(delay: number) => void>(() => {})
 
   useEffect(() => {
@@ -23,6 +20,7 @@ export function useMembersRealtime(communityId: string | null | undefined) {
       return
     }
 
+    const { setStatus, clear } = useMembersChannelStore.getState()
     const key = allCommunityMembersKey(communityId)
     let timer: ReturnType<typeof setTimeout> | undefined
     let stopped = false
@@ -54,7 +52,7 @@ export function useMembersRealtime(communityId: string | null | undefined) {
         if (stopped) {
           return
         }
-        setReported({ communityId, status: next })
+        setStatus(communityId, next)
         if (next === 'connected') {
           schedule(subscribeSettleMs)
         }
@@ -66,10 +64,11 @@ export function useMembersRealtime(communityId: string | null | undefined) {
       clearTimeout(timer)
       scheduleRefresh.current = () => {}
       unsubscribe()
+      clear()
     }
   }, [communityId, queryClient])
 
   useAppForeground(useCallback(() => scheduleRefresh.current(eventCoalesceMs), []))
 
-  return reported && reported.communityId === communityId ? reported.status : 'connecting'
+  return status
 }

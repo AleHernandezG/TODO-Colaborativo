@@ -18,7 +18,14 @@ type InputProps = {
   onSubmitEditing?: () => void
   testID?: string
   secureTextEntry?: boolean
-  keyboardType?: 'default' | 'numeric' | 'email-address' | 'number-pad'
+  keyboardType?: 'default' | 'numeric' | 'email-address' | 'number-pad' | 'decimal-pad'
+  size?: 'md' | 'lg'
+  suffix?: string
+}
+
+const textSize = {
+  md: 'text-lg',
+  lg: 'text-3xl',
 }
 
 export function Input({
@@ -38,6 +45,8 @@ export function Input({
   testID,
   secureTextEntry = false,
   keyboardType = 'default',
+  size = 'md',
+  suffix,
 }: InputProps) {
   const palette = usePalette()
 
@@ -47,29 +56,42 @@ export function Input({
         <Text className="text-base font-medium text-content dark:text-content-dark">{label}</Text>
       )}
 
-      <TextInput
-        testID={testID}
-        value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
-        placeholderTextColor={palette.textMuted}
-        autoCapitalize={autoCapitalize}
-        autoCorrect={autoCorrect}
-        maxLength={maxLength}
-        autoFocus={autoFocus}
-        returnKeyType={returnKeyType}
-        onSubmitEditing={onSubmitEditing}
-        secureTextEntry={secureTextEntry}
-        keyboardType={keyboardType}
-        accessibilityLabel={label}
-        accessibilityHint={error ?? help}
-        style={{ minHeight: minTouchTarget, color: palette.text }}
-        className={`rounded-md border bg-surface px-4 py-3 text-lg dark:bg-surface-dark ${
+      <View
+        className={`flex-row items-center rounded-md border bg-surface dark:bg-surface-dark ${
           error
             ? 'border-danger dark:border-danger-dark'
             : 'border-line-strong dark:border-line-strong-dark'
         }`}
-      />
+      >
+        <TextInput
+          testID={testID}
+          value={value}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          placeholderTextColor={palette.textMuted}
+          autoCapitalize={autoCapitalize}
+          autoCorrect={autoCorrect}
+          maxLength={maxLength}
+          autoFocus={autoFocus}
+          returnKeyType={returnKeyType}
+          onSubmitEditing={onSubmitEditing}
+          secureTextEntry={secureTextEntry}
+          keyboardType={keyboardType}
+          accessibilityLabel={label}
+          accessibilityHint={error ?? help}
+          style={{ minHeight: minTouchTarget, color: palette.text }}
+          className={`flex-1 px-4 py-3 ${textSize[size]}`}
+        />
+        {suffix ? (
+          <Text
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+            className={`pr-4 text-muted dark:text-muted-dark ${textSize[size]}`}
+          >
+            {suffix}
+          </Text>
+        ) : null}
+      </View>
 
       {error ? (
         <Text

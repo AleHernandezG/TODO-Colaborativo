@@ -1,41 +1,5 @@
 [
   {
-    "file": "src/features/community/presentation/screens/MembersScreen.tsx",
-    "rule": "numeric-style",
-    "lines": 1,
-    "reason": "contentContainerStyle con padding 16 de antes del T-16. Lo quita el T-16.5 al rehacer Miembros"
-  },
-  {
-    "file": "src/features/community/presentation/screens/MembersScreen.tsx",
-    "rule": "unknown-color-class",
-    "lines": 4,
-    "reason": "Insignias de admin y de invitado con accent y amber, que no existen en los tokens: NativeWind las ignora. T-16.5"
-  },
-  {
-    "file": "src/features/expenses/presentation/screens/ExpenseDetailScreen.tsx",
-    "rule": "numeric-style",
-    "lines": 1,
-    "reason": "contentContainerStyle con padding 16 y paddingBottom 24 de antes del T-16. T-16.5"
-  },
-  {
-    "file": "src/features/expenses/presentation/screens/ExpensesScreen.tsx",
-    "rule": "numeric-style",
-    "lines": 1,
-    "reason": "contentContainerStyle con padding 16 y paddingBottom 24 de antes del T-16. T-16.5"
-  },
-  {
-    "file": "src/features/expenses/presentation/screens/MovementsScreen.tsx",
-    "rule": "numeric-style",
-    "lines": 1,
-    "reason": "contentContainerStyle con padding 16 y paddingBottom 24 de antes del T-16. T-16.5"
-  },
-  {
-    "file": "src/features/expenses/presentation/screens/NewExpenseScreen.tsx",
-    "rule": "numeric-style",
-    "lines": 1,
-    "reason": "contentContainerStyle con padding 16 y paddingBottom 24 de antes del T-16. T-16.5"
-  },
-  {
     "file": "src/features/meal-planner/presentation/components/AssignMealModal.tsx",
     "rule": "raw-color",
     "lines": 2,

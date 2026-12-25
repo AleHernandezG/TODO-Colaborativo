@@ -1,15 +1,19 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect } from 'react'
 
 import { supabasePresenceRepository } from '../../data/supabase-presence-repository'
-import { othersViewing } from '../../domain/viewers'
+import { useOthersViewing, useViewersStore } from '../stores/viewers-store'
 
 export function useViewers(communityId: string, username: string) {
-  const [present, setPresent] = useState<string[]>([])
-
   useEffect(() => {
-    setPresent([])
-    return supabasePresenceRepository.watch({ communityId, username }, setPresent)
+    const { setPresent, clear } = useViewersStore.getState()
+    const stopWatching = supabasePresenceRepository.watch({ communityId, username }, (present) =>
+      setPresent(communityId, present),
+    )
+    return () => {
+      stopWatching()
+      clear()
+    }
   }, [communityId, username])
 
-  return useMemo(() => othersViewing(present, username), [present, username])
+  return useOthersViewing(communityId, username)
 }

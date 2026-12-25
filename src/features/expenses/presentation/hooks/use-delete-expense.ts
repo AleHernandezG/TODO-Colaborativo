@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useErrorSnackbar } from '@/shared/hooks/use-error-snackbar'
 import { useSnackbar } from '@/shared/hooks/use-snackbar'
+import { useSyncStatus } from '@/shared/hooks/use-sync-status'
 
 import type { Expense } from '../../domain/expense'
 import type { DeleteExpenseVariables } from '../mutations/expense-mutations'
@@ -15,6 +16,7 @@ export function useDeleteExpense(communityId: string) {
   const queryClient = useQueryClient()
   const showSnackbar = useSnackbar()
   const showError = useErrorSnackbar()
+  const { online } = useSyncStatus()
   const { t } = useTranslation()
 
   const mutation = useMutation<void, Error, DeleteExpenseVariables>({
@@ -50,7 +52,8 @@ export function useDeleteExpense(communityId: string) {
         remove({ communityId, expenseId: expense.id })
       }, deleteUndoWindowMs)
 
-      showSnackbar(t('expenses.deleted', { description: expense.description }), {
+      const text = online ? 'expenses.deleted' : 'expenses.deleteQueued'
+      showSnackbar(t(text, { description: expense.description }), {
         label: t('common.undo'),
         onPress: () => {
           undone = true
@@ -59,6 +62,6 @@ export function useDeleteExpense(communityId: string) {
         },
       })
     },
-    [remove, showSnackbar, t, communityId],
+    [remove, showSnackbar, t, communityId, online],
   )
 }

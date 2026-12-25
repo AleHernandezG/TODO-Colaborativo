@@ -4,6 +4,7 @@ import { Dialog as PaperDialog, Portal } from 'react-native-paper'
 
 import { radius, usePalette } from '@/theme'
 
+import { useDialogMaxHeight } from '../hooks/use-dialog-max-height'
 import { Button } from './Button'
 
 type PickerDialogProps = {
@@ -11,6 +12,7 @@ type PickerDialogProps = {
   title: string
   onDismiss: () => void
   closeLabel: string
+  closeDisabled?: boolean
   children: ReactNode
 }
 
@@ -19,20 +21,25 @@ export function PickerDialog({
   title,
   onDismiss,
   closeLabel,
+  closeDisabled = false,
   children,
 }: PickerDialogProps) {
   const palette = usePalette()
+  const maxHeight = useDialogMaxHeight()
 
   return (
     <Portal>
       <PaperDialog
         visible={visible}
         onDismiss={onDismiss}
-        style={{ backgroundColor: palette.surface, borderRadius: radius.lg }}
+        dismissable={!closeDisabled}
+        style={{ backgroundColor: palette.surface, borderRadius: radius.lg, maxHeight }}
       >
         <PaperDialog.Title style={{ color: palette.text }}>{title}</PaperDialog.Title>
 
-        <PaperDialog.ScrollArea style={{ paddingHorizontal: 0, borderColor: palette.border }}>
+        <PaperDialog.ScrollArea
+          style={{ paddingHorizontal: 0, marginBottom: 0, borderColor: palette.border }}
+        >
           <ScrollView
             contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 12 }}
             keyboardShouldPersistTaps="handled"
@@ -42,7 +49,13 @@ export function PickerDialog({
         </PaperDialog.ScrollArea>
 
         <PaperDialog.Actions style={{ paddingHorizontal: 20, paddingVertical: 16 }}>
-          <Button label={closeLabel} onPress={onDismiss} variant="secondary" size="sm" />
+          <Button
+            label={closeLabel}
+            onPress={onDismiss}
+            disabled={closeDisabled}
+            variant="text"
+            size="sm"
+          />
         </PaperDialog.Actions>
       </PaperDialog>
     </Portal>

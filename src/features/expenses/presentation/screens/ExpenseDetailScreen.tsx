@@ -1,23 +1,34 @@
-import { Redirect, useLocalSearchParams } from 'expo-router'
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native'
+import { ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import type { CommunityMember } from '@/features/community'
 import { useActiveCommunityStore, useCommunityMembers } from '@/features/community'
 import { useSessionStore } from '@/features/session'
+import { useReads } from '@/shared/hooks/use-reads'
+import { useReadsConnection } from '@/shared/hooks/use-reads-connection'
+import { ActionBar } from '@/shared/ui/ActionBar'
 import { Button } from '@/shared/ui/Button'
+import { EmptyState } from '@/shared/ui/EmptyState'
+import { Icon } from '@/shared/ui/Icon'
+import { ListRow } from '@/shared/ui/ListRow'
+import { ReadsError, ReadsGate } from '@/shared/ui/ReadsGate'
+import { ScreenHeader } from '@/shared/ui/ScreenHeader'
+import { StatusStrip } from '@/shared/ui/StatusStrip'
 import { tabularNums } from '@/theme'
 
+import type { Expense } from '../../domain/expense'
 import { formatCents } from '../../domain/money'
-import { dayOf, timeOf } from '../../domain/movements'
 import { isOwnExpense } from '../../domain/ownership'
-import { ExpensesHeader } from '../components/ExpensesHeader'
-import { MemberAvatar } from '../components/MemberAvatar'
-import { useDayLabel } from '../hooks/use-day-label'
+import { useDateLabels } from '../hooks/use-date-labels'
 import { useDeleteExpense } from '../hooks/use-delete-expense'
 import { useExpenses } from '../hooks/use-expenses'
 import { useGoBack } from '../hooks/use-go-back'
-import { useMemberName, useMemberUsername } from '../hooks/use-member-name'
+import { useMemberNames } from '../hooks/use-member-name'
+import { useQueuedExpenseIds } from '../hooks/use-queued-expense-ids'
+import { useExpensesChannelStatus } from '../stores/expenses-channel-store'
 
 export function ExpenseDetailScreen() {
   const membership = useActiveCommunityStore((state) => state.membership)
@@ -27,162 +38,170 @@ export function ExpenseDetailScreen() {
     return <Redirect href="/" />
   }
 
-  return <ExpenseDetail communityId={membership.community.id} expenseId={id} />
+  return (
+    <ExpenseDetail
+      key={membership.community.id}
+      communityId={membership.community.id}
+      expenseId={id}
+    />
+  )
 }
 
 function ExpenseDetail({ communityId, expenseId }: { communityId: string; expenseId: string }) {
   const { t } = useTranslation()
+  const router = useRouter()
   const goBack = useGoBack('/expenses')
-
-  const { data: members = [] } = useCommunityMembers(communityId, { includeArchived: true })
-  const { data: expenses = [], isLoading } = useExpenses(communityId)
+  const membersQuery = useCommunityMembers(communityId, { includeArchived: true })
+  const expensesQuery = useExpenses(communityId)
+  const reads = useReads([expensesQuery, membersQuery])
+  const connection = useReadsConnection(useExpensesChannelStatus(communityId), reads)
+  const queuedIds = useQueuedExpenseIds(communityId)
   const authUserId = useSessionStore((state) => state.session?.userId ?? null)
   const removeExpense = useDeleteExpense(communityId)
+  const [justDeleted, setJustDeleted] = useState<Expense | null>(null)
 
-  const nameOf = useMemberName(members)
-  const usernameOf = useMemberUsername(members)
-  const dayLabel = useDayLabel()
-
-  const expense = expenses.find((candidate) => candidate.id === expenseId)
-
-  const header = (
-    <ExpensesHeader
-      title={t('expenses.detailTitle')}
-      backLabel={t('expenses.back')}
-      onBack={goBack}
-    />
-  )
-
-  if (isLoading) {
-    return (
-      <SafeAreaView className="flex-1 bg-background dark:bg-background-dark">
-        {header}
-        <View
-          accessible
-          accessibilityLabel={t('expenses.loading')}
-          className="flex-1 items-center justify-center"
-        >
-          <ActivityIndicator size="large" />
-        </View>
-      </SafeAreaView>
-    )
-  }
-
-  if (!expense) {
-    return (
-      <SafeAreaView className="flex-1 bg-background dark:bg-background-dark">
-        {header}
-        <View className="flex-1 items-center justify-center gap-4 p-6">
-          <Text className="text-5xl">🧾</Text>
-          <Text className="text-center text-base text-muted dark:text-muted-dark">
-            {t('expenses.expenseNotFound')}
-          </Text>
-          <Button
-            label={t('expenses.back')}
-            onPress={goBack}
-            variant="secondary"
-            fullWidth={false}
-          />
-        </View>
-      </SafeAreaView>
-    )
-  }
-
-  const mine = isOwnExpense(expense, authUserId)
-  const time = timeOf(expense.createdAt)
-  const date = `${dayLabel(dayOf(expense.createdAt))}${time ? ` · ${time}` : ''}`
+  const expense = expensesQuery.data?.find((candidate) => candidate.id === expenseId) ?? justDeleted
+  const ready = reads.phase === 'ready'
 
   return (
     <SafeAreaView className="flex-1 bg-background dark:bg-background-dark">
-      {header}
+      <ScreenHeader
+        title={t('expenses.detailTitle')}
+        backLabel={t('expenses.back')}
+        onBack={goBack}
+      />
+      <StatusStrip status={connection.status} code={connection.code} />
 
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24, gap: 16 }}>
-        <View className="gap-2 rounded-lg border border-line bg-surface p-5 dark:border-line-dark dark:bg-surface-dark">
-          <Text
-            accessibilityRole="header"
-            className="text-xl font-semibold text-content dark:text-content-dark"
-          >
-            {expense.description}
-          </Text>
-          <Text
-            style={tabularNums}
-            className="text-4xl font-bold text-content dark:text-content-dark"
-          >
-            {formatCents(expense.amountCents, expense.currency)}
-          </Text>
-        </View>
+      <ScrollView className="flex-1" contentContainerClassName="grow pb-6">
+        <ReadsGate
+          reads={reads}
+          loading={t('expenses.loadingExpense')}
+          failed={t('expenses.expenseError')}
+          offline={t('expenses.noCachedExpenses')}
+        >
+          {connection.staleError ? (
+            <ReadsError
+              error={connection.staleError}
+              message={t('expenses.expenseError')}
+              reads={reads}
+            />
+          ) : null}
+          {expense ? (
+            <ExpenseBody
+              expense={expense}
+              members={membersQuery.data ?? []}
+              queued={queuedIds.has(expense.id)}
+              own={isOwnExpense(expense, authUserId)}
+            />
+          ) : (
+            <EmptyState
+              title={t('expenses.goneTitle')}
+              message={t('expenses.goneHint')}
+              action={{
+                label: t('expenses.seeAll'),
+                icon: 'history',
+                onPress: () => router.replace('/expenses/history'),
+              }}
+            />
+          )}
+        </ReadsGate>
+      </ScrollView>
 
-        <View className="gap-3 rounded-lg border border-line bg-surface p-4 dark:border-line-dark dark:bg-surface-dark">
-          <View className="flex-row items-center justify-between gap-3">
-            <Text className="text-sm text-muted dark:text-muted-dark">
-              {t('expenses.paidByLabel')}
-            </Text>
-            <View className="flex-row items-center gap-2">
-              <MemberAvatar name={usernameOf(expense.paidByMemberId)} size="sm" />
-              <Text className="text-base font-semibold text-content dark:text-content-dark">
-                {nameOf(expense.paidByMemberId)}
-              </Text>
-            </View>
-          </View>
-
-          <View className="h-px bg-line dark:bg-line-dark" />
-
-          <View className="flex-row items-center justify-between gap-3">
-            <Text className="text-sm text-muted dark:text-muted-dark">
-              {t('expenses.dateLabel')}
-            </Text>
-            <Text className="text-base text-content dark:text-content-dark">{date}</Text>
-          </View>
-        </View>
-
-        <View className="gap-3 rounded-lg border border-line bg-surface p-4 dark:border-line-dark dark:bg-surface-dark">
-          <Text
-            accessibilityRole="header"
-            className="text-sm font-semibold uppercase text-muted dark:text-muted-dark"
-          >
-            {t('expenses.sharesTitle')}
-          </Text>
-
-          {expense.shares.map((share) => (
-            <View
-              key={share.id}
-              accessible
-              accessibilityLabel={`${nameOf(share.memberId)}: ${formatCents(share.shareCents, expense.currency)}`}
-              className="flex-row items-center gap-3"
-            >
-              <MemberAvatar name={usernameOf(share.memberId)} size="sm" />
-              <Text
-                numberOfLines={1}
-                className="flex-1 text-base text-content dark:text-content-dark"
-              >
-                {nameOf(share.memberId)}
-              </Text>
-              <Text
-                style={tabularNums}
-                className="text-base font-semibold text-content dark:text-content-dark"
-              >
-                {formatCents(share.shareCents, expense.currency)}
-              </Text>
-            </View>
-          ))}
-        </View>
-
-        {mine ? (
+      {ready && expense && isOwnExpense(expense, authUserId) ? (
+        <ActionBar>
           <Button
             label={t('expenses.deleteExpense')}
+            icon="delete"
+            variant="danger"
+            disabled={justDeleted !== null}
             onPress={() => {
+              setJustDeleted(expense)
               removeExpense(expense)
               goBack()
             }}
-            variant="danger"
-            accessibilityHint={t('expenses.deleteExpenseHint')}
+            accessibilityHint={t('expenses.undoHint')}
           />
-        ) : (
-          <Text className="px-2 text-center text-sm text-muted dark:text-muted-dark">
-            {t('expenses.onlyOwnerDeletes')}
-          </Text>
-        )}
-      </ScrollView>
+        </ActionBar>
+      ) : null}
     </SafeAreaView>
+  )
+}
+
+type ExpenseBodyProps = {
+  expense: Expense
+  members: CommunityMember[]
+  queued: boolean
+  own: boolean
+}
+
+function ExpenseBody({ expense, members, queued, own }: ExpenseBodyProps) {
+  const { t } = useTranslation()
+  const { longDate } = useDateLabels()
+  const { labelOf, noteOf, paidBy } = useMemberNames(members)
+
+  return (
+    <>
+      <View className="gap-2 p-4">
+        <Text
+          style={tabularNums}
+          className="text-4xl font-bold text-content dark:text-content-dark"
+        >
+          {formatCents(expense.amountCents, expense.currency)}
+        </Text>
+        <Text
+          accessibilityRole="header"
+          className="text-xl font-semibold text-content dark:text-content-dark"
+        >
+          {expense.description}
+        </Text>
+        {queued ? (
+          <View className="flex-row items-center gap-1">
+            <Icon name="hourglass" color="textMuted" />
+            <Text className="flex-1 text-sm text-muted dark:text-muted-dark">
+              {t('expenses.queued')}
+            </Text>
+          </View>
+        ) : null}
+        <Text className="text-base text-muted dark:text-muted-dark">
+          {`${paidBy(expense.paidByMemberId)} · ${longDate(expense.createdAt)}`}
+        </Text>
+        <Text
+          accessibilityRole="header"
+          className="pt-2 text-base font-semibold text-content dark:text-content-dark"
+        >
+          {t('expenses.splitBetween', { count: expense.shares.length })}
+        </Text>
+      </View>
+
+      {expense.shares.map(({ id, memberId, shareCents }) => {
+        const share = formatCents(shareCents, expense.currency)
+        return (
+          <ListRow
+            key={id}
+            title={labelOf(memberId)}
+            subtitle={noteOf(memberId)}
+            accessibilityLabel={[labelOf(memberId), noteOf(memberId), share]
+              .filter(Boolean)
+              .join(', ')}
+            trailing={
+              <Text
+                accessibilityElementsHidden
+                importantForAccessibility="no"
+                style={tabularNums}
+                className="text-base text-content dark:text-content-dark"
+              >
+                {share}
+              </Text>
+            }
+          />
+        )
+      })}
+
+      {own ? null : (
+        <Text className="p-4 text-sm text-muted dark:text-muted-dark">
+          {t('expenses.onlyOwnerDeletesExpense')}
+        </Text>
+      )}
+    </>
   )
 }

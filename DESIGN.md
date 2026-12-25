@@ -180,22 +180,26 @@ deja de caber al 200 %.
 
 Lo que se pinta sale de `src/shared/ui`. Una pantalla no dibuja su propio botón, fila o cabecera.
 
-| Componente                                                                          | Qué es                                                                                                                                                        | Lo crea |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| `AppHeader`                                                                         | Cabecera de las pestañas, arriba                                                                                                                              | ya está |
-| `ScreenHeader`                                                                      | Cabecera de lo que se abre encima                                                                                                                             | ya está |
-| `ActionBar`                                                                         | La acción principal abajo, a todo el ancho, separada por `border-line`. Sube con el teclado                                                                   | ya está |
-| `StatusStrip`                                                                       | La franja de conexión bajo la cabecera. Sustituye a `OfflineBanner` y `RealtimeStatus`                                                                        | ya está |
-| `Icon`                                                                              | Un icono de Material Symbols, por `expo-symbols`, a `iconSize`                                                                                                | ya está |
-| `IconButton`                                                                        | Un `Icon` en un área de 48 × 48, `rounded-full`, con `accessibilityLabel` obligatorio. La variante `primary`, con relleno y `rounded-md`, es el `+` de añadir | ya está |
-| `ListRow`                                                                           | Fila de `rowMinHeight`, con hueco a la izquierda, dos líneas y hueco a la derecha                                                                             | ya está |
-| `EmptyState`                                                                        | Una frase que dice qué hacer y una acción debajo                                                                                                              | ya está |
-| `ErrorState`                                                                        | Lo mismo para un fallo de carga, con el código entre paréntesis y «Reintentar»                                                                                | ya está |
-| `LoadingState`                                                                      | Indicador en `muted` y una frase («Cargando la lista…»), cuando no hay caché que pintar                                                                       | ya está |
-| `Chip`                                                                              | Una opción que se enciende y se apaga, `rounded-full` y de 48 de alto. Cómo se ve encendido, en «Estados»                                                     | ya está |
-| `Button`                                                                            | Primario (`primary`), secundario (borde `line-strong`), de borrar (borde y texto `danger`) y de texto                                                         | ya está |
-| `Input`                                                                             | Etiqueta encima, campo de 48, ayuda o error debajo                                                                                                            | ya está |
-| `Checkbox`, `QuantityStepper`, `Dialog`, `PickerDialog`, `SnackbarHost`, `BuildTag` | Sin cambios de papel                                                                                                                                          | ya está |
+| Componente                                                | Qué es                                                                                                                                                                  | Lo crea |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `AppHeader`                                               | Cabecera de las pestañas, arriba                                                                                                                                        | ya está |
+| `ScreenHeader`                                            | Cabecera de lo que se abre encima                                                                                                                                       | ya está |
+| `ActionBar`                                               | La acción principal abajo, a todo el ancho, separada por `border-line`. Sube con el teclado                                                                             | ya está |
+| `StatusStrip`                                             | La franja de conexión bajo la cabecera. Sustituye a `OfflineBanner` y `RealtimeStatus`                                                                                  | ya está |
+| `Icon`                                                    | Un icono de Material Symbols, por `expo-symbols`, a `iconSize`                                                                                                          | ya está |
+| `IconButton`                                              | Un `Icon` en un área de 48 × 48, `rounded-full`, con `accessibilityLabel` obligatorio. La variante `primary`, con relleno y `rounded-md`, es el `+` de añadir           | ya está |
+| `ListRow`                                                 | Fila de `rowMinHeight`, con hueco a la izquierda, dos líneas y hueco a la derecha                                                                                       | ya está |
+| `EmptyState`                                              | Una frase que dice qué hacer y una acción debajo                                                                                                                        | ya está |
+| `ErrorState`                                              | Lo mismo para un fallo de carga, con el código entre paréntesis y «Reintentar»                                                                                          | ya está |
+| `LoadingState`                                            | Indicador en `muted` y una frase («Cargando la lista…»), cuando no hay caché que pintar                                                                                 | ya está |
+| `Chip`                                                    | Una opción que se enciende y se apaga, `rounded-full` y de 48 de alto. Cómo se ve encendido, en «Estados»                                                               | ya está |
+| `Button`                                                  | Primario (`primary`), secundario (borde `line-strong`), de borrar (borde y texto `danger`) y de texto                                                                   | ya está |
+| `Input`                                                   | Etiqueta encima, campo de 48, ayuda o error debajo                                                                                                                      | ya está |
+| `Avatar`                                                  | La inicial de una persona en un círculo. No la lee TalkBack: el nombre va al lado                                                                                       | ya está |
+| `SelectField`                                             | Un campo de una línea con el valor elegido, que abre un `PickerDialog`                                                                                                  | ya está |
+| `ReadsGate`, `ReadsError`                                 | Una pantalla que lee varias consultas: carga, error con código, sin red sin caché o los datos. Con `useReads` y `useReadsConnection`                                    | ya está |
+| `Dialog`, `PickerDialog`                                  | Superposiciones de Paper, con el alto de la ventana menos las barras del sistema y 24 dp por lado como tope. `PickerDialog` lleva siempre «Cerrar», como botón de texto | ya está |
+| `Checkbox`, `QuantityStepper`, `SnackbarHost`, `BuildTag` | Sin cambios de papel                                                                                                                                                    | ya está |
 
 `ScreenHeader` y `ActionBar` los creó el incremento 6 del T-15 para la pantalla del PIN, antes del
 T-16.3. El campo del PIN no va aquí: vive en `features/community`.
@@ -240,6 +244,12 @@ sitio:
 | Pasados 2 s sin respuesta del servidor | «Comprobando la conexión con el servidor.»                                                |
 | A los ~12 s, servidor inalcanzable     | «No se llega al servidor. Lo que cambies ahora puede no llegar.» y el código              |
 | A los ~12 s, solo falla Realtime       | «Los cambios de los demás no llegan solos. Tira hacia abajo para actualizar.» y el código |
+
+Si el saldo de Gastos cuenta con algo que sigue en la cola, lo dice debajo de la cifra
+(`expenses.balanceQueued`), porque el grupo todavía no lo tiene.
+
+En Miembros nada entra en la cola, así que sin red la franja dice «Sin conexión. Aquí no se puede
+cambiar nada hasta recuperarla.» (`offlineLabel`).
 
 Solo se promete el envío sin red, que es cuando el cambio entra en la cola. Con red y el servidor
 caído la mutación falla, se deshace y no se reenvía.
@@ -286,19 +296,20 @@ cantidad 2, pendiente, se enviará al recuperar la conexión». Decidido en
 Qué estados tiene cada pantalla y cuáles están ya dibujados en los bocetos. «Inc.» marca lo que
 dibuja el incremento de esa pantalla antes de escribirlo, y espera OK:
 
-| Pantalla                  | Con datos   | Vacía       | Cargando sin caché | Error de carga | Sin red     | Al 200 %    |
-| ------------------------- | ----------- | ----------- | ------------------ | -------------- | ----------- | ----------- |
-| Lista                     | Boceto      | Boceto      | Boceto             | Boceto         | Boceto      | Boceto      |
-| Modo supermercado         | Boceto      | Boceto      | Boceto             | Boceto         | Boceto      | Boceto      |
-| Gastos                    | Boceto      | Boceto      | Inc. T-16.5        | Inc. T-16.5    | Inc. T-16.5 | Boceto      |
-| Nuevo gasto               | Boceto      | No aplica   | No aplica          | Inc. T-16.5    | Inc. T-16.5 | Boceto      |
-| Todos los gastos y Gasto  | Inc. T-16.5 | Inc. T-16.5 | Inc. T-16.5        | Inc. T-16.5    | Inc. T-16.5 | Inc. T-16.5 |
-| Miembros                  | Boceto      | No aplica   | Inc. T-16.5        | Inc. T-16.5    | Boceto      | Boceto      |
-| Tu PIN                    | Boceto      | No aplica   | No aplica          | Boceto         | Boceto      | Boceto      |
-| Bienvenida, Crear, Unirse | Boceto      | No aplica   | No aplica          | Inc. T-16.6    | Inc. T-16.6 | Boceto      |
+| Pantalla                  | Con datos | Vacía     | Cargando sin caché | Error de carga | Sin red     | Al 200 % |
+| ------------------------- | --------- | --------- | ------------------ | -------------- | ----------- | -------- |
+| Lista                     | Boceto    | Boceto    | Boceto             | Boceto         | Boceto      | Boceto   |
+| Modo supermercado         | Boceto    | Boceto    | Boceto             | Boceto         | Boceto      | Boceto   |
+| Gastos                    | Boceto    | Boceto    | Boceto             | Boceto         | Boceto      | Boceto   |
+| Nuevo gasto               | Boceto    | No aplica | Boceto             | Boceto         | Boceto      | Boceto   |
+| Todos los gastos y Gasto  | Boceto    | Boceto    | Boceto             | Boceto         | Boceto      | Boceto   |
+| Miembros                  | Boceto    | No aplica | Boceto             | Boceto         | Boceto      | Boceto   |
+| Tu PIN                    | Boceto    | No aplica | No aplica          | Boceto         | Boceto      | Boceto   |
+| Bienvenida, Crear, Unirse | Boceto    | No aplica | No aplica          | Inc. T-16.6    | Inc. T-16.6 | Boceto   |
 
-Los diálogos al 200 % (`EditItemDialog`, Opciones de un miembro, el PIN temporal) también los dibuja
-cada incremento; el de `EditItemDialog` ya está en los bocetos.
+Los diálogos al 200 % también los dibuja cada incremento. Están en los bocetos `EditItemDialog`,
+Opciones de un miembro y el PIN temporal. Al 200 % los dos botones de un `Dialog` van uno encima del
+otro (`stacked`). `EditItemDialog` y el de terminar la compra todavía no lo hacen.
 
 ## Iconos
 

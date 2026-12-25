@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, View } from 'react-native'
 
 import { useErrorSnackbar } from '@/shared/hooks/use-error-snackbar'
 import { useFailureMessage } from '@/shared/hooks/use-failure-message'
+import { useLargeText } from '@/shared/hooks/use-large-text'
 import { useSlowPending } from '@/shared/hooks/use-slow-pending'
 import { useSnackbar } from '@/shared/hooks/use-snackbar'
 import { useSyncStatus } from '@/shared/hooks/use-sync-status'
@@ -18,6 +19,8 @@ import { useRotateJoinCode } from '../hooks/use-rotate-join-code'
 type JoinCodeCardProps = {
   communityId: string
   communityName: string
+  confirmingRotation: boolean
+  onConfirmingRotationChange: (confirming: boolean) => void
 }
 
 function joinCodeGroups(code: string): string[] {
@@ -25,8 +28,14 @@ function joinCodeGroups(code: string): string[] {
   return separator > 0 ? [code.slice(0, separator), code.slice(separator)] : [code]
 }
 
-export function JoinCodeCard({ communityId, communityName }: JoinCodeCardProps) {
-  const { t } = useTranslation()
+export function JoinCodeCard({
+  communityId,
+  communityName,
+  confirmingRotation,
+  onConfirmingRotationChange,
+}: JoinCodeCardProps) {
+  const { t, i18n } = useTranslation()
+  const largeText = useLargeText()
   const showSnackbar = useSnackbar()
   const showError = useErrorSnackbar()
   const { data, isError, error } = useJoinCode(communityId)
@@ -34,7 +43,6 @@ export function JoinCodeCard({ communityId, communityName }: JoinCodeCardProps) 
   const rotate = useRotateJoinCode(communityId)
   const rotatingLong = useSlowPending(rotate.isPending)
   const failureMessage = useFailureMessage()
-  const [confirmingRotation, setConfirmingRotation] = useState(false)
 
   const loadErrorMessage = useMemo(
     () => (isError ? failureMessage(error, t('list.joinCodeUnavailable')) : ''),
@@ -44,6 +52,21 @@ export function JoinCodeCard({ communityId, communityName }: JoinCodeCardProps) 
   const expiry = data ? joinCodeExpiry(data.expiresAt, new Date()) : null
   const expired = expiry?.status === 'expired'
   const code = data?.code ?? ''
+  const locale = i18n.language.startsWith('en') ? 'en-US' : 'es-ES'
+
+  const expiryText = () => {
+    if (!data || expiry?.status !== 'valid') {
+      return t('list.joinCodeExpired')
+    }
+    const expiresAt = new Date(data.expiresAt)
+    return expiresAt.toDateString() === new Date().toDateString()
+      ? t('list.joinCodeExpiresToday')
+      : t('list.joinCodeExpires', {
+          date: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' }).format(
+            expiresAt,
+          ),
+        })
+  }
 
   const copy = () => {
     copyToClipboard(code)
@@ -58,7 +81,7 @@ export function JoinCodeCard({ communityId, communityName }: JoinCodeCardProps) 
   }
 
   const confirmRotation = () => {
-    setConfirmingRotation(false)
+    onConfirmingRotationChange(false)
     rotate.mutate(undefined, {
       onSuccess: () => showSnackbar(t('list.rotate.done')),
       onError: (cause) => showError(cause, t('list.rotate.failed')),
@@ -68,7 +91,9 @@ export function JoinCodeCard({ communityId, communityName }: JoinCodeCardProps) 
   return (
     <View className="gap-3 rounded-lg border border-line bg-surface p-4 dark:border-line-dark dark:bg-surface-dark">
       <View className="gap-1">
-        <Text className="text-sm text-muted dark:text-muted-dark">{t('list.joinCodeLabel')}</Text>
+        <Text className="text-sm text-muted dark:text-muted-dark">
+          {t('list.joinCodeLabel', { name: communityName })}
+        </Text>
 
         {data ? (
           <>
@@ -98,17 +123,8 @@ export function JoinCodeCard({ communityId, communityName }: JoinCodeCardProps) 
             <Text
               className={`text-sm ${expired ? 'font-medium text-danger dark:text-danger-dark' : 'text-muted dark:text-muted-dark'}`}
             >
-              {expired
-                ? t('list.joinCodeExpired')
-                : expiry?.daysLeft === 0
-                  ? t('list.joinCodeExpiresToday')
-                  : t('list.joinCodeExpires', { count: expiry?.daysLeft ?? 0 })}
+              {expiryText()}
             </Text>
-            {expired ? null : (
-              <Text className="text-sm text-muted dark:text-muted-dark">
-                {t('list.joinCodeHint')}
-              </Text>
-            )}
           </>
         ) : (
           <Text className="text-sm text-muted dark:text-muted-dark">
@@ -121,18 +137,21 @@ export function JoinCodeCard({ communityId, communityName }: JoinCodeCardProps) 
         )}
       </View>
 
-      <Button
-        label={t('list.shareCode')}
-        onPress={share}
-        disabled={!data || expired}
-        variant={expired ? 'secondary' : 'primary'}
-        accessibilityLabel={t('list.shareCodeOf', { name: communityName })}
-        accessibilityHint={t('list.shareCodeHint')}
-      />
-
       <View className="flex-row flex-wrap gap-3">
         <Button
+          label={t('list.shareCode')}
+          icon="share"
+          onPress={share}
+          disabled={!data || expired}
+          variant={expired ? 'secondary' : 'primary'}
+          size="sm"
+          fullWidth={false}
+          accessibilityLabel={t('list.shareCodeOf', { name: communityName })}
+          accessibilityHint={t('list.shareCodeHint')}
+        />
+        <Button
           label={t('list.copyCode')}
+          icon="copy"
           onPress={copy}
           disabled={!data || expired}
           variant="secondary"
@@ -141,23 +160,24 @@ export function JoinCodeCard({ communityId, communityName }: JoinCodeCardProps) 
           accessibilityLabel={t('list.copyCodeOf', { name: communityName })}
           accessibilityHint={t('list.copyCodeHint')}
         />
-        <Button
-          label={t('list.rotate.action')}
-          onPress={() => setConfirmingRotation(true)}
-          disabled={!data}
-          loading={rotate.isPending}
-          loadingLabel={rotatingLong ? t('members.pin.waiting') : t('list.rotate.pending')}
-          variant={expired ? 'primary' : 'secondary'}
-          size="sm"
-          fullWidth={false}
-          accessibilityHint={t('list.rotate.actionHint')}
-        />
       </View>
+      <Button
+        label={t('list.rotate.action')}
+        icon="refresh"
+        onPress={() => onConfirmingRotationChange(true)}
+        disabled={!data}
+        loading={rotate.isPending}
+        loadingLabel={rotatingLong ? t('members.pin.waiting') : t('list.rotate.pending')}
+        variant={expired ? 'primary' : 'text'}
+        size="sm"
+        accessibilityHint={t('list.rotate.actionHint')}
+      />
 
       <Dialog
+        stacked={largeText}
         visible={confirmingRotation}
         title={t('list.rotate.title')}
-        onDismiss={() => setConfirmingRotation(false)}
+        onDismiss={() => onConfirmingRotationChange(false)}
         confirmLabel={t('list.rotate.confirm')}
         onConfirm={confirmRotation}
         cancelLabel={t('common.cancel')}
