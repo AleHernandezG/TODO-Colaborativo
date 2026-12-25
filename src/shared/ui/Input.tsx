@@ -66,26 +66,41 @@ export function Input({
             : 'border-line-strong dark:border-line-strong-dark'
         }`}
       >
-        <TextInput
-          ref={ref}
-          testID={testID}
-          value={value}
-          onChangeText={onChangeText}
-          placeholder={placeholder}
-          placeholderTextColor={palette.textMuted}
-          autoCapitalize={autoCapitalize}
-          autoCorrect={autoCorrect}
-          maxLength={maxLength}
-          autoFocus={autoFocus}
-          returnKeyType={returnKeyType}
-          onSubmitEditing={onSubmitEditing}
-          secureTextEntry={secureTextEntry}
-          keyboardType={keyboardType}
-          accessibilityLabel={label}
-          accessibilityHint={error ?? help}
-          style={{ minHeight: minTouchTarget, color: palette.text }}
-          className={`flex-1 px-4 py-3 ${textSize[size]}`}
-        />
+        <View className="flex-1">
+          <TextInput
+            ref={ref}
+            testID={testID}
+            value={value}
+            onChangeText={onChangeText}
+            autoCapitalize={autoCapitalize}
+            autoCorrect={autoCorrect}
+            maxLength={maxLength}
+            autoFocus={autoFocus}
+            returnKeyType={returnKeyType}
+            onSubmitEditing={onSubmitEditing}
+            secureTextEntry={secureTextEntry}
+            keyboardType={keyboardType}
+            accessibilityLabel={label}
+            accessibilityHint={error ?? help}
+            style={{ minHeight: minTouchTarget, color: palette.text }}
+            className={`px-4 py-3 ${textSize[size]}`}
+          />
+          {placeholder && value === '' ? (
+            <View
+              pointerEvents="none"
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              className="absolute inset-0 justify-center px-4"
+            >
+              <Text
+                numberOfLines={1}
+                className={`text-muted dark:text-muted-dark ${textSize[size]}`}
+              >
+                {placeholder}
+              </Text>
+            </View>
+          ) : null}
+        </View>
         {suffix ? (
           <Text
             accessibilityElementsHidden

@@ -453,6 +453,7 @@
       "showDigits": "Show the digits",
       "submitChange": "Change PIN",
       "submitSet": "Set my PIN",
+      "sending": "Sending your PIN…",
       "waiting": "Waiting for the server…",
       "loading": "Loading your PIN…",
       "changed": "PIN changed",

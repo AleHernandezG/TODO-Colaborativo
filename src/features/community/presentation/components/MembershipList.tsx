@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Pressable, Text, View } from 'react-native'
 
+import { Icon } from '@/shared/ui/Icon'
 import { minTouchTarget } from '@/theme'
 
 import type { Membership } from '../../domain/community'
@@ -45,9 +46,12 @@ export function MembershipList({ memberships, activeCommunityId, onSelect }: Mem
               </Text>
             </View>
             {active ? (
-              <Text className="text-sm font-semibold text-primary dark:text-primary-dark">
-                ✓ {t('lists.openNow')}
-              </Text>
+              <View className="flex-row items-center gap-1">
+                <Icon name="check" color="primary" />
+                <Text className="text-sm font-semibold text-primary dark:text-primary-dark">
+                  {t('lists.openNow')}
+                </Text>
+              </View>
             ) : null}
           </Pressable>
         )

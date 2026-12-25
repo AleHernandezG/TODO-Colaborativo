@@ -147,7 +147,7 @@ export function EditItemDialog({
             </Pressable>
           </View>
 
-          <View className="gap-2">
+          <View className="gap-3">
             <Text className="text-base font-medium text-content dark:text-content-dark">
               {t('items.image.sectionLabel')}
             </Text>

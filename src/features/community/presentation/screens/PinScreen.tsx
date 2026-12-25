@@ -1,19 +1,19 @@
 import { Redirect, useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native'
+import { ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { useFailureMessage } from '@/shared/hooks/use-failure-message'
 import { useSlowPending } from '@/shared/hooks/use-slow-pending'
 import { ActionBar } from '@/shared/ui/ActionBar'
 import { Button } from '@/shared/ui/Button'
-import { Checkbox } from '@/shared/ui/Checkbox'
+import { LoadingState } from '@/shared/ui/LoadingState'
 import { ScreenHeader } from '@/shared/ui/ScreenHeader'
-import { usePalette } from '@/theme'
 
 import { needsCurrentPin, type PinFormErrors } from '../../domain/pin-form'
 import { PinField } from '../components/PinField'
+import { ShowDigitsToggle } from '../components/ShowDigitsToggle'
 import { useMyPinState } from '../hooks/use-my-pin-state'
 import { useSetMyPin } from '../hooks/use-set-my-pin'
 import { useActiveCommunityStore } from '../stores/active-community-store'
@@ -39,7 +39,6 @@ export function PinScreen() {
 function PinContent({ communityId, username }: { communityId: string; username: string }) {
   const { t } = useTranslation()
   const router = useRouter()
-  const palette = usePalette()
   const failureMessage = useFailureMessage()
 
   const pinState = useMyPinState(communityId)
@@ -155,10 +154,7 @@ function PinContent({ communityId, username }: { communityId: string; username: 
                 />
               </View>
             ) : (
-              <ActivityIndicator
-                color={palette.primary}
-                accessibilityLabel={t('members.pin.loading')}
-              />
+              <LoadingState label={t('members.pin.loading')} />
             )
           ) : (
             <View className="gap-4">
@@ -195,19 +191,10 @@ function PinContent({ communityId, username }: { communityId: string; username: 
                 onSubmitEditing={submit}
               />
 
-              <View className="flex-row items-center gap-2">
-                <Checkbox
-                  checked={showDigits}
-                  onToggle={() => setShowDigits((shown) => !shown)}
-                  accessibilityLabel={t('members.pin.showDigits')}
-                />
-                <Text
-                  importantForAccessibility="no"
-                  className="flex-1 text-base text-content dark:text-content-dark"
-                >
-                  {t('members.pin.showDigits')}
-                </Text>
-              </View>
+              <ShowDigitsToggle
+                shown={showDigits}
+                onToggle={() => setShowDigits((shown) => !shown)}
+              />
             </View>
           )}
         </View>
@@ -227,7 +214,7 @@ function PinContent({ communityId, username }: { communityId: string; username: 
           onPress={submit}
           disabled={pinState.data === undefined}
           loading={setMyPin.isPending}
-          loadingLabel={waitingLong ? t('members.pin.waiting') : undefined}
+          loadingLabel={t(waitingLong ? 'members.pin.waiting' : 'members.pin.sending')}
         />
       </ActionBar>
     </SafeAreaView>

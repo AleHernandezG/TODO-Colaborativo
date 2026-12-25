@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ActivityIndicator, View } from 'react-native'
 
 import { Icon } from '@/shared/ui/Icon'
-import { radius } from '@/theme'
+import { radius, usePalette } from '@/theme'
 
 import { useItemImageUrl } from '../hooks/use-item-image-url'
 
@@ -27,6 +27,7 @@ export function ItemImage({
   decorative = false,
 }: ItemImageProps) {
   const { t } = useTranslation()
+  const palette = usePalette()
   const { data: signedUrl, isLoading } = useItemImageUrl(localUri ? null : path)
   const ownPhoto = localUri !== null || path !== null
   const uri = localUri ?? signedUrl ?? (ownPhoto ? null : catalogUrl)
@@ -43,7 +44,7 @@ export function ItemImage({
         style={box}
         className="items-center justify-center bg-surface dark:bg-surface-dark"
       >
-        <ActivityIndicator />
+        <ActivityIndicator color={palette.textMuted} />
       </View>
     )
   }

@@ -5,6 +5,7 @@ import { Dialog as PaperDialog, Portal } from 'react-native-paper'
 import { radius, usePalette } from '@/theme'
 
 import { useDialogMaxHeight } from '../hooks/use-dialog-max-height'
+import { useLargeText } from '../hooks/use-large-text'
 import { Button } from './Button'
 
 type DialogProps = {
@@ -39,11 +40,13 @@ export function Dialog({
   confirmLoadingLabel,
   cancelLabel,
   cancelDisabled = false,
-  stacked = false,
+  stacked: stackedAlways = false,
   children,
 }: DialogProps) {
   const palette = usePalette()
   const maxHeight = useDialogMaxHeight()
+  const largeText = useLargeText()
+  const stacked = stackedAlways || largeText
 
   return (
     <Portal>

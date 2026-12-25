@@ -40,12 +40,14 @@ const casa = { community: { id: 'c1', name: 'Casa', joinCode: 'PAN-42XK' }, user
 
 let client: QueryClient
 
+const tree = (Screen: () => React.JSX.Element) => (
+  <QueryClientProvider client={client}>
+    <Screen />
+  </QueryClientProvider>
+)
+
 async function renderScreen(Screen: () => React.JSX.Element) {
-  await render(
-    <QueryClientProvider client={client}>
-      <Screen />
-    </QueryClientProvider>,
-  )
+  await render(tree(Screen))
 }
 
 async function fill(prefix: 'join' | 'create') {
@@ -260,5 +262,42 @@ describe('CreateCommunityScreen', () => {
 
     expect(await screen.findByText('community.errors.invalidName')).toBeOnTheScreen()
     expect(mockCreate).not.toHaveBeenCalled()
+  })
+})
+
+describe.each([
+  { prefix: 'join' as const, Screen: JoinCommunityScreen, request: mockJoin },
+  { prefix: 'create' as const, Screen: CreateCommunityScreen, request: mockCreate },
+])('al volver la red en $prefix', ({ prefix, Screen, request }) => {
+  const reconnect = async () => {
+    mockOnline = false
+    await screen.rerender(tree(Screen))
+    mockOnline = true
+    await screen.rerender(tree(Screen))
+  }
+
+  it('se quita el aviso de que no se envió', async () => {
+    request.mockRejectedValue(new OfflineError())
+    await renderScreen(Screen)
+    await fill(prefix)
+    await press(prefix)
+    expect(await screen.findByText(`community.${prefix}.offlineError`)).toBeOnTheScreen()
+
+    await reconnect()
+    expect(screen.queryByText(`community.${prefix}.offlineError`)).toBeNull()
+  })
+
+  it('el aviso de que no se sabe si llegó se queda', async () => {
+    request.mockRejectedValueOnce(new ServerError(prefix, 'AbortError: Aborted'))
+    request.mockRejectedValueOnce(new OfflineError())
+    await renderScreen(Screen)
+    await fill(prefix)
+    await press(prefix)
+    expect(await screen.findByText(`community.${prefix}.noAnswer`)).toBeOnTheScreen()
+    await press(prefix)
+    expect(await screen.findByText(`community.${prefix}.unsure`)).toBeOnTheScreen()
+
+    await reconnect()
+    expect(screen.getByText(`community.${prefix}.unsure`)).toBeOnTheScreen()
   })
 })

@@ -57,6 +57,15 @@ export function CreateCommunityScreen() {
   const [showDigits, setShowDigits] = useState(false)
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<CreateField, string>>>({})
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [notSentOffline, setNotSentOffline] = useState(false)
+  const [wasOnline, setWasOnline] = useState(online)
+
+  if (online !== wasOnline) {
+    setWasOnline(online)
+    if (online && notSentOffline) {
+      setSubmitError(null)
+    }
+  }
 
   const showEntered = ({ community }: Membership) => {
     if (mounted.current) {
@@ -75,7 +84,9 @@ export function CreateCommunityScreen() {
   const showFailure = (cause: unknown) => {
     const unsure = t('community.create.unsure')
     const offline = outcomeUnknown.current ? unsure : t('community.create.offlineError')
-    if (describeFailure(cause).kind !== 'offline') {
+    const failedOffline = describeFailure(cause).kind === 'offline'
+    const certainlyNotSent = failedOffline && !outcomeUnknown.current
+    if (!failedOffline) {
       outcomeUnknown.current = true
     }
     const noAnswer = t(
@@ -88,6 +99,7 @@ export function CreateCommunityScreen() {
     })
     if (mounted.current) {
       setSubmitError(message)
+      setNotSentOffline(certainlyNotSent)
       return
     }
     showSnackbar(message)

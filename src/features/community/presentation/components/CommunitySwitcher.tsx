@@ -99,7 +99,7 @@ export function CommunitySwitcher({ active }: { active: Membership }) {
             <Text className="text-sm text-muted dark:text-muted-dark">{t('lists.onlyOne')}</Text>
           ) : null}
 
-          <View className="gap-2 border-t border-line pt-4 dark:border-line-dark">
+          <View className="gap-3 border-t border-line pt-4 dark:border-line-dark">
             <Button
               label={t('lists.create')}
               onPress={() => leaveTo('/create')}
