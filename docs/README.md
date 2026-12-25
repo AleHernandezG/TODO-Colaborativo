@@ -60,6 +60,7 @@ aquí los ADR siguen en `adr/` y el diario de cada paquete es `phases/fase-N.md`
 | [0028](./adr/ADR-0028-navegacion-por-pestanas.md) | Navegación por pestañas con Lista y Gastos, sin Recetas ni Menú | Aceptado                   |
 | [0029](./adr/ADR-0029-pin-temporal-expuesto-y-migracion-b-acotada.md) | El PIN temporal sale expuesto y la migración B no deja filas libres | Aceptado; migración aplicada el 2026-11-17 |
 | [0030](./adr/ADR-0030-alta-de-articulos-sin-sugerencias-del-catalogo.md) | El alta de artículos no sugiere productos del catálogo | Aceptado |
+| [0031](./adr/ADR-0031-alta-solo-con-nombre-y-pasillos-sin-emojis.md) | El alta pide solo el nombre, y los pasillos van sin emojis | Propuesto; cambia el punto 1 de 0023 y los emojis de 0024 |
 
 Formato [Nygard](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions):
 Contexto, Decisión, Alternativas consideradas, Consecuencias. Numeración correlativa y sin
@@ -93,7 +94,7 @@ y la deuda técnica que se asume a sabiendas.
 - [Fase 13 · Foto opcional en el alta y portada en recetas](./phases/fase-13.md) — código y tests completados
 - [Fase 14 · Modo supermercado y agrupación por categorías (RF-16)](./phases/fase-14.md) — código y tests completados
 - [Fase 15 · Varias listas a la vez](./phases/fase-15.md) — es el paquete T-15, abierto: incrementos 3 a 11 pendientes y la prueba en dispositivo. Estado al día en [`plan/ROADMAP.md`](./plan/ROADMAP.md)
-- [Fase 16 · Rediseño de todas las pantallas](./phases/fase-16.md) — es el paquete T-16, abierto: incremento 1 (herramientas para medir y foto de partida) hecho
+- [Fase 16 · Rediseño de todas las pantallas](./phases/fase-16.md) — es el paquete T-16, abierto: incrementos 1 a 4 hechos, del 5 al 7 pendientes
 
 Las fases 0 → 4 son el MVP y se probaron en dispositivo con dos móviles; el resultado está en
 [la guía de cierre](./guias/prueba-de-cierre-en-dispositivo.md).

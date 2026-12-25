@@ -36,36 +36,6 @@
     "reason": "contentContainerStyle con padding 16 y paddingBottom 24 de antes del T-16. T-16.5"
   },
   {
-    "file": "src/features/items/presentation/components/AddItemBar.tsx",
-    "rule": "numeric-style",
-    "lines": 7,
-    "reason": "Chip de categoría con letra, relleno, gap y radio a mano (11, 13, 16, 20). T-16.4"
-  },
-  {
-    "file": "src/features/items/presentation/components/CategoryPickerModal.tsx",
-    "rule": "numeric-style",
-    "lines": 5,
-    "reason": "Filas de pasillo con letra 15, 16 y 22 y relleno a mano. T-16.4"
-  },
-  {
-    "file": "src/features/items/presentation/components/EditItemDialog.tsx",
-    "rule": "numeric-style",
-    "lines": 6,
-    "reason": "Diálogo de edición con letra 13, 15 y 20 y radio 10 a mano. T-16.4"
-  },
-  {
-    "file": "src/features/items/presentation/screens/ItemsScreen.tsx",
-    "rule": "numeric-style",
-    "lines": 9,
-    "reason": "Selector de agrupación y estado vacío con letra 12 y relleno a mano. T-16.4"
-  },
-  {
-    "file": "src/features/items/presentation/screens/ShoppingModeScreen.tsx",
-    "rule": "numeric-style",
-    "lines": 33,
-    "reason": "Casi toda la pantalla va con style en línea y números a mano, sin tokens. T-16.4 la rehace"
-  },
-  {
     "file": "src/features/meal-planner/presentation/components/AssignMealModal.tsx",
     "rule": "raw-color",
     "lines": 2,

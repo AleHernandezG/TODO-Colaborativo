@@ -17,8 +17,8 @@ Lo que se encuentra:
 - En `design-rules-exceptions.json` quedan 7 entradas (20 líneas) de `features/recipes` y
   `features/meal-planner`, que no tienen pantalla (ADR-0028). Se quedan con ese motivo: la lista no
   acaba vacía.
-- `camino-feliz.yaml` y `cola-offline.yaml` desfasados desde la fase 15 (no rellenan el PIN y el
-  primero pulsa «Salir de esta lista», que ya no existe). Con la navegación nueva, más.
+- `camino-feliz.yaml` y `cola-offline.yaml`, puestos al día en el T-16.4. Los incrementos 5 y 6 pueden
+  haber cambiado textos que citan: se corren enteros y se arregla lo que falle.
 - La foto de partida en `docs/diseno/estado-de-partida.md`, para comparar.
 
 Recuentos de partida: los del bloque «Estado» del ROADMAP. Se pega tal cual en la sesión.
@@ -52,7 +52,7 @@ No explores src/ salvo para arreglar lo que salga de la pasada. Para un símbolo
 Dónde escribes:
   - src/ solo para lo pequeño que salga de la pasada (una etiqueta, un token, un área táctil)
   - la lista de excepciones del test de diseño: solo las 7 de recetas y menú, con su motivo
-  - .maestro/camino-feliz.yaml y cola-offline.yaml, al día con el PIN y la navegación nueva
+  - .maestro/camino-feliz.yaml y cola-offline.yaml, solo si citan algo que cambió después del T-16.4
   - docs/diseno/estado-final.md (nuevo): la misma tabla que estado-de-partida, con lo de ahora
   - docs/phases/fase-16.md, docs/plan/ROADMAP.md, DESIGN.md («Lo que hoy no cumple»)
 
@@ -63,8 +63,8 @@ Qué no tocas:
 Decisiones que tienes que tomar:
   1. Qué cuenta como arreglo pequeño: recomiendo menos de un fichero y sin cambiar el diseño.
      Lo demás, al ROADMAP
-  2. Si los flujos de Maestro desfasados se rehacen o se borran: recomiendo rehacerlos
-     enteros, sin los tramos que pedía HyperOS. Descartado borrarlos, porque son la única prueba de la cola offline
+  2. Si los flujos de Maestro se corren enteros o por tramos: recomiendo enteros, con el update ya
+     publicado. Los tramos solo hacen falta con un bundle puesto a mano, porque clearState lo borra
 
 Casos límite:
   - una pantalla que el script no puede medir (un diálogo del sistema delante): se mide a mano con

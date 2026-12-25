@@ -14,15 +14,18 @@ tags:
 - tapOn:
     id: 'create-community-username'
 - inputText: 'Robot'
+- tapOn:
+    id: 'create-community-pin'
+- inputText: '1234'
 - hideKeyboard
 - tapOn: 'Crear la lista'
 - extendedWaitUntil:
-    visible: 'Estás dentro como Robot'
+    visible: 'E2E Offline, lista actual.*'
     timeout: 20000
 
 - setAirplaneMode: enabled
 - extendedWaitUntil:
-    visible: 'Sin conexión. Estás viendo la última lista guardada.'
+    visible: 'Sin conexión. Lo que cambies se enviará al recuperarla.'
     timeout: 15000
 
 - tapOn:
@@ -32,7 +35,14 @@ tags:
 - tapOn: 'Añadir'
 - assertVisible: 'Leche'
 - extendedWaitUntil:
-    visible: 'Sin conexión. Un cambio se guardará al recuperarla.'
+    visible: 'Leche, cantidad 1, pendiente. Se enviará al recuperar la conexión'
+    timeout: 15000
+
+- tapOn: 'Gastos'
+- waitForAnimationToEnd
+- tapOn: 'Lista'
+- extendedWaitUntil:
+    visible: 'Leche'
     timeout: 15000
 
 - stopApp
@@ -40,11 +50,11 @@ tags:
 - extendedWaitUntil:
     visible: 'Leche'
     timeout: 20000
-- assertVisible: 'Sin conexión. Un cambio se guardará al recuperarla.'
+- assertVisible: 'Leche, cantidad 1, pendiente. Se enviará al recuperar la conexión'
 
 - setAirplaneMode: disabled
 - extendedWaitUntil:
-    notVisible: 'Sin conexión. Un cambio se guardará al recuperarla.'
+    notVisible: 'Leche, cantidad 1, pendiente. Se enviará al recuperar la conexión'
     timeout: 40000
 
 - swipe:

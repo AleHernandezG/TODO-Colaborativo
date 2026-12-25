@@ -4,6 +4,7 @@ import { minTouchTarget, usePalette } from '@/theme'
 
 type InputProps = {
   label: string
+  labelHidden?: boolean
   value: string
   onChangeText: (value: string) => void
   placeholder?: string
@@ -22,6 +23,7 @@ type InputProps = {
 
 export function Input({
   label,
+  labelHidden = false,
   value,
   onChangeText,
   placeholder,
@@ -41,7 +43,9 @@ export function Input({
 
   return (
     <View className="gap-2">
-      <Text className="text-base font-medium text-content dark:text-content-dark">{label}</Text>
+      {labelHidden ? null : (
+        <Text className="text-base font-medium text-content dark:text-content-dark">{label}</Text>
+      )}
 
       <TextInput
         testID={testID}

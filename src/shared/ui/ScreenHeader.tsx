@@ -7,13 +7,20 @@ type ScreenHeaderProps = {
   title: string
   onBack: () => void
   backLabel: string
+  backIcon?: 'back' | 'close'
   right?: ReactNode
 }
 
-export function ScreenHeader({ title, onBack, backLabel, right }: ScreenHeaderProps) {
+export function ScreenHeader({
+  title,
+  onBack,
+  backLabel,
+  backIcon = 'back',
+  right,
+}: ScreenHeaderProps) {
   return (
     <View className="flex-row items-center gap-1 border-b border-line px-2 py-2 dark:border-line-dark">
-      <IconButton icon="back" color="primary" onPress={onBack} accessibilityLabel={backLabel} />
+      <IconButton icon={backIcon} color="primary" onPress={onBack} accessibilityLabel={backLabel} />
 
       <Text
         accessibilityRole="header"

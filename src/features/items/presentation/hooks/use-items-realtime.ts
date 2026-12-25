@@ -1,10 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 
 import { useAppForeground } from '@/shared/hooks/use-app-foreground'
 
 import { supabaseItemRepository } from '../../data/supabase-item-repository'
-import type { ItemsChannelStatus } from '../../domain/item-repository'
+import { useItemsChannelStatus, useItemsChannelStore } from '../stores/items-channel-store'
 import { itemsKey } from './use-items'
 
 const eventCoalesceMs = 300
@@ -12,11 +12,12 @@ const subscribeSettleMs = 1500
 
 export function useItemsRealtime(communityId: string) {
   const queryClient = useQueryClient()
-  const [status, setStatus] = useState<ItemsChannelStatus>('connecting')
+  const status = useItemsChannelStatus(communityId)
   const scheduleRefresh = useRef<(delay: number) => void>(() => {})
 
   useEffect(() => {
     const key = itemsKey(communityId)
+    const { setStatus, clear } = useItemsChannelStore.getState()
     let timer: ReturnType<typeof setTimeout> | undefined
     let stopped = false
 
@@ -47,7 +48,7 @@ export function useItemsRealtime(communityId: string) {
         if (stopped) {
           return
         }
-        setStatus(next)
+        setStatus(communityId, next)
         if (next === 'connected') {
           schedule(subscribeSettleMs)
         }
@@ -59,6 +60,7 @@ export function useItemsRealtime(communityId: string) {
       clearTimeout(timer)
       scheduleRefresh.current = () => {}
       unsubscribe()
+      clear()
     }
   }, [communityId, queryClient])
 

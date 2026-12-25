@@ -127,17 +127,15 @@
   "items": {
     "add": {
       "label": "Añadir a la lista",
-      "placeholder": "Leche, pan, huevos…",
       "submit": "Añadir",
       "submitHint": "Añade el artículo a la lista"
     },
     "edit": {
-      "open_one": "{{name}}",
-      "open_other": "{{name}}, cantidad {{count}}",
-      "openHint": "Abre una ventana para cambiar el nombre y la cantidad",
       "title": "Cambiar el artículo",
       "nameLabel": "Nombre",
-      "categoryLabel": "Categoría / Pasillo",
+      "quantityLabel": "Cantidad",
+      "categoryLabel": "Pasillo",
+      "delete": "Borrar de la lista",
       "submit": "Guardar"
     },
     "image": {
@@ -149,7 +147,6 @@
       "remove": "Quitar la foto",
       "removeHint": "El artículo se queda sin foto",
       "empty": "Este artículo no tiene foto",
-      "attached": "Foto adjunta",
       "preview": "Foto de {{name}}",
       "uploading": "Subiendo la foto de {{name}}",
       "cameraDenied": "No has dado permiso para la cámara. Puedes cambiarlo en los ajustes del móvil.",
@@ -163,14 +160,16 @@
     },
     "sections": {
       "pending": "Por comprar",
-      "purchased": "Comprados"
+      "purchased": "Comprados",
+      "pendingCount": "Por comprar · {{count}}",
+      "purchasedCount": "Comprados ({{count}})",
+      "purchasedLabel": "Comprados, {{count}}"
     },
     "markPurchased": "Marcar {{name}} como comprado",
     "markPending": "Marcar {{name}} como pendiente",
-    "delete": "Borrar {{name}}",
     "deleted": "{{name}} borrado",
-    "emptyTitle": "Aquí no hay nada todavía",
-    "empty": "Escribe arriba lo primero que haya que comprar y pulsa «Añadir».",
+    "emptyTitle": "La lista está vacía",
+    "empty": "Escribe arriba lo que hace falta.",
     "allDone": "Ya está todo comprado",
     "loading": "Cargando la lista…",
     "loadError": "No se pudieron cargar los artículos.",
@@ -194,17 +193,16 @@
     },
     "shoppingMode": {
       "button": "Ir a comprar",
-      "buttonHint": "Abre el modo supermercado con pantalla encendida y vista optimizada para la tienda"
+      "buttonHint": "Abre la lista ordenada por pasillos y deja la pantalla encendida"
     },
     "grouping": {
-      "label": "Organizar",
-      "standard": "Normal",
-      "byAisle": "Por pasillos"
+      "byAisle": "Por pasillos",
+      "hint": "Separa lo que falta por pasillos del supermercado"
     },
     "categoryPicker": {
-      "title": "Seleccionar categoría",
-      "label": "Categoría {{category}}",
-      "hint": "Abre el selector para cambiar la categoría del artículo"
+      "title": "Elegir pasillo",
+      "label": "Pasillo: {{category}}",
+      "hint": "Abre la lista de pasillos para cambiarlo"
     },
     "categories": {
       "fruits_vegetables": "Frutas y Verduras",
@@ -219,22 +217,33 @@
       "other": "Otros / Varios"
     },
     "row": {
+      "pending": "{{name}}, cantidad {{quantity}}, pendiente",
+      "purchased": "{{name}}, cantidad {{quantity}}, comprado",
+      "queued": "Se enviará al recuperar la conexión",
+      "edit": "Cambiar",
+      "delete": "Borrar",
       "checkHint": "Lo marca como comprado",
       "uncheckHint": "Lo devuelve a pendientes"
-    }
+    },
+    "invite": "Invitar a alguien",
+    "inviteHint": "Abre el código de invitación de la lista"
   },
   "shoppingMode": {
-    "title": "Modo Supermercado",
-    "exit": "Salir",
-    "exitHint": "Vuelve a la lista estándar",
-    "progress": "{{purchased}} de {{total}} artículos",
+    "title": "Comprando · {{name}}",
+    "exit": "Salir del modo supermercado",
+    "progress": "{{purchased}} de {{total}} en el carro",
+    "percent": "{{percent}} %",
     "tabs": {
-      "pending": "Por comprar ({{count}})",
-      "inCart": "En el carro ({{count}})",
-      "all": "Todos ({{count}})"
+      "pending": "Por comprar",
+      "inCart": "En el carro",
+      "all": "Todos"
     },
-    "allPurchased": "¡Has comprado todos los artículos pendientes!",
-    "empty": "No hay artículos en este apartado.",
+    "allPurchasedTitle": "Ya está todo en el carro",
+    "allPurchased": "Pulsa «Finalizar compra» para volver a la lista.",
+    "emptyCart": "Aún no hay nada en el carro.",
+    "emptyTitle": "No hay nada que comprar",
+    "empty": "Vuelve a la lista y escribe lo que hace falta.",
+    "backToList": "Volver a la lista",
     "finishButton": "Finalizar compra",
     "finishButtonHint": "Muestra el resumen final de la compra",
     "finishSuccess": "¡Compra completada! Se han comprado {{count}} artículos.",

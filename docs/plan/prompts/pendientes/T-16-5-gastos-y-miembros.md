@@ -17,7 +17,7 @@ Lo que se encuentra:
 - Miembros sigue con la cabecera vieja y sin StatusStrip: pasa a ScreenHeader y la franja aquí.
 - Sin red y sin gastos, con la lista vacía ya guardada, Gastos dice que no hay copia guardada. Es
   anterior al T-16: el aviso solo vale con `isPaused` y `data` sin definir. Se arregla aquí.
-- ListRow, EmptyState y ErrorState del incremento 4, y ScreenHeader y ActionBar del 6 del T-15.
+- ListRow, EmptyState, ErrorState, LoadingState y Chip del incremento 4, y ScreenHeader y ActionBar del 6 del T-15.
 - Absorbe del bloque 3 del incremento 8 de la auditoría lo de MembersScreen (confunde un error con
   «vacío»), y del bloque 2 los mensajes concatenados de MembersScreen, AddGuestDialog y
   ConfirmRemoveMemberDialog, que pasan a interpolados aquí aunque la pantalla no cambie sus

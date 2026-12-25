@@ -5,10 +5,6 @@ import i18n from '@/shared/lib/i18n'
 import { inferItemCategory } from '../../../domain/item-category'
 import { AddItemBar } from '../AddItemBar'
 
-jest.mock('../../hooks/use-pick-image', () => ({ usePickImage: () => jest.fn() }))
-jest.mock('../CategoryPickerModal', () => ({ CategoryPickerModal: () => null }))
-jest.mock('../ItemImage', () => ({ ItemImage: () => null }))
-
 describe('AddItemBar', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('es')
@@ -31,5 +27,16 @@ describe('AddItemBar', () => {
       imageUri: null,
       category: inferItemCategory('agua'),
     })
+    expect(view.getByTestId('add-item-name').props.value).toBe('')
+  })
+
+  it('no añade un nombre en blanco', async () => {
+    const onAdd = jest.fn()
+    const view = await render(<AddItemBar onAdd={onAdd} />)
+
+    await fireEvent.changeText(view.getByTestId('add-item-name'), '   ')
+    await fireEvent(view.getByTestId('add-item-name'), 'submitEditing')
+
+    expect(onAdd).not.toHaveBeenCalled()
   })
 })

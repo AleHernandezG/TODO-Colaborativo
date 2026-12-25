@@ -159,6 +159,10 @@ toque simple ya no pulsa**, hay que dar dos toques, y para desplazar la pantalla
 **dos dedos**. Deslizar con un dedo a derecha e izquierda mueve el foco. Se sale por el mismo sitio
 de Ajustes, o manteniendo las dos teclas de volumen si tienes el atajo puesto.
 
+**Desde el T-16.4 la fila de la Lista se lee de otra forma** y los dos primeros puntos ya no valen: es
+una sola parada, «Leche, cantidad 3, pendiente», el doble toque la marca, y Cambiar y Borrar están en
+el menú Acciones de TalkBack. La cantidad se dice siempre, también cuando es 1.
+
 Lo que hay que recorrer cuando toque:
 
 - [x] Al enfocar una fila: lee el nombre y la cantidad, y ofrece la casilla como control separado

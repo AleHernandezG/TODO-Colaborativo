@@ -9,45 +9,57 @@ tags:
 - assertVisible: 'La lista de la compra, compartida'
 - tapOn: 'Crear una lista'
 
-- assertVisible: 'Crear la lista'
 - tapOn:
     id: 'create-community-name'
 - inputText: 'E2E Maestro'
 - tapOn:
     id: 'create-community-username'
 - inputText: 'Robot'
+- tapOn:
+    id: 'create-community-pin'
+- inputText: '1234'
 - hideKeyboard
 - tapOn: 'Crear la lista'
 
 - extendedWaitUntil:
-    visible: 'Estás dentro como Robot'
+    visible: 'E2E Maestro, lista actual.*'
     timeout: 20000
-- assertVisible: 'Aquí no hay nada todavía'
+- assertVisible: 'La lista está vacía'
 
 - tapOn:
     id: 'add-item-name'
 - inputText: 'Pan'
 - hideKeyboard
-- tapOn: 'Añadir uno'
 - tapOn: 'Añadir'
 
-- assertVisible: 'Por comprar'
+- assertVisible: 'Por comprar · 1'
+
+- tapOn: 'Pan, cantidad 1, pendiente'
+- assertVisible: 'Cambiar el artículo'
+- tapOn: 'Añadir uno'
+- tapOn: 'Guardar'
 - assertVisible: '×2'
 
 - tapOn: 'Marcar Pan como comprado'
-- assertVisible: 'Comprados'
 - assertVisible: 'Ya está todo comprado'
+- tapOn: 'Comprados, 1'
 
 - tapOn: 'Marcar Pan como pendiente'
-- assertVisible: 'Por comprar'
+- assertVisible: 'Por comprar · 1'
 
-- tapOn: 'Borrar Pan'
+- tapOn: 'Pan, cantidad 2, pendiente'
+- scrollUntilVisible:
+    element: 'Borrar de la lista'
+- tapOn: 'Borrar de la lista'
 - assertVisible: 'Pan borrado'
-- assertVisible: 'Aquí no hay nada todavía'
+- assertVisible: 'La lista está vacía'
 - tapOn: 'Deshacer'
-- assertVisible: 'Por comprar'
+- assertVisible: 'Por comprar · 1'
 
-- tapOn: 'Borrar Pan'
+- tapOn: 'Pan, cantidad 2, pendiente'
+- scrollUntilVisible:
+    element: 'Borrar de la lista'
+- tapOn: 'Borrar de la lista'
 - extendedWaitUntil:
     notVisible: 'Deshacer'
     timeout: 15000
@@ -56,8 +68,5 @@ tags:
     start: '50%, 35%'
     end: '50%, 75%'
 - extendedWaitUntil:
-    visible: 'Aquí no hay nada todavía'
+    visible: 'La lista está vacía'
     timeout: 20000
-
-- tapOn: 'Salir de esta lista'
-- assertVisible: 'La lista de la compra, compartida'

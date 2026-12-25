@@ -174,11 +174,11 @@ Opciones:
 el sitio donde mira, y solo aparece cuando hay algo encolado. C se puede sumar después sin rehacer
 nada.
 
-**Respuesta (2026-11-03): A, la marca en la fila.** Lo pinta el T-16.4: el icono `hourglass_top` y
-«Se enviará al recuperar la conexión» en la segunda línea de cada artículo con un cambio en la cola,
-y TalkBack lo lee con la fila. C queda para más adelante, sin fecha. Está en
+**Respuesta (2026-11-03): A, la marca en la fila.** La pintó el T-16.4 el 2026-12-24: el
+icono `hourglass_top` y «Se enviará al recuperar la conexión» en la segunda línea de cada artículo con
+un cambio en la cola, y TalkBack lo lee con la fila. C queda para más adelante, sin fecha. Está en
 [`DESIGN.md`](../../DESIGN.md), apartado «Conexión», y en el prompt
-[`T-16-4-lista-y-supermercado.md`](prompts/pendientes/T-16-4-lista-y-supermercado.md).
+[`T-16-4-lista-y-supermercado.md`](prompts/lanzados/T-16-4-lista-y-supermercado.md).
 
 ## P-06 · Restablecer otra vez un PIN temporal que se perdió
 

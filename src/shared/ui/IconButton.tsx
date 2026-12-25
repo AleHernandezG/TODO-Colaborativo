@@ -10,6 +10,7 @@ type IconButtonProps = {
   accessibilityLabel: string
   accessibilityHint?: string
   color?: keyof ThemeColors
+  variant?: 'plain' | 'primary'
   disabled?: boolean
   loading?: boolean
 }
@@ -19,7 +20,8 @@ export function IconButton({
   onPress,
   accessibilityLabel,
   accessibilityHint,
-  color = 'text',
+  variant = 'plain',
+  color = variant === 'primary' ? 'onPrimary' : 'text',
   disabled = false,
   loading = false,
 }: IconButtonProps) {
@@ -35,9 +37,9 @@ export function IconButton({
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: blocked, busy: loading }}
       style={{ width: minTouchTarget, height: minTouchTarget }}
-      className={`items-center justify-center rounded-full ${
-        blocked ? 'opacity-50' : 'active:opacity-70'
-      }`}
+      className={`items-center justify-center ${
+        variant === 'primary' ? 'rounded-md bg-primary dark:bg-primary-dark' : 'rounded-full'
+      } ${blocked ? 'opacity-50' : 'active:opacity-70'}`}
     >
       {loading ? <ActivityIndicator color={palette[color]} /> : <Icon name={icon} color={color} />}
     </Pressable>

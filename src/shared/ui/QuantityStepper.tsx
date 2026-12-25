@@ -2,6 +2,8 @@ import { Pressable, Text, View } from 'react-native'
 
 import { minTouchTarget, tabularNums } from '@/theme'
 
+import { Icon, type IconName } from './Icon'
+
 type QuantityStepperProps = {
   value: number
   onChange: (value: number) => void
@@ -22,9 +24,9 @@ export function QuantityStepper({
   const canDecrement = value > min
 
   return (
-    <View className="flex-row items-center gap-2">
+    <View className="flex-row items-center gap-3">
       <StepperButton
-        glyph="−"
+        icon="remove"
         accessibilityLabel={decrementLabel}
         disabled={!canDecrement}
         onPress={() => onChange(value - 1)}
@@ -37,7 +39,7 @@ export function QuantityStepper({
         {value}
       </Text>
       <StepperButton
-        glyph="+"
+        icon="add"
         accessibilityLabel={incrementLabel}
         onPress={() => onChange(value + 1)}
       />
@@ -46,12 +48,12 @@ export function QuantityStepper({
 }
 
 function StepperButton({
-  glyph,
+  icon,
   accessibilityLabel,
   onPress,
   disabled = false,
 }: {
-  glyph: string
+  icon: IconName
   accessibilityLabel: string
   onPress: () => void
   disabled?: boolean
@@ -65,10 +67,10 @@ function StepperButton({
       accessibilityState={{ disabled }}
       style={{ minWidth: minTouchTarget, minHeight: minTouchTarget }}
       className={`items-center justify-center rounded-md border border-line-strong dark:border-line-strong-dark ${
-        disabled ? 'opacity-40' : 'active:opacity-70'
+        disabled ? 'opacity-50' : 'active:opacity-70'
       }`}
     >
-      <Text className="text-2xl font-semibold text-content dark:text-content-dark">{glyph}</Text>
+      <Icon name={icon} />
     </Pressable>
   )
 }

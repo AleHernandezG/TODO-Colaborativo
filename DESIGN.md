@@ -180,20 +180,22 @@ deja de caber al 200 %.
 
 Lo que se pinta sale de `src/shared/ui`. Una pantalla no dibuja su propio botón, fila o cabecera.
 
-| Componente                                                                          | Qué es                                                                                                | Lo crea |
-| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------- |
-| `AppHeader`                                                                         | Cabecera de las pestañas, arriba                                                                      | ya está |
-| `ScreenHeader`                                                                      | Cabecera de lo que se abre encima                                                                     | ya está |
-| `ActionBar`                                                                         | La acción principal abajo, a todo el ancho, separada por `border-line`. Sube con el teclado           | ya está |
-| `StatusStrip`                                                                       | La franja de conexión bajo la cabecera. Sustituye a `OfflineBanner` y `RealtimeStatus`                | ya está |
-| `Icon`                                                                              | Un icono de Material Symbols, por `expo-symbols`, a `iconSize`                                        | ya está |
-| `IconButton`                                                                        | Un `Icon` en un área de 48 × 48, `rounded-full`, con `accessibilityLabel` obligatorio                 | ya está |
-| `ListRow`                                                                           | Fila de `rowMinHeight`, con hueco a la izquierda, dos líneas y hueco a la derecha                     | T-16.4  |
-| `EmptyState`                                                                        | Una frase que dice qué hacer y una acción debajo                                                      | T-16.4  |
-| `ErrorState`                                                                        | Lo mismo para un fallo de carga, con el código entre paréntesis                                       | T-16.4  |
-| `Button`                                                                            | Primario (`primary`), secundario (borde `line-strong`), de borrar (borde y texto `danger`) y de texto | ya está |
-| `Input`                                                                             | Etiqueta encima, campo de 48, ayuda o error debajo                                                    | ya está |
-| `Checkbox`, `QuantityStepper`, `Dialog`, `PickerDialog`, `SnackbarHost`, `BuildTag` | Sin cambios de papel                                                                                  | ya está |
+| Componente                                                                          | Qué es                                                                                                                                                        | Lo crea |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `AppHeader`                                                                         | Cabecera de las pestañas, arriba                                                                                                                              | ya está |
+| `ScreenHeader`                                                                      | Cabecera de lo que se abre encima                                                                                                                             | ya está |
+| `ActionBar`                                                                         | La acción principal abajo, a todo el ancho, separada por `border-line`. Sube con el teclado                                                                   | ya está |
+| `StatusStrip`                                                                       | La franja de conexión bajo la cabecera. Sustituye a `OfflineBanner` y `RealtimeStatus`                                                                        | ya está |
+| `Icon`                                                                              | Un icono de Material Symbols, por `expo-symbols`, a `iconSize`                                                                                                | ya está |
+| `IconButton`                                                                        | Un `Icon` en un área de 48 × 48, `rounded-full`, con `accessibilityLabel` obligatorio. La variante `primary`, con relleno y `rounded-md`, es el `+` de añadir | ya está |
+| `ListRow`                                                                           | Fila de `rowMinHeight`, con hueco a la izquierda, dos líneas y hueco a la derecha                                                                             | ya está |
+| `EmptyState`                                                                        | Una frase que dice qué hacer y una acción debajo                                                                                                              | ya está |
+| `ErrorState`                                                                        | Lo mismo para un fallo de carga, con el código entre paréntesis y «Reintentar»                                                                                | ya está |
+| `LoadingState`                                                                      | Indicador en `muted` y una frase («Cargando la lista…»), cuando no hay caché que pintar                                                                       | ya está |
+| `Chip`                                                                              | Una opción que se enciende y se apaga, `rounded-full` y de 48 de alto. Cómo se ve encendido, en «Estados»                                                     | ya está |
+| `Button`                                                                            | Primario (`primary`), secundario (borde `line-strong`), de borrar (borde y texto `danger`) y de texto                                                         | ya está |
+| `Input`                                                                             | Etiqueta encima, campo de 48, ayuda o error debajo                                                                                                            | ya está |
+| `Checkbox`, `QuantityStepper`, `Dialog`, `PickerDialog`, `SnackbarHost`, `BuildTag` | Sin cambios de papel                                                                                                                                          | ya está |
 
 `ScreenHeader` y `ActionBar` los creó el incremento 6 del T-15 para la pantalla del PIN, antes del
 T-16.3. El campo del PIN no va aquí: vive en `features/community`.
@@ -205,8 +207,9 @@ misma persona o cosa, el control es «Opciones de Bea» y abre un `Dialog` con c
 separada del resto y en `danger`.
 
 En la Lista el control de la izquierda es el checkbox y el resto de la fila abre `EditItemDialog`,
-donde están el nombre, Cantidad, Unidad, la foto y Borrar. La fila no lleva botones de cantidad: se
-cambia ahí. El diálogo lo dibuja el T-16.4 y espera OK antes de escribirlo.
+donde están el nombre, Cantidad, Pasillo, la foto y Borrar. La fila no lleva botones de cantidad: se
+cambia ahí. En el modo supermercado la fila entera marca el artículo. Un artículo sin foto no deja
+hueco.
 
 Un diálogo cuyo contenido no cabe hace scroll por dentro, con sus botones siempre a la vista. En
 una pantalla, el contenido hace scroll y la `ActionBar` se queda fija.
@@ -256,7 +259,7 @@ Sin red, el código de invitación se enseña el que está en caché con «Puede
 porque otro miembro lo puede haber rotado (ADR-0011). La presencia («Viendo la lista ahora») se
 esconde: sin red no se sabe quién mira.
 
-Un artículo con un cambio en la cola (alta, marcado o edición) lleva su marca en la fila: el icono
+Un artículo con un cambio en la cola (alta, marcado, edición o borrado) lleva su marca en la fila: el icono
 `hourglass_top` y «Se enviará al recuperar la conexión» en la segunda línea, en `text-sm muted`.
 Si la fila ya tenía segunda línea, la marca va delante y lo demás baja si no cabe. Desaparece
 cuando el servidor acepta el cambio. TalkBack la lee como parte de la fila: «Leche entera,
@@ -285,8 +288,8 @@ dibuja el incremento de esa pantalla antes de escribirlo, y espera OK:
 
 | Pantalla                  | Con datos   | Vacía       | Cargando sin caché | Error de carga | Sin red     | Al 200 %    |
 | ------------------------- | ----------- | ----------- | ------------------ | -------------- | ----------- | ----------- |
-| Lista                     | Boceto      | Boceto      | Inc. T-16.4        | Inc. T-16.4    | Boceto      | Boceto      |
-| Modo supermercado         | Boceto      | Inc. T-16.4 | Inc. T-16.4        | Inc. T-16.4    | Boceto      | Boceto      |
+| Lista                     | Boceto      | Boceto      | Boceto             | Boceto         | Boceto      | Boceto      |
+| Modo supermercado         | Boceto      | Boceto      | Boceto             | Boceto         | Boceto      | Boceto      |
 | Gastos                    | Boceto      | Boceto      | Inc. T-16.5        | Inc. T-16.5    | Inc. T-16.5 | Boceto      |
 | Nuevo gasto               | Boceto      | No aplica   | No aplica          | Inc. T-16.5    | Inc. T-16.5 | Boceto      |
 | Todos los gastos y Gasto  | Inc. T-16.5 | Inc. T-16.5 | Inc. T-16.5        | Inc. T-16.5    | Inc. T-16.5 | Inc. T-16.5 |
@@ -295,8 +298,7 @@ dibuja el incremento de esa pantalla antes de escribirlo, y espera OK:
 | Bienvenida, Crear, Unirse | Boceto      | No aplica   | No aplica          | Inc. T-16.6    | Inc. T-16.6 | Boceto      |
 
 Los diálogos al 200 % (`EditItemDialog`, Opciones de un miembro, el PIN temporal) también los dibuja
-cada incremento. El boceto de la Lista sin red es anterior a P-05 y no lleva la marca de
-pendiente en la fila: la dibuja el T-16.4.
+cada incremento; el de `EditItemDialog` ya está en los bocetos.
 
 ## Iconos
 
@@ -312,8 +314,11 @@ fuente que ya está en el árbol, sin código nativo (ADR-0028). Los que usa la 
 | PDF                                        | `picture_as_pdf` |
 | Volver                                     | `arrow_back`     |
 | Salir del supermercado                     | `close`          |
-| Selector de listas                         | `expand_more`    |
-| Añadir                                     | `add`            |
+| Selector de listas, desplegar              | `expand_more`    |
+| Añadir, sumar uno                          | `add`            |
+| Restar uno                                 | `remove`         |
+| Hacer foto                                 | `photo_camera`   |
+| Foto de la galería                         | `photo_library`  |
 | Opciones de una fila                       | `more_vert`      |
 | Ir a comprar                               | `shopping_cart`  |
 | Sin conexión                               | `cloud_off`      |
@@ -326,7 +331,7 @@ fuente que ya está en el árbol, sin código nativo (ADR-0028). Los que usa la 
 | Invitar a alguien                          | `person_add`     |
 | Unirme con un código                       | `key`            |
 | Tu PIN                                     | `pin`            |
-| Rotar el código                            | `refresh`        |
+| Rotar el código, reintentar                | `refresh`        |
 | Todos los gastos                           | `history`        |
 | Administrador                              | `shield_person`  |
 | Restablecer un PIN                         | `lock_reset`     |
@@ -351,9 +356,10 @@ En la Lista:
 1. El título: «Casa, lista actual. Cambiar de lista».
 2. «Miembros y código de invitación» y «Compartir la lista en PDF».
 3. La `StatusStrip`, si está.
-4. El campo de añadir y su botón, «Añadir a la lista».
+4. El campo, «Añadir a la lista», y su botón, «Añadir». No se llaman igual para que no se lean dos
+   controles seguidos con el mismo nombre.
 5. Cada artículo en una sola parada: «Leche entera, cantidad 2, pendiente». Activarla marca o
-   desmarca el artículo; Editar y Borrar van como acciones personalizadas
+   desmarca el artículo; Cambiar y Borrar van como acciones personalizadas
    (`accessibilityActions`), que TalkBack ofrece en su menú.
 6. «Comprados, 4, plegado».
 7. «Ir a comprar», la última fila.
@@ -377,7 +383,7 @@ Lo que se dibujó al 200 % en los bocetos y lo que manda cuando no cabe:
 - El código de invitación nunca se parte por la mitad de un grupo: si no cabe en una línea, cada
   grupo va en la suya.
 - El contenido hace scroll y la `ActionBar` se queda fija abajo.
-- Los chips, los botones de una tarjeta y los campos Cantidad y Unidad bajan a otra línea.
+- Los chips, los botones de una tarjeta y los botones de la foto en `EditItemDialog` bajan a otra línea.
 - La inicial de un avatar crece con la letra: el círculo es un mínimo, no un tamaño fijo.
 - En la Lista con la franja encendida, «Ir a comprar» en la `ActionBar` dejaba ver un solo artículo
   entero. Por eso es la última fila de la lista: así se ven dos y parte del tercero (emulador,

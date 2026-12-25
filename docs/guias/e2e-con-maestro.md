@@ -12,14 +12,13 @@ recorre igual cada vez y que nadie vuelve a probar entero después de la tercera
 
 | Flujo | Recorre |
 |---|---|
-| `camino-feliz.yaml` | Crear lista → añadir artículo con cantidad 2 → marcar comprado y volver a pendiente → borrar y deshacer → borrar de verdad → refrescar para confirmar que el servidor está de acuerdo → salir de la lista |
-| `cola-offline.yaml` | Crear lista → modo avión → añadir artículo → cerrar y reabrir la app sin red → recuperar red → confirmar contra el servidor que el artículo encolado llegó |
+| `camino-feliz.yaml` | Crear lista → añadir artículo → subir la cantidad a 2 en su diálogo → marcar comprado y volver a pendiente → borrar y deshacer → borrar de verdad → refrescar para confirmar que el servidor está de acuerdo |
+| `cola-offline.yaml` | Crear lista → modo avión → añadir artículo y ver su marca de pendiente → pasar por Gastos → cerrar y reabrir la app sin red → recuperar red → confirmar contra el servidor que el artículo encolado llegó |
 | `pin-unirse.yaml` | Crear lista como Ana con PIN → copiar el código → borrar datos y unirse como Bea → borrar datos y volver a entrar como Ana con su PIN y comprobar en Miembros que no hay una Ana2 → borrar datos y probar un PIN equivocado → botón atrás. Etiqueta `pin` |
 | `pin-cambiar.yaml` | Crear lista como Ana → cambiar el PIN en «Tu PIN» (primero con el actual mal) → entrar con el viejo y con el nuevo → unirse como Bea → Ana restablece el PIN de Bea, atrás no cierra el diálogo y «Hecho» sí → Bea entra con el temporal y ve «Cambia tu PIN». Etiqueta `pin` |
 
-**`camino-feliz.yaml` y `cola-offline.yaml` están desfasados desde la fase 15**: no rellenan el PIN,
-que es obligatorio al crear, y el primero pulsa «Salir de esta lista», que ya no existe (ADR-0025).
-Los rehace el T-16.7. Los dos del PIN se han recorrido enteros en el POCO, partidos en tramos (`fase-15.md`, apartado 15);
+`camino-feliz.yaml` y `cola-offline.yaml` se pusieron al día en el T-16.4 y pasaron en el emulador por
+tramos, sin el `clearState` del principio (`fase-16.md`, apartado 3). Los dos del PIN se han recorrido enteros en el POCO, partidos en tramos (`fase-15.md`, apartado 15);
 el último paso de `pin-cambiar.yaml` (cambiar el temporal desde la tarjeta) pide la migración B,
 aplicada el 2026-11-17. Con ella se recorrió a mano en el POCO, no con Maestro, porque `adb` no
 veía el móvil.
@@ -166,6 +165,23 @@ $A shell ip6tables -I OUTPUT -m owner --uid-owner <uid> -p tcp --dport 443 -j DR
 
 Se quita con las mismas órdenes y `-D` en vez de `-I`.
 
+### TalkBack
+
+`adb shell input tap` se salta TalkBack y `uiautomator dump` lo suspende mientras vuelca, así que con
+ninguno de los dos se sabe qué lee. Lo que sí pasa por él es el ratón de la consola del emulador,
+`adb -s emulator-5554 emu event mouse <x> <y> 0 <1|0>` (1 pulsa, 0 suelta). Al terminar se apaga y se
+comprueba que `settings get secure enabled_accessibility_services` da `null`.
+
+### Una foto en la galería
+
+```bash
+$A push foto.jpg /sdcard/Pictures/prueba.jpg
+$A shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/prueba.jpg
+```
+
+El selector del sistema no responde a los textos: se toca por coordenadas y después «CORTAR». Al
+terminar se borra la foto.
+
 ## Deja basura en la base de datos
 
 Cada ejecución crea una comunidad y un miembro reales en Supabase, porque los flujos hablan con
@@ -211,12 +227,13 @@ La excepción son los campos de texto. `Input` pinta la etiqueta como un `<Text>
 `TextInput` y le pone esa misma cadena como `accessibilityLabel`, así que hay dos elementos con
 el texto «Tu nombre» y el primero es la etiqueta, que no enfoca nada. Un `tapOn` por texto tocaría
 la etiqueta y el `inputText` siguiente se perdería. Por eso `Input` acepta un `testID` opcional y
-los tres campos que los flujos escriben lo llevan:
+los campos que los flujos escriben lo llevan:
 
 | `testID` | Campo |
 |---|---|
 | `create-community-name` | Nombre de la lista, en crear |
 | `create-community-username` | Tu nombre, en crear |
+| `create-community-pin` | Tu PIN, en crear |
 | `add-item-name` | Añadir a la lista, en la pantalla de lista |
 
 No hay `testID` en los botones y no hacen falta: `Button` pone la etiqueta como
@@ -225,7 +242,7 @@ puede pulsar.
 
 ## Cuando falla
 
-**Se queda esperando en «Estás dentro como Robot».** La creación de la lista es la única mutación
+**Se queda esperando en «E2E Maestro, lista actual».** La creación de la lista es la única mutación
 que no es optimista: espera al servidor porque el `join_code` lo genera él. Si el proyecto de
 Supabase está pausado (plan Free), aquí es donde se nota.
 
@@ -235,7 +252,8 @@ ejecutable en ese dispositivo: el guion manual de `docs/phases/fase-4.md` cubre 
 
 **`cola-offline.yaml` no ve «Leche» tras reabrir la app.** El persistidor de la caché escribe con
 un throttle de un segundo. Si el `stopApp` llega antes de esa escritura, no hay nada que
-rehidratar. Es el primer sospechoso antes de tocar nada del código.
+rehidratar. Es el primer sospechoso antes de tocar nada del código. Por eso el flujo pasa por Gastos y
+vuelve a Lista antes de cerrar: sin ese rodeo falló el 2026-12-24, con el `stopApp` a 0,1 s del alta.
 
 **Un `tapOn` no encuentra un texto que está claramente en pantalla.** Maestro compara con una
 expresión regular contra la cadena completa, no por trozos. «Añadir» no encuentra «Añadir uno», y
@@ -285,6 +303,9 @@ export JAVA_HOME="$(cygpath -w "$T/jdk-21")"
 export PATH="$T/jdk-21/bin:$T/platform-tools:$PATH"
 cmd //c "%USERPROFILE%\tools\maestro\bin\maestro.bat" --version
 ```
+
+Con `MSYS_NO_PATHCONV=1` puesto (lo pide el apartado del bundle local), `cmd //c` no funciona: llega
+como `//c` y no lanza nada. `unset MSYS_NO_PATHCONV` antes de llamar a Maestro.
 
 `maestro --version` pinta una línea de interrogaciones antes del número: es el banner en una consola
 sin UTF-8 y no afecta a nada.

@@ -70,6 +70,7 @@ jest.mock('../../hooks/use-items', () => ({
 
 jest.mock('../../hooks/use-item-image-url', () => ({ useItemImageUrl: () => ({ data: null }) }))
 jest.mock('../../hooks/use-items-realtime', () => ({ useItemsRealtime: () => 'connected' }))
+jest.mock('../../hooks/use-queued-item-ids', () => ({ useQueuedItemIds: () => new Set() }))
 jest.mock('../../hooks/use-add-item', () => ({ useAddItem: () => ({ mutate: jest.fn() }) }))
 jest.mock('../../hooks/use-toggle-purchased', () => ({
   useTogglePurchased: () => ({ mutate: jest.fn() }),

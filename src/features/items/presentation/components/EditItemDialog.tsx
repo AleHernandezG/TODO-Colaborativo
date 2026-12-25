@@ -4,9 +4,10 @@ import { Pressable, Text, View } from 'react-native'
 
 import { Button } from '@/shared/ui/Button'
 import { Dialog } from '@/shared/ui/Dialog'
+import { Icon } from '@/shared/ui/Icon'
 import { Input } from '@/shared/ui/Input'
 import { QuantityStepper } from '@/shared/ui/QuantityStepper'
-import { usePalette } from '@/theme'
+import { minTouchTarget } from '@/theme'
 
 import type { ItemImageChange } from '../../domain/edit-item'
 import type { Item } from '../../domain/item'
@@ -21,6 +22,7 @@ type EditItemDialogProps = {
   item: Item | null
   catalogImageUrl: string | null
   onDismiss: () => void
+  onDelete: (item: Item) => void
   onSave: (input: {
     itemId: string
     name: string
@@ -33,9 +35,14 @@ type EditItemDialogProps = {
 
 const keepImage: ItemImageChange = { kind: 'keep' }
 
-export function EditItemDialog({ item, catalogImageUrl, onDismiss, onSave }: EditItemDialogProps) {
+export function EditItemDialog({
+  item,
+  catalogImageUrl,
+  onDismiss,
+  onDelete,
+  onSave,
+}: EditItemDialogProps) {
   const { t } = useTranslation()
-  const palette = usePalette()
   const pickImage = usePickImage()
   const [name, setName] = useState('')
   const [quantity, setQuantity] = useState(1)
@@ -56,7 +63,7 @@ export function EditItemDialog({ item, catalogImageUrl, onDismiss, onSave }: Edi
   const previewPath = image.kind === 'clear' ? null : (item?.imagePath ?? null)
   const previewLocalUri = image.kind === 'replace' ? image.uri : null
   const hasImage = previewPath !== null || previewLocalUri !== null
-  const categoryMeta = getCategoryMetadata(category)
+  const categoryName = t(getCategoryMetadata(category).translationKey)
 
   const pick = async (source: 'camera' | 'gallery') => {
     const uri = await pickImage(source)
@@ -80,6 +87,13 @@ export function EditItemDialog({ item, catalogImageUrl, onDismiss, onSave }: Edi
     onDismiss()
   }
 
+  const remove = () => {
+    if (item) {
+      onDelete(item)
+      onDismiss()
+    }
+  }
+
   return (
     <>
       <Dialog
@@ -101,54 +115,44 @@ export function EditItemDialog({ item, catalogImageUrl, onDismiss, onSave }: Edi
             onSubmitEditing={save}
           />
 
-          <View className="gap-1.5">
-            <Text className="text-sm font-medium text-muted dark:text-muted-dark">
+          <View className="flex-row flex-wrap items-center justify-between gap-2">
+            <Text className="text-base font-medium text-content dark:text-content-dark">
+              {t('items.edit.quantityLabel')}
+            </Text>
+            <QuantityStepper
+              value={quantity}
+              onChange={setQuantity}
+              decrementLabel={t('items.quantity.decrement')}
+              incrementLabel={t('items.quantity.increment')}
+              valueLabel={t('items.quantity.value', { count: quantity })}
+            />
+          </View>
+
+          <View className="gap-2">
+            <Text className="text-base font-medium text-content dark:text-content-dark">
               {t('items.edit.categoryLabel')}
             </Text>
             <Pressable
               onPress={() => setPickerVisible(true)}
               accessibilityRole="button"
-              accessibilityLabel={t('items.categoryPicker.label', {
-                category: t(categoryMeta.translationKey),
-              })}
+              accessibilityLabel={t('items.categoryPicker.label', { category: categoryName })}
               accessibilityHint={t('items.categoryPicker.hint')}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                paddingHorizontal: 14,
-                paddingVertical: 10,
-                borderRadius: 10,
-                backgroundColor: palette.surface,
-                borderWidth: 1,
-                borderColor: palette.border,
-                minHeight: 48,
-              }}
+              style={{ minHeight: minTouchTarget }}
+              className="flex-row items-center justify-between gap-3 rounded-md border border-line-strong px-4 py-2 active:opacity-70 dark:border-line-strong-dark"
             >
-              <View className="flex-row items-center gap-2.5">
-                <Text style={{ fontSize: 20 }}>{categoryMeta.icon}</Text>
-                <Text style={{ fontSize: 15, color: palette.text }}>
-                  {t(categoryMeta.translationKey)}
-                </Text>
-              </View>
-              <Text style={{ fontSize: 13, color: palette.textMuted }}>▾</Text>
+              <Text className="flex-1 text-lg text-content dark:text-content-dark">
+                {categoryName}
+              </Text>
+              <Icon name="expandMore" color="textMuted" />
             </Pressable>
           </View>
 
-          <QuantityStepper
-            value={quantity}
-            onChange={setQuantity}
-            decrementLabel={t('items.quantity.decrement')}
-            incrementLabel={t('items.quantity.increment')}
-            valueLabel={t('items.quantity.value', { count: quantity })}
-          />
-
           <View className="gap-2">
-            <Text className="text-sm font-medium text-muted dark:text-muted-dark">
+            <Text className="text-base font-medium text-content dark:text-content-dark">
               {t('items.image.sectionLabel')}
             </Text>
 
-            <View className="flex-row items-center gap-3">
+            <View className="flex-row flex-wrap items-center gap-3">
               <ItemImage
                 path={previewPath}
                 localUri={previewLocalUri}
@@ -156,9 +160,10 @@ export function EditItemDialog({ item, catalogImageUrl, onDismiss, onSave }: Edi
                 name={name || t('items.image.sectionLabel')}
                 size={96}
               />
-              <View className="flex-1 gap-2">
+              <View className="grow gap-3">
                 <Button
                   label={t('items.image.camera')}
+                  icon="photoCamera"
                   onPress={() => void pick('camera')}
                   variant="secondary"
                   size="sm"
@@ -166,6 +171,7 @@ export function EditItemDialog({ item, catalogImageUrl, onDismiss, onSave }: Edi
                 />
                 <Button
                   label={t('items.image.gallery')}
+                  icon="photoLibrary"
                   onPress={() => void pick('gallery')}
                   variant="secondary"
                   size="sm"
@@ -177,12 +183,23 @@ export function EditItemDialog({ item, catalogImageUrl, onDismiss, onSave }: Edi
             {hasImage ? (
               <Button
                 label={t('items.image.remove')}
+                icon="close"
                 onPress={() => setImage({ kind: 'clear' })}
-                variant="secondary"
+                variant="text"
                 size="sm"
                 accessibilityHint={t('items.image.removeHint')}
               />
             ) : null}
+          </View>
+
+          <View className="border-t border-line pt-4 dark:border-line-dark">
+            <Button
+              label={t('items.edit.delete')}
+              icon="delete"
+              onPress={remove}
+              variant="danger"
+              size="sm"
+            />
           </View>
         </View>
       </Dialog>

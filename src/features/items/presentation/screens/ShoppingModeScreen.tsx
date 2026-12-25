@@ -1,23 +1,36 @@
 import { Redirect } from 'expo-router'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BackHandler, Pressable, SectionList, Text, View } from 'react-native'
+import { BackHandler, RefreshControl, SectionList, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { useActiveCommunityStore } from '@/features/community'
+import { useConnectionState } from '@/shared/hooks/use-connection-state'
 import { useGoToTab } from '@/shared/hooks/use-go-to-tab'
 import { useSnackbar } from '@/shared/hooks/use-snackbar'
 import { useKeepAwakeSafe } from '@/shared/lib/keep-awake'
+import { ActionBar } from '@/shared/ui/ActionBar'
 import { Button } from '@/shared/ui/Button'
+import { Chip } from '@/shared/ui/Chip'
 import { Dialog } from '@/shared/ui/Dialog'
-import { radius, tabularNums, usePalette } from '@/theme'
+import { EmptyState } from '@/shared/ui/EmptyState'
+import { ScreenHeader } from '@/shared/ui/ScreenHeader'
+import { StatusStrip } from '@/shared/ui/StatusStrip'
+import { tabularNums } from '@/theme'
 
 import type { Item } from '../../domain/item'
 import { groupItemsByAisle } from '../../domain/item-category'
+import { ItemsLoadError, ItemsUnavailable } from '../components/ItemsUnavailable'
+import { ShoppingItemRow } from '../components/ShoppingItemRow'
 import { useItems } from '../hooks/use-items'
+import { usePullToRefresh } from '../hooks/use-pull-to-refresh'
+import { useQueuedItemIds } from '../hooks/use-queued-item-ids'
 import { useTogglePurchased } from '../hooks/use-toggle-purchased'
+import { useItemsChannelStatus } from '../stores/items-channel-store'
 
 type ShoppingFilter = 'pending' | 'in_cart' | 'all'
+
+const noItems: Item[] = []
 
 export function ShoppingModeScreen() {
   const membership = useActiveCommunityStore((state) => state.membership)
@@ -28,6 +41,7 @@ export function ShoppingModeScreen() {
 
   return (
     <ShoppingModeView
+      key={membership.community.id}
       communityId={membership.community.id}
       communityName={membership.community.name}
     />
@@ -43,44 +57,88 @@ function ShoppingModeView({
 }) {
   const { t } = useTranslation()
   const goToTab = useGoToTab()
-  const palette = usePalette()
   const showSnackbar = useSnackbar()
 
-  // Mantener pantalla encendida mientras se hace la compra
   useKeepAwakeSafe('shopping-mode')
 
-  const { data: items = [], isLoading } = useItems(communityId)
-  const togglePurchased = useTogglePurchased(communityId)
+  const { data, isLoading, isError, isPaused, isFetching, error, failureReason, refetch } =
+    useItems(communityId)
+  const items = data ?? noItems
+  const { mutate: togglePurchased } = useTogglePurchased(communityId)
+  const queuedIds = useQueuedItemIds(communityId)
+  const channel = useItemsChannelStatus(communityId)
+  const pull = usePullToRefresh(refetch, isFetching)
+  const connection = useConnectionState({
+    channel,
+    loading: isFetching,
+    loadError: error ?? failureReason,
+  })
 
-  useEffect(() => {
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      goToTab('/list')
-      return true
-    })
-    return () => subscription.remove()
-  }, [goToTab])
+  const stripExplainsFailure =
+    connection.status === 'offline' || connection.status === 'unreachable'
 
   const [filter, setFilter] = useState<ShoppingFilter>('pending')
   const [showFinishDialog, setShowFinishDialog] = useState(false)
+  const [markedThisVisit, setMarkedThisVisit] = useState<ReadonlySet<string>>(() => new Set())
 
   const totalCount = items.length
-  const purchasedCount = items.filter((i) => i.isPurchased).length
-  const pendingCount = totalCount - purchasedCount
+  const purchasedCount = items.filter((item) => item.isPurchased).length
   const progressPercent = totalCount > 0 ? Math.round((purchasedCount / totalCount) * 100) : 0
+  const boughtSomething = items.some((item) => item.isPurchased && markedThisVisit.has(item.id))
 
-  const filteredItems = useMemo(() => {
-    if (filter === 'pending') return items.filter((i) => !i.isPurchased)
-    if (filter === 'in_cart') return items.filter((i) => i.isPurchased)
-    return items
-  }, [items, filter])
+  const leave = useCallback(() => {
+    if (boughtSomething) {
+      setShowFinishDialog(true)
+    } else {
+      goToTab('/list')
+    }
+  }, [boughtSomething, goToTab])
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (showFinishDialog) {
+        setShowFinishDialog(false)
+      } else {
+        leave()
+      }
+      return true
+    })
+    return () => subscription.remove()
+  }, [showFinishDialog, leave])
 
   const sections = useMemo(() => {
-    const groups = groupItemsByAisle(filteredItems)
-    return groups.map((g) => ({
-      title: `${g.metadata.icon} ${t(g.metadata.translationKey)} (${g.items.length})`,
-      data: g.items,
+    const visible = items.filter(
+      (item) => filter === 'all' || item.isPurchased === (filter === 'in_cart'),
+    )
+    return groupItemsByAisle(visible).map((group) => ({
+      key: group.category,
+      title: t(group.metadata.translationKey),
+      data: group.items,
     }))
-  }, [filteredItems, t])
+  }, [items, filter, t])
+
+  const toggle = useCallback(
+    (item: Item) => {
+      setMarkedThisVisit((current) => {
+        const next = new Set(current)
+        if (item.isPurchased) {
+          next.delete(item.id)
+        } else {
+          next.add(item.id)
+        }
+        return next
+      })
+      togglePurchased(item)
+    },
+    [togglePurchased],
+  )
+
+  const renderItem = useCallback(
+    ({ item }: { item: Item }) => (
+      <ShoppingItemRow item={item} queued={queuedIds.has(item.id)} onToggle={() => toggle(item)} />
+    ),
+    [queuedIds, toggle],
+  )
 
   const handleFinishPurchase = () => {
     setShowFinishDialog(false)
@@ -89,177 +147,100 @@ function ShoppingModeView({
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-background dark:bg-background-dark">
-      {/* Header superior con modo compra y botón volver */}
-      <View
-        style={{
-          paddingHorizontal: 20,
-          paddingTop: 12,
-          paddingBottom: 16,
-          borderBottomWidth: 1,
-          borderColor: palette.border,
-          backgroundColor: palette.surface,
-          gap: 12,
-        }}
-      >
-        <View className="flex-row items-center justify-between">
-          <View className="flex-1">
-            <View className="flex-row items-center gap-2">
-              <Text style={{ fontSize: 22 }}>🛒</Text>
-              <Text
-                accessibilityRole="header"
-                style={{ fontSize: 20, fontWeight: '700', color: palette.text }}
-              >
-                {t('shoppingMode.title')}
-              </Text>
-            </View>
-            <Text style={{ fontSize: 13, color: palette.textMuted }}>{communityName}</Text>
-          </View>
+    <SafeAreaView
+      importantForAccessibility={showFinishDialog ? 'no-hide-descendants' : 'auto'}
+      className="flex-1 bg-background dark:bg-background-dark"
+    >
+      <ScreenHeader
+        title={t('shoppingMode.title', { name: communityName })}
+        backIcon="close"
+        backLabel={t('shoppingMode.exit')}
+        onBack={leave}
+      />
+      <StatusStrip status={connection.status} code={connection.code} />
 
-          <Button
-            label={t('shoppingMode.exit')}
-            onPress={() => goToTab('/list')}
-            variant="secondary"
-            size="sm"
-            fullWidth={false}
-            accessibilityHint={t('shoppingMode.exitHint')}
-          />
-        </View>
-
-        {/* Barra de progreso visual */}
-        <View className="gap-1.5">
-          <View className="flex-row items-center justify-between">
-            <Text style={[tabularNums, { fontSize: 13, fontWeight: '600', color: palette.text }]}>
-              {t('shoppingMode.progress', {
-                purchased: purchasedCount,
-                total: totalCount,
-                percent: progressPercent,
-              })}
-            </Text>
-            <Text
-              style={[tabularNums, { fontSize: 13, color: palette.primary, fontWeight: '700' }]}
-            >
-              {progressPercent}%
-            </Text>
-          </View>
-          <View
-            style={{
-              height: 8,
-              backgroundColor: palette.border,
-              borderRadius: 4,
-              overflow: 'hidden',
-            }}
-          >
-            <View
-              style={{
-                width: `${progressPercent}%`,
-                height: '100%',
-                backgroundColor: palette.primary,
-                borderRadius: 4,
-              }}
-            />
-          </View>
-        </View>
-
-        {/* Filtros de estado */}
-        <View
-          style={{
-            flexDirection: 'row',
-            backgroundColor: palette.background,
-            borderRadius: radius.md,
-            padding: 3,
-            gap: 4,
-          }}
-        >
-          <FilterTab
-            label={t('shoppingMode.tabs.pending', { count: pendingCount })}
-            active={filter === 'pending'}
-            onPress={() => setFilter('pending')}
-          />
-          <FilterTab
-            label={t('shoppingMode.tabs.inCart', { count: purchasedCount })}
-            active={filter === 'in_cart'}
-            onPress={() => setFilter('in_cart')}
-          />
-          <FilterTab
-            label={t('shoppingMode.tabs.all', { count: totalCount })}
-            active={filter === 'all'}
-            onPress={() => setFilter('all')}
-          />
-        </View>
-      </View>
-
-      {/* Lista de artículos con botones grandes y táctiles (≥56pt) */}
       <SectionList
         sections={sections}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 16, gap: 8, flexGrow: 1 }}
+        renderItem={renderItem}
+        initialNumToRender={14}
+        maxToRenderPerBatch={10}
+        windowSize={7}
+        removeClippedSubviews
+        updateCellsBatchingPeriod={50}
+        contentContainerClassName="grow pb-6"
+        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />}
         renderSectionHeader={({ section }) => (
-          <View
-            style={{
-              paddingVertical: 8,
-              paddingHorizontal: 4,
-              backgroundColor: palette.background,
-            }}
-          >
-            <Text
-              style={{
-                fontSize: 14,
-                fontWeight: '700',
-                color: palette.textMuted,
-                textTransform: 'uppercase',
-                letterSpacing: 0.5,
-              }}
-            >
-              {section.title}
-            </Text>
-          </View>
+          <AisleHeader title={section.title} count={section.data.length} />
         )}
-        renderItem={({ item }) => (
-          <ShoppingModeItemRow item={item} onToggle={() => togglePurchased.mutate(item)} />
-        )}
+        ListHeaderComponent={
+          totalCount > 0 ? (
+            <View className="gap-3 px-4 pt-3">
+              {isError && !isPaused && !stripExplainsFailure ? (
+                <ItemsLoadError
+                  error={error}
+                  retrying={isFetching}
+                  onRetry={() => void refetch()}
+                />
+              ) : null}
+              <Progress purchased={purchasedCount} total={totalCount} percent={progressPercent} />
+              <View className="flex-row flex-wrap gap-3">
+                <Chip
+                  label={t('shoppingMode.tabs.pending')}
+                  selected={filter === 'pending'}
+                  onPress={() => setFilter('pending')}
+                />
+                <Chip
+                  label={t('shoppingMode.tabs.inCart')}
+                  selected={filter === 'in_cart'}
+                  onPress={() => setFilter('in_cart')}
+                />
+                <Chip
+                  label={t('shoppingMode.tabs.all')}
+                  selected={filter === 'all'}
+                  onPress={() => setFilter('all')}
+                />
+              </View>
+            </View>
+          ) : null
+        }
         ListEmptyComponent={
-          <View className="flex-1 items-center justify-center p-8">
-            <Text style={{ fontSize: 44, marginBottom: 8 }}>
-              {filter === 'pending' && totalCount > 0 ? '🎉' : '🛒'}
-            </Text>
-            <Text
-              style={{
-                fontSize: 16,
-                fontWeight: '600',
-                color: palette.text,
-                textAlign: 'center',
-              }}
+          totalCount > 0 ? (
+            <EmptyFilter filter={filter} />
+          ) : (
+            <ItemsUnavailable
+              hasData={data !== undefined}
+              isFetching={isFetching}
+              isLoading={isLoading}
+              isPaused={isPaused}
+              isError={isError}
+              error={error}
+              onRetry={() => void refetch()}
             >
-              {isLoading
-                ? t('common.loading')
-                : filter === 'pending' && totalCount > 0
-                  ? t('shoppingMode.allPurchased')
-                  : t('shoppingMode.empty')}
-            </Text>
-          </View>
+              <EmptyState
+                title={t('shoppingMode.emptyTitle')}
+                message={t('shoppingMode.empty')}
+                action={{
+                  label: t('shoppingMode.backToList'),
+                  onPress: () => goToTab('/list'),
+                }}
+              />
+            </ItemsUnavailable>
+          )
         }
       />
 
-      {/* Botón flotante inferior para finalizar la compra */}
-      <View
-        style={{
-          paddingHorizontal: 16,
-          paddingVertical: 12,
-          borderTopWidth: 1,
-          borderColor: palette.border,
-          backgroundColor: palette.surface,
-        }}
-      >
-        <Button
-          label={t('shoppingMode.finishButton')}
-          onPress={() => setShowFinishDialog(true)}
-          disabled={totalCount === 0}
-          accessibilityHint={t('shoppingMode.finishButtonHint')}
-        />
-      </View>
+      {totalCount > 0 ? (
+        <ActionBar>
+          <Button
+            label={t('shoppingMode.finishButton')}
+            icon="check"
+            onPress={() => setShowFinishDialog(true)}
+            accessibilityHint={t('shoppingMode.finishButtonHint')}
+          />
+        </ActionBar>
+      ) : null}
 
-      {/* Diálogo de confirmación para finalizar la compra */}
       <Dialog
         visible={showFinishDialog}
         title={t('shoppingMode.finishDialog.title')}
@@ -268,7 +249,7 @@ function ShoppingModeView({
         onConfirm={handleFinishPurchase}
         cancelLabel={t('common.cancel')}
       >
-        <Text style={{ fontSize: 15, color: palette.text, lineHeight: 22 }}>
+        <Text className="text-base text-content dark:text-content-dark">
           {t('shoppingMode.finishDialog.message', {
             purchased: purchasedCount,
             total: totalCount,
@@ -279,129 +260,66 @@ function ShoppingModeView({
   )
 }
 
-function FilterTab({
-  label,
-  active,
-  onPress,
+function Progress({
+  purchased,
+  total,
+  percent,
 }: {
-  label: string
-  active: boolean
-  onPress: () => void
+  purchased: number
+  total: number
+  percent: number
 }) {
-  const palette = usePalette()
+  const { t } = useTranslation()
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="tab"
-      accessibilityState={{ selected: active }}
-      style={{
-        flex: 1,
-        minHeight: 38,
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderRadius: radius.sm,
-        backgroundColor: active ? palette.surface : 'transparent',
-      }}
-    >
-      <Text
-        style={{
-          fontSize: 13,
-          fontWeight: active ? '700' : '500',
-          color: active ? palette.primary : palette.textMuted,
-        }}
-      >
-        {label}
-      </Text>
-    </Pressable>
+    <View accessible className="gap-2">
+      <View className="flex-row flex-wrap items-center justify-between gap-2">
+        <Text
+          style={tabularNums}
+          className="text-base font-medium text-content dark:text-content-dark"
+        >
+          {t('shoppingMode.progress', { purchased, total })}
+        </Text>
+        <Text style={tabularNums} className="text-base text-muted dark:text-muted-dark">
+          {t('shoppingMode.percent', { percent })}
+        </Text>
+      </View>
+      <View className="h-2 overflow-hidden rounded-full bg-line dark:bg-line-dark">
+        <View
+          style={{ width: `${percent}%` }}
+          className="h-full rounded-full bg-primary dark:bg-primary-dark"
+        />
+      </View>
+    </View>
   )
 }
 
-function ShoppingModeItemRow({ item, onToggle }: { item: Item; onToggle: () => void }) {
-  const palette = usePalette()
-  const { t } = useTranslation()
-
+function AisleHeader({ title, count }: { title: string; count: number }) {
   return (
-    <Pressable
-      onPress={onToggle}
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked: item.isPurchased }}
-      accessibilityLabel={`${item.quantity} ${item.name}`}
-      accessibilityHint={item.isPurchased ? t('items.row.uncheckHint') : t('items.row.checkHint')}
-      style={{
-        minHeight: 60,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingHorizontal: 16,
-        paddingVertical: 12,
-        borderRadius: radius.md,
-        backgroundColor: item.isPurchased ? palette.surface + '66' : palette.surface,
-        borderWidth: 1.5,
-        borderColor: item.isPurchased ? palette.primary + '55' : palette.border,
-        opacity: item.isPurchased ? 0.75 : 1,
-      }}
+    <View
+      accessible
+      accessibilityRole="header"
+      accessibilityLabel={`${title}, ${count}`}
+      className="flex-row items-center justify-between gap-3 px-4 pb-1 pt-4"
     >
-      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        {/* Checkbox táctil grande */}
-        <View
-          style={{
-            width: 32,
-            height: 32,
-            borderRadius: 8,
-            borderWidth: 2,
-            borderColor: item.isPurchased ? palette.primary : palette.textMuted,
-            backgroundColor: item.isPurchased ? palette.primary : 'transparent',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          {item.isPurchased && (
-            <Text style={{ color: palette.onPrimary, fontSize: 18, fontWeight: '700' }}>✓</Text>
-          )}
-        </View>
+      <Text className="flex-1 text-lg font-semibold text-content dark:text-content-dark">
+        {title}
+      </Text>
+      <Text style={tabularNums} className="text-sm text-muted dark:text-muted-dark">
+        {count}
+      </Text>
+    </View>
+  )
+}
 
-        {/* Nombre y cantidad */}
-        <View style={{ flex: 1 }}>
-          <Text
-            style={{
-              fontSize: 17,
-              fontWeight: item.isPurchased ? '400' : '600',
-              color: item.isPurchased ? palette.textMuted : palette.text,
-              textDecorationLine: item.isPurchased ? 'line-through' : 'none',
-            }}
-            numberOfLines={2}
-          >
-            {item.name}
-          </Text>
-        </View>
-      </View>
-
-      {/* Cantidad destacada */}
-      <View
-        style={{
-          minWidth: 36,
-          height: 36,
-          borderRadius: 18,
-          backgroundColor: item.isPurchased ? palette.border : palette.primary + '18',
-          alignItems: 'center',
-          justifyContent: 'center',
-          paddingHorizontal: 8,
-          marginLeft: 8,
-        }}
-      >
-        <Text
-          style={[
-            tabularNums,
-            {
-              fontSize: 15,
-              fontWeight: '700',
-              color: item.isPurchased ? palette.textMuted : palette.primary,
-            },
-          ]}
-        >
-          x{item.quantity}
-        </Text>
-      </View>
-    </Pressable>
+function EmptyFilter({ filter }: { filter: ShoppingFilter }) {
+  const { t } = useTranslation()
+  if (filter === 'in_cart') {
+    return <EmptyState message={t('shoppingMode.emptyCart')} />
+  }
+  return (
+    <EmptyState
+      title={t('shoppingMode.allPurchasedTitle')}
+      message={t('shoppingMode.allPurchased')}
+    />
   )
 }

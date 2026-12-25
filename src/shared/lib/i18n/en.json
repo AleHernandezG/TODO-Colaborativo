@@ -127,17 +127,15 @@
   "items": {
     "add": {
       "label": "Add to the list",
-      "placeholder": "Milk, bread, eggs…",
       "submit": "Add",
       "submitHint": "Adds the item to the list"
     },
     "edit": {
-      "open_one": "{{name}}",
-      "open_other": "{{name}}, quantity {{count}}",
-      "openHint": "Opens a window to change the name and the quantity",
       "title": "Edit the item",
       "nameLabel": "Name",
-      "categoryLabel": "Category / Aisle",
+      "quantityLabel": "Quantity",
+      "categoryLabel": "Aisle",
+      "delete": "Delete from the list",
       "submit": "Save"
     },
     "image": {
@@ -149,7 +147,6 @@
       "remove": "Remove the photo",
       "removeHint": "The item is left without a photo",
       "empty": "This item has no photo",
-      "attached": "Attached photo",
       "preview": "Photo of {{name}}",
       "uploading": "Uploading the photo of {{name}}",
       "cameraDenied": "You haven't given camera permission. You can change it in your phone's settings.",
@@ -163,14 +160,16 @@
     },
     "sections": {
       "pending": "To buy",
-      "purchased": "Bought"
+      "purchased": "Bought",
+      "pendingCount": "To buy · {{count}}",
+      "purchasedCount": "Bought ({{count}})",
+      "purchasedLabel": "Bought, {{count}}"
     },
     "markPurchased": "Mark {{name}} as bought",
     "markPending": "Mark {{name}} as still to buy",
-    "delete": "Delete {{name}}",
     "deleted": "{{name}} deleted",
-    "emptyTitle": "Nothing here yet",
-    "empty": "Type the first thing you need to buy up top and hit \"Add\".",
+    "emptyTitle": "The list is empty",
+    "empty": "Type what you need up top.",
     "allDone": "Everything's bought",
     "loading": "Loading the list…",
     "loadError": "Couldn't load the items.",
@@ -194,17 +193,16 @@
     },
     "shoppingMode": {
       "button": "Go shopping",
-      "buttonHint": "Opens supermarket shopping mode with screen kept awake and optimized view"
+      "buttonHint": "Opens the list sorted by aisle and keeps the screen on"
     },
     "grouping": {
-      "label": "Organize",
-      "standard": "Standard",
-      "byAisle": "By Aisle"
+      "byAisle": "By aisle",
+      "hint": "Splits what is left to buy by supermarket aisle"
     },
     "categoryPicker": {
-      "title": "Select category",
-      "label": "Category {{category}}",
-      "hint": "Opens the picker to change the item's category"
+      "title": "Choose an aisle",
+      "label": "Aisle: {{category}}",
+      "hint": "Opens the list of aisles so you can change it"
     },
     "categories": {
       "fruits_vegetables": "Fruit & Veg",
@@ -219,22 +217,33 @@
       "other": "Other / Misc"
     },
     "row": {
+      "pending": "{{name}}, quantity {{quantity}}, to buy",
+      "purchased": "{{name}}, quantity {{quantity}}, bought",
+      "queued": "It will be sent when you're back online",
+      "edit": "Edit",
+      "delete": "Delete",
       "checkHint": "Marks it as bought",
       "uncheckHint": "Moves it back to the list"
-    }
+    },
+    "invite": "Invite someone",
+    "inviteHint": "Opens the list's invite code"
   },
   "shoppingMode": {
-    "title": "Shopping Mode",
-    "exit": "Exit",
-    "exitHint": "Return to standard list",
-    "progress": "{{purchased}} of {{total}} items",
+    "title": "Shopping · {{name}}",
+    "exit": "Exit supermarket mode",
+    "progress": "{{purchased}} of {{total}} in the cart",
+    "percent": "{{percent}}%",
     "tabs": {
-      "pending": "To buy ({{count}})",
-      "inCart": "In cart ({{count}})",
-      "all": "All ({{count}})"
+      "pending": "To buy",
+      "inCart": "In the cart",
+      "all": "All"
     },
-    "allPurchased": "You have bought all pending items!",
-    "empty": "No items in this tab.",
+    "allPurchasedTitle": "Everything's in the cart",
+    "allPurchased": "Tap \"Finish shopping\" to go back to the list.",
+    "emptyCart": "Nothing in the cart yet.",
+    "emptyTitle": "Nothing to buy",
+    "empty": "Go back to the list and type what you need.",
+    "backToList": "Back to the list",
     "finishButton": "Finish shopping",
     "finishButtonHint": "Shows the final shopping summary",
     "finishSuccess": "Shopping finished! {{count}} items purchased.",

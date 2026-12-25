@@ -71,7 +71,7 @@ Orden de las próximas sesiones (P-04, respuesta A con A1), una por prompt. Los 
    [`diseno/bocetos.html`](../diseno/bocetos.html). Alejandro sacó Recetas y Menú semanal de la
    app: se esconden en el T-16.3, sin borrar código ni datos, y el T-16 pasa a siete incrementos.
    [P-05](PREGUNTAS.md#p-05--marca-de-pendiente-de-enviar-en-cada-fila) respondida: cada artículo
-   con un cambio en la cola lleva su marca en la fila, y la pinta el T-16.4.
+   con un cambio en la cola lleva su marca en la fila, y la pintó el T-16.4.
 4. Incremento 6 del T-15, la pantalla del PIN con el diseño nuevo y la migración B:
    [`T-15.md`](prompts/lanzados/T-15.md). El código se hizo el 2026-11-03: la pantalla del PIN y los mensajes
    de unirse están en el POCO con el update `01a1a227`. La B
@@ -82,20 +82,25 @@ Orden de las próximas sesiones (P-04, respuesta A con A1), una por prompt. Los 
    [ADR-0029](../adr/ADR-0029-pin-temporal-expuesto-y-migracion-b-acotada.md), aceptado el 2026-11-17. Diario en
    [`fase-15.md`](../phases/fase-15.md), apartado 15.
 5. T-16.3, las pestañas: [`T-16-3-navegacion.md`](prompts/lanzados/T-16-3-navegacion.md). Hecho el
-   2026-12-24 y visto en el emulador con el bundle puesto a mano; falta el `eas update` y mirar su
-   pie. Dos pestañas, `AppHeader`, `StatusStrip`, el código de invitación en Miembros, y fuera las
+   2026-12-24, publicado y visto en el emulador (pie `v1.3.1 · 01a2a9c0`). Dos pestañas, `AppHeader`, `StatusStrip`, el código de invitación en Miembros, y fuera las
    pantallas de Recetas y Menú y las sugerencias del catálogo. Sin build: `NativeTabs` corre en el
    APK 1.3.1. Jest con 90 suites y 654 tests, `test:rls` 113/113, y la lista de excepciones de
    diseño baja a 18 entradas y 89 líneas. Diario en [`fase-16.md`](../phases/fase-16.md).
-6. T-16.4 a T-16.7, con sus prompts en `prompts/pendientes/` y el orden en
+6. T-16.4, la lista y el modo supermercado:
+   [`T-16-4-lista-y-supermercado.md`](prompts/lanzados/T-16-4-lista-y-supermercado.md). Hecho el
+   2026-12-24 y visto en el emulador con el bundle puesto a mano; falta el `eas update`, mirar su pie
+   y correr `camino-feliz` y `cola-offline` enteros. Sin build. Jest con 94 suites y 684 tests, y la
+   lista de excepciones de diseño baja a 13 entradas y 29 líneas. Diario en
+   [`fase-16.md`](../phases/fase-16.md).
+7. T-16.5 a T-16.7, con sus prompts en `prompts/pendientes/` y el orden en
    [`ORDEN.md`](prompts/pendientes/ORDEN.md).
-7. Incrementos 5, 7, 8, 9, 10 y 11 del T-15, en el orden de la tabla de la auditoría, sin lo que
+8. Incrementos 5, 7, 8, 9, 10 y 11 del T-15, en el orden de la tabla de la auditoría, sin lo que
    absorbieron el arreglo de Gastos y el T-16 (ficha del T-16, «Absorbe»).
 - El guion de la fase 15 en el emulador (`fase-15.md`, apartado 4). El selector ya se vio en el POCO
   y el cambio de lista en el emulador, con el T-16.3; falta el resto del guion.
 
-**Siguiente: T-16.4, la lista y el modo supermercado**, con su prompt en
-[`prompts/pendientes/T-16-4-lista-y-supermercado.md`](prompts/pendientes/T-16-4-lista-y-supermercado.md).
+**Siguiente: T-16.5, gastos y miembros**, con su prompt en
+[`prompts/pendientes/T-16-5-gastos-y-miembros.md`](prompts/pendientes/T-16-5-gastos-y-miembros.md).
 Las pruebas se hacen en el emulador `agora-movil`, no en el POCO, desde el 2026-12-24.
 ADR-0028, ADR-0029 y ADR-0030 aceptados el 2026-11-17. El incremento 6 queda cerrado: el tramo c5
 y el cambio de PIN desde la tarjeta pasaron en el POCO con la B aplicada (`fase-15.md`, «c5 con la
@@ -127,9 +132,14 @@ de aquí y se apunta en el diario de la fase que lo cerró.
   se aparcó por coste frente a riesgo.
 - **`use-remove-member.ts` invalida el código de invitación sin test.** Es una línea; entra con el
   primer test que se escriba para ese hook.
-- **`camino-feliz.yaml` y `cola-offline.yaml` están desfasados desde la fase 15**: no rellenan el
-  PIN y el primero pulsa «Salir de esta lista», que ya no existe (ADR-0025). Hasta arreglarlos,
-  `npm run test:e2e` falla en ellos.
+- **Sin caché y con el servidor mudo, «Reintentar» tarda unos 170 s en salir**: `postgrest-js` hace
+  cuatro intentos de 12 s y Query los repite tres veces (fase 16, incremento 4). Mientras, la franja
+  dice que no se llega al servidor. Se arregla en `src/shared/lib` y vale para todas las pantallas.
+- **Con un `Dialog` abierto, TalkBack pasa por lo que hay detrás.** La Lista y el modo supermercado
+  esconden su contenido, pero no las dos pestañas, y las demás pantallas no esconden nada (fase 16,
+  incremento 4). Pide un arreglo único en `Dialog` o en el layout.
+- **`pr-review-toolkit:silent-failure-hunter` no se ha pasado sobre el T-16.4**, que toca estados de
+  error: no estaba disponible en esa sesión.
 - **TypeScript 6** sigue excluido de `expo doctor` a propósito (fase 15, apartado 6).
 - **La atribución de Open Food Facts** es obligatoria si el catálogo llega a traer datos suyos
   (`docs/guias/fuentes-de-datos-del-catalogo.md`).
@@ -167,7 +177,7 @@ detrás de los dos incrementos que cambian código.
 | ------- | ----------------------------------------- | -------------------------- | ------------------------------------------ |
 | T-0…T-14 | MVP y fases post-MVP                     | Cerradas                   | [`docs/phases/`](../phases/)               |
 | T-15    | Varias listas y plan de arreglos          | Abierto, incrementos 3 a 11 | [`fase-15.md`](../phases/fase-15.md)      |
-| T-16    | Rediseño de las pantallas                 | Abierto, incrementos 1 y 2 hechos | [`fase-16.md`](../phases/fase-16.md) |
+| T-16    | Rediseño de las pantallas                 | Abierto, incrementos 1 a 4 hechos | [`fase-16.md`](../phases/fase-16.md) |
 
 ## Fichas
 
@@ -209,7 +219,8 @@ miembros (5); bienvenida, crear y unirse (6); cierre con TalkBack, letra al máx
 los tres flujos de Maestro al día (7).
 **Absorbe del T-15:** del incremento 7 de la auditoría, los puntos 1 a 3 y los respaldos del canal
 de miembros del 7 (los hace el arreglo de Gastos) y los puntos 4, 5 y 6 (hechos en el T-16.3); del
-incremento 8, el bloque 3 de accesibilidad y diseño (T-16.4 y T-16.5) y, en miembros, los mensajes
+incremento 8, el bloque 3 de accesibilidad y diseño (lo de artículos y modo supermercado, hecho en
+el T-16.4; lo de miembros, en el T-16.5) y, en miembros, los mensajes
 concatenados del bloque 2 (T-16.5). El fallo 23, blanco sobre el primario en oscuro, va al T-16.3
 por `src/shared/ui`; el aviso de unos 12 s sin red (hallazgo 5 de `fase-15.md`) está diseñado en la
 `StatusStrip` y se pinta en el T-16.3, sin tocar el timeout. Los bloques 1 y 2 del incremento 8 y

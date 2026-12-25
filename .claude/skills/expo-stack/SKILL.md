@@ -561,6 +561,10 @@ T-16.3: se arregla antes de reponerla. `recipes` y `meal_plan_slots`
 todavía lo abren dentro de la lectura (`useRecipes`, `useMealPlanWeek`), y Recetas → Menú puede
 repetirlo. Las dos cosas están apuntadas en el ROADMAP para lo que queda del incremento 7.
 
+Una pantalla que se abre encima y necesita saber si el canal está caído no abre otro: lo lee de un
+store. `useItemsRealtime` publica el estado en `items-channel-store.ts` y `ShoppingModeScreen` lo lee
+con `useItemsChannelStatus(communityId)`, que devuelve `connecting` si el estado es de otra lista.
+
 ### Realtime contra el borrado con deshacer
 
 Durante los 5 s de "Deshacer" la fila ya no se ve pero **sigue en el servidor**. Si en esa
@@ -808,6 +812,12 @@ encolarlas sería esperar para siempre o crear dos comunidades.
 lista sin datos cae en el estado vacío y le dice al usuario que su lista compartida está vacía
 cuando lo que pasa es que no se ha podido leer. Mira `isPaused` **antes** que `isError`.
 
+**Qué filas tienen un cambio en la cola se pregunta a las mutaciones**, no se guarda en la caché.
+`useQueuedItemIds(communityId)` lo saca con `useMutationState` de las `variables` de cada mutación de
+artículos pendiente: las que están en pausa sin red, y las que se enviaron antes de la última
+reconexión hasta que el servidor responde. Con red, una mutación en vuelo no lleva marca. Una mutación nueva de artículos tiene que entrar en su `switch` por
+`mutationKey`, o su fila no lleva la marca «Se enviará al recuperar la conexión» (P-05).
+
 - Conflictos: last-write-wins por `updated_at`. Es suficiente aquí. Que dos personas marquen
   el mismo artículo como comprado a la vez no es un problema que necesite CRDTs.
 
@@ -1023,8 +1033,8 @@ SF Symbols en iOS, con los nombres de la tabla de `DESIGN.md`. Uno nuevo entra e
 con la del sistema, así que `Icon` divide por `fontScale` para quedarse en 24. `Icon` se esconde de
 TalkBack; el nombre lo pone `IconButton`, con `accessibilityLabel` obligatorio.
 
-Los glifos de texto (`✕`, `←`) que quedan en las pantallas sin rediseñar se van con el T-16.4 y el
-T-16.5. Mientras estén, su peso acompaña al del texto de al lado.
+Los glifos de texto (`✕`, `←`) que quedan en las pantallas sin rediseñar se van con el T-16.5 y el
+T-16.6. Mientras estén, su peso acompaña al del texto de al lado.
 
 ## Accesibilidad
 

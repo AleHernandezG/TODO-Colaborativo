@@ -1,7 +1,8 @@
 import { Image } from 'expo-image'
 import { useTranslation } from 'react-i18next'
-import { ActivityIndicator, Text, View } from 'react-native'
+import { ActivityIndicator, View } from 'react-native'
 
+import { Icon } from '@/shared/ui/Icon'
 import { radius } from '@/theme'
 
 import { useItemImageUrl } from '../hooks/use-item-image-url'
@@ -55,7 +56,7 @@ export function ItemImage({
         style={box}
         className="items-center justify-center border border-dashed border-line-strong dark:border-line-strong-dark"
       >
-        <Text className="text-xl">📷</Text>
+        <Icon name="photoCamera" color="textMuted" />
       </View>
     )
   }

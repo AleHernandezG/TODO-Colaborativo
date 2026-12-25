@@ -1,8 +1,8 @@
 # Fase 16: Rediseño de las pantallas
 
 - **Fecha:** 2026-11-02 (abierta con el incremento 1)
-- **Estado:** Incrementos 1 a 3 hechos: las herramientas, la foto de partida, el diseño sin código y
-  la navegación por pestañas. Del 4 al 7, pendientes. El paquete tenía ocho incrementos y queda en siete al salir Recetas y Menú.
+- **Estado:** Incrementos 1 a 4 hechos: las herramientas, la foto de partida, el diseño sin código,
+  la navegación por pestañas, y la Lista con el modo supermercado. Del 5 al 7, pendientes. El paquete tenía ocho incrementos y queda en siete al salir Recetas y Menú.
 - **Commit:** pendiente, lo hace Alejandro.
 - **Decisión de fondo:** [P-04](../plan/PREGUNTAS.md#p-04--alcance-y-orden-del-rediseño) y la
   ficha del T-16 en el [ROADMAP](../plan/ROADMAP.md). La navegación, en
@@ -111,6 +111,32 @@ números, en el apartado 3.
 - Los puntos 4, 5 y 6 del incremento 7 del T-15 quedan hechos aquí. El 6 no estaba en el prompt: el
   atrás del sistema en modo supermercado vuelve a Lista, y con el diálogo abierto lo cierra antes.
 
+### Incremento 4: la Lista y el modo supermercado (2026-12-24)
+
+No cambian `domain/`, `data/` ni las mutaciones. Tampoco hay nada nativo: va por update a la 1.3.1.
+
+- **La fila** es `ListRow`, de `src/shared/ui`: 56 dp en la Lista y 64 en el modo supermercado. En la
+  Lista la casilla marca y el resto de la fila abre `EditItemDialog`; en el supermercado la fila
+  entera marca. Un artículo sin foto no deja hueco, y la Lista no enseña precios.
+- **La marca de pendiente** (P-05): `useQueuedItemIds` mira con `useMutationState` las mutaciones de
+  artículos que siguen en la cola de esa lista, y la fila lleva el reloj y «Se enviará al recuperar la
+  conexión» hasta que el servidor contesta.
+- **`AddItemBar`** es el nombre y un botón `+`. Entra con cantidad 1 y el pasillo se deduce del
+  nombre; los dos se cambian luego en `EditItemDialog`.
+- **`EditItemDialog`**: Nombre, Cantidad, Pasillo, la foto y «Borrar de la lista».
+- **Los comprados** se pliegan en «Comprados (n)» y «Por pasillos» es un chip en la cabecera
+  «Por comprar · n».
+- **Cargando, vacío, sin caché y error** son cuatro casos distintos en las dos pantallas. Antes el
+  modo supermercado enseñaba «vacío» cuando la carga fallaba.
+- **Atrás y la cruz del modo supermercado** hacen lo mismo: si se ha marcado algo en esa visita
+  sale el diálogo de fin de compra, y si no, se vuelve sin preguntar.
+- **En `src/shared/ui`**, cinco componentes nuevos: `ListRow`, `EmptyState`, `ErrorState`, `Chip` y
+  `LoadingState`. `IconButton` gana la variante `primary`; `Button`, un icono y la variante
+  `text`; `ScreenHeader`, la cruz; e `Input`, la etiqueta oculta.
+- `design-rules-exceptions.json` baja de 18 entradas y 89 líneas a 13 y 29, sin ninguna de estas dos
+  pantallas.
+- `camino-feliz.yaml` y `cola-offline.yaml`, desfasados desde la fase 15, vuelven a valer.
+
 ## 3. Verificación
 
 **En el POCO F5**, el 2026-11-03, con la 1.3.1 y el update `01a19e5d` (pie `v1.3.1 · 01a19e5d`):
@@ -195,6 +221,71 @@ la carga que se atasca, la región viva, la ruta de la notificación, el alta si
 4. Con Gastos abierto, cambia de lista en la cabecera: sigue en Gastos, con los de la otra.
 5. Activa el modo avión: la franja dice «Sin conexión. Lo que cambies se enviará al recuperarla.»
 6. Abre Miembros: arriba está el código, con Compartir como botón principal.
+
+**Incremento 4, en el emulador `agora-movil`** (Android 14, 411 dp, APK 1.3.1), el 2026-12-24, con el
+bundle puesto a mano. **El pie seguía en `v1.3.1 · 01a2a9c0`**, el update del T-16.3, así que falta
+verlo con el suyo.
+
+`inspect:screen`, antes y después. Lo de antes se midió en el emulador con el T-16.3; el POCO del
+T-16.1 daba 6 pulsables por debajo de 48 dp en la Lista y 5 en el supermercado.
+
+| Pantalla y letra | Pulsables | Menos de 48 dp | Menos de 44 dp | Separaciones de menos de 8 dp |
+| --- | --- | --- | --- | --- |
+| Lista, 100 % | 31 → 17 | 3 → 0 | 3 → 0 | 18 → 9 |
+| Lista, 200 % | 25 → 17 | 2 → 0 | 0 → 0 | 14 → 9 |
+| Supermercado, 100 % | 11 → 9 | 3 → 0 | 3 → 0 | 2 → 1 |
+| Supermercado, 200 % | 9 → 9 | 0 → 0 | 0 → 0 | 2 → 1 |
+
+Las ocho medidas de después (claro y oscuro) no marcan pisados, sin nombre, repetidos, fuera de
+pantalla ni aplastados. El script sigue saliendo con 2 por las separaciones, que son filas contiguas a
+todo el ancho y la casilla frente a la fila de al lado (3,4 y 4,6 dp). Las filas de una lista se tocan
+a propósito: miden 56 y 64 dp de alto, y separarlas gastaría pantalla sin ganar puntería.
+Capturas y JSON en `~/tools/capturas/2026-12/`, con prefijo `t164-`.
+
+- **Con red:** añadir, marcar, editar, borrar y Deshacer.
+- **Sin red:** los cambios entran en la cola con su marca, siguen al cerrar y reabrir la app, y al
+  volver la red se envían sin duplicados. Un borrado sin red reaparece con su marca al reabrir y se
+  va cuando se envía.
+- **Servidor cortado con caché:** el cambio se deshace y sale el error, con la franja encendida.
+- **Sin caché:** sin red dice «Sin conexión y todavía no hay ninguna lista guardada en este móvil.».
+  Con el servidor cortado, «Cargando la lista…», la franja con «(unreachable)» y el error con
+  «Reintentar» a los 173 s en la Lista y 167 s en el supermercado. Nunca dice que la lista está vacía.
+- **Atrás y la cruz**, con marcados y sin ellos, y «Cancelar» deja en la pantalla. El supermercado
+  vacío, en claro y oscuro.
+- **200 artículos** (`scripts/seed-200-items.mjs`, ya limpiados):
+
+  | Qué | Fotogramas | Con tirón | p95 |
+  | --- | --- | --- | --- |
+  | Desplazar la Lista | 333 | 1 (0,30 %) | 18 ms |
+  | Desplazar el supermercado | 330 | 2 (0,61 %) | 18 ms |
+
+  Marcar un artículo: 18 fotogramas, p50 de 20 ms, p90 de 23 y p99 de 32.
+- **Letra al 200 %** con un nombre de 40 caracteres, en la fila y en el diálogo.
+- **Fotos:** un artículo sin foto, uno con la del catálogo y uno con foto propia desde la galería.
+- **TalkBack 14.2:** cada fila es una parada, el doble toque la marca y Acciones ofrece «Cambiar» y
+  «Borrar». Deshacer se anuncia, el alta añade y el supermercado lee sus encabezados y el progreso. El
+  diálogo de edición se lee entero, después de las dos pestañas.
+- **Maestro:** `camino-feliz` y `cola-offline` pasan por tramos, sin el `clearState` ni la bienvenida
+  del principio, porque borran el bundle puesto a mano. El segundo falló la primera vez (apartado 5).
+- **No comprobado:** el update por aire y su pie, los dos flujos enteros con `clearState`, Hacer foto con
+  la cámara, el diálogo de fin de compra con TalkBack, HyperOS y dos móviles a la vez.
+
+**Incremento 4, en el PC:** typecheck limpio, lint con 0 errores y los 8 avisos que ya estaban,
+`test:coverage` con 94 suites y 684 tests y 91,91 % de líneas (al empezar, 90 y 654), y
+`npx expo export --platform android` sin error. `test:rls`, `test:realtime` y `test:hooks` no se
+lanzaron: no cambia la base, los canales ni los hooks.
+
+**Cómo probar el incremento 4 a mano**, tras el `eas update` y con la app abierta dos veces:
+
+1. El pie de Lista enseña el id del update nuevo, no `01a2a9c0`.
+2. Escribe «leche» y pulsa `+`: entra sola, con cantidad 1. Tócala: se abre el diálogo con Nombre,
+   Cantidad, Pasillo, la foto y «Borrar de la lista».
+3. Marca la casilla: baja a «Comprados (1)», plegado.
+4. Bórrala desde el diálogo y pulsa «Deshacer»: vuelve.
+5. Activa el modo avión y añade «pan»: la fila dice «Se enviará al recuperar la conexión». Cierra la
+   app del todo y ábrela: sigue ahí con su marca. Quita el modo avión: la marca se va y hay un solo pan.
+6. En la última fila, «Ir a comprar». Atrás sin marcar nada vuelve a la Lista. Entra otra vez, marca
+   uno y pulsa atrás: pregunta si se termina la compra.
 
 ## 4. Cómo se usa el script
 
@@ -438,6 +529,49 @@ No toca `src/` ni la base de datos.
   tirar para refrescar en Gastos, que no traía liquidaciones ni miembros. Los otros dos van en su
   prompt: el estado vacío sin red (T-16.4 y T-16.5) y el icono `shopping_cart` (T-16.4).
 
+### Incremento 4 (2026-12-24)
+
+Las seis primeras las aprobó Alejandro con el plan y sus dibujos:
+
+- **Atrás en el supermercado** pregunta solo si se marcó algo en esa visita. El prompt decía «con
+  artículos marcados», pero así también preguntaría por lo que compró otro ayer. El texto del diálogo
+  no cambia (P-01).
+- **Deshacer sigue en el Snackbar**, cinco segundos. Se descartó deslizar la fila: no se descubre
+  solo y TalkBack no lo tiene.
+- **«Ir a comprar» es la última fila**, y se esconde mientras se escribe. La barra fija dejaba ver un
+  solo artículo al 200 %.
+- **`EditItemDialog` no tiene Unidad.** `DESIGN.md` la pedía, pero el artículo no guarda ninguna
+  unidad. En su sitio va el Pasillo, que sí existe.
+- **La marca de pendiente sale de las mutaciones**, no de la caché. Un «pendiente» guardado en la
+  caché habría que limpiarlo a mano y se queda colgado si la mutación falla.
+- **Una parada de TalkBack por fila**, con Cambiar y Borrar como `accessibilityActions`.
+
+Lo que salió después:
+
+- **Sin emojis en los pasillos de estas dos pantallas**, aunque ADR-0024 los pida: `DESIGN.md` no
+  admite emojis como iconos y TalkBack los lee. Aprobado con el plan. Es solo el aspecto: las
+  categorías y su orden no cambian. Los emojis siguen en `ITEM_CATEGORIES`, pero ya no se pintan en
+  ninguna parte (el PDF nunca los llevó).
+- **Al añadir se escribe solo el nombre.** Cantidad, pasillo y foto se cambian tocando la fila. Iba en
+  el plan aprobado, pero sin avisar de que contradice el punto 1 de ADR-0023. Esto y los emojis los
+  recoge [ADR-0031](../adr/ADR-0031-alta-solo-con-nombre-y-pasillos-sin-emojis.md), propuesto: falta
+  que Alejandro lo acepte, y entonces se apunta en la línea `Estado:` de los dos viejos.
+- **El estado del canal de artículos** se publica en `items-channel-store.ts`. El canal lo abre la
+  Lista y el supermercado necesita saber si está caído para pintar la franja; abrir otro repetiría el
+  fallo de Gastos. Es client state, así que va en Zustand.
+- **El indicador de tirar para refrescar** sale solo si alguien ha tirado (`usePullToRefresh`). Con
+  `isFetching` a secas saltaba en cada refresco de Realtime.
+- **Con un diálogo abierto, la lista de detrás se esconde de TalkBack**
+  (`importantForAccessibility`). Sin eso el foco leía la lista antes que el diálogo.
+- **`cola-offline` falló la primera vez** porque cerraba la app 0,1 s después del alta y la caché se
+  escribe en disco como mucho una vez por segundo. El flujo pasa ahora por Gastos y vuelve antes de
+  cerrar. Quien mate la app en ese segundo sigue pudiendo perder el alta; ya pasaba y no se toca aquí.
+- **De `architecture-guard` y `revisor-interfaz`**, todo aplicado menos uno: el botón `+` se sigue
+  llamando «Añadir» y no «Añadir a la lista», porque el campo ya se llama así y TalkBack leería dos
+  controles seguidos con el mismo nombre. `DESIGN.md` lo dice ahora de esa forma.
+- **`pr-review-toolkit:silent-failure-hunter` no se pasó**: no estaba disponible en la sesión. El prompt
+  lo pedía porque se tocan estados de error.
+
 ## 6. Deuda asumida
 
 - En la tableta solo se ha visto el arranque sin red. La lista se vio cambiando el tamaño de pantalla
@@ -456,7 +590,7 @@ No toca `src/` ni la base de datos.
   incremento los dibuja antes de escribir su pantalla.
 - Del incremento 2: las 7 entradas de recetas y menú se quedan para siempre en
   `design-rules-exceptions.json` mientras esas pantallas no vuelvan.
-- Del incremento 3: `StatusStrip` no está en Miembros ni en modo supermercado. Van en el T-16.5 y el
+- Del incremento 3: `StatusStrip` no está en Miembros. Va en el T-16.5. En modo supermercado la puso el
   T-16.4.
 - Del incremento 3: `RecipeDetailScreen` conserva un `push('/list')`. Nadie monta esa pantalla; si
   vuelve, tiene que usar `useGoToTab`.
@@ -466,3 +600,18 @@ No toca `src/` ni la base de datos.
   Es la deuda del incremento 7 del T-15.
 - Del incremento 3: quedan en la base real las listas `E2E Segunda`, `E2E PIN` y `E2E PIN cambiar`,
   y las de `test:rls`. Se ven con `npm run test-lists`.
+- Del incremento 4: **sin caché y con el servidor mudo, «Reintentar» tarda unos 170 s en salir**:
+  `postgrest-js` hace cuatro intentos de 12 s y Query los repite tres veces. Ya pasaba; la franja lo
+  avisa a los pocos segundos. El arreglo está en `src/shared/lib` y en los repositorios, y afecta a
+  todas las pantallas. En el ROADMAP.
+- Del incremento 4: con un `Dialog` abierto TalkBack pasa todavía por las dos pestañas, y el resto de
+  pantallas con diálogo no esconden lo de detrás. Pide resolverlo una vez, en `Dialog` o en el
+  layout. En el ROADMAP.
+- Del incremento 4: con red, la marca de pendiente puede verse un momento al reenviar la cola tras
+  reconectar. Es verdad mientras dura.
+- Del incremento 4: «¡Compra completada!» sale también con cambios en la cola. El texto es de P-01 y no
+  dice que se haya guardado.
+- Del incremento 4: abrir el supermercado con un enlace directo, sin pasar por la Lista, enseña la
+  franja de Realtime caído. Es cierto, porque nadie abrió el canal. Desde la Lista no pasa.
+- Del incremento 4: quedan en la base real una lista `E2E T164` y dos `E2E Offline`.
+  `npm run test-lists` no reconoce la primera, porque su nombre no está entre los de los flujos.

@@ -158,6 +158,8 @@ td.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
 .qty { flex: none; font-weight: 500; font-variant-numeric: tabular-nums; }
 .sect { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 16px; font-weight: 700; border-bottom: 1px solid var(--a-line); }
 .sect .grow { flex: 1; min-width: 0; }
+.sect.wrap { flex-wrap: wrap; }
+.sect.wrap .grow { flex: 1 0 auto; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { min-height: 48px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 9999px; border: 1px solid var(--a-strong); font-weight: 600; }
 .chip.on { background: var(--a-primary); border-color: var(--a-primary); color: var(--a-on); }
@@ -176,6 +178,17 @@ td.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
 .kb .krow { display: flex; gap: 6px; justify-content: center; }
 .kb .krow i { flex: 1; max-width: 34px; height: 44px; border-radius: 6px; background: var(--a-keyface); }
 .kb.num .krow i { max-width: 120px; }
+.row .pend { display: flex; align-items: flex-start; gap: 4px; }
+    .row .pend .ms { flex: none; }
+    .err-ic, .err-tx { color: var(--a-danger); }
+    .stepper { display: flex; align-items: center; gap: 16px; }
+    .thumb.big { width: 96px; height: 96px; border-radius: 10px; }
+    .photo { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+    .photo-btns { flex: 1 1 170px; display: flex; flex-direction: column; gap: 8px; }
+    .photo-btns .btn { width: 100%; }
+    .dlg-scroll { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+    .dlg-scroll > * { flex-shrink: 0; }
+    .dlg-acts { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding-top: 12px; border-top: 1px solid var(--a-line); }
 .scrim { position: absolute; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 5; }
 .dialog { width: 100%; max-height: 100%; overflow: hidden; background: var(--a-bg); border-radius: 16px; padding: 24px 20px 16px; display: flex; flex-direction: column; gap: 12px; }
 .dialog .opts { display: flex; flex-direction: column; }
@@ -318,9 +331,11 @@ td.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
     ['Detergente líquido', '×1', 'Limpieza', 'soap'],
     ['Aceite de oliva virgen extra', '×1', 'Aceites', 'water_drop'],
   ];
-  const itemRow = (o, [n, q, m, ph], done, r64, tbn) => `<div class="row ${r64 ? 'r64' : ''} ${done ? 'done' : ''}">
+  const PENDING = `<span class="t-sm muted pend">${I('hourglass_top', 's16')}<span>Se enviará al recuperar la conexión</span></span>`;
+  const queued = ([n, q, m, ph], second = '') => [n, q, second, ph, true];
+  const itemRow = (o, [n, q, m, ph, pend], done, r64, tbn) => `<div class="row ${r64 ? 'r64' : ''} ${done ? 'done' : ''}">
       ${tbn ? TB(o, tbn) : ''}${chk(done)}<span class="thumb">${I(ph)}</span>
-      <span class="main"><span class="name t-lg">${n}</span><span class="t-sm muted">${m}</span></span>
+      <span class="main"><span class="name t-lg">${n}</span>${pend ? PENDING : ''}${m ? `<span class="t-sm muted">${m}</span>` : ''}</span>
       <span class="qty t-base">${q}</span>
     </div>`;
 
@@ -329,12 +344,14 @@ td.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
       <span class="iconbtn boxed" style="background:var(--a-primary);color:var(--a-on);border-color:var(--a-primary)">${TB(o, 6)}${I('add')}</span>
     </div>`;
 
-  const listBody = (o, n = 6, opts = {}) => `${addRow(o, opts.focus, opts.value)}${opts.pinCard || ''}${opts.sugg || ''}
-      <div class="sect t-base"><span class="grow">Por comprar · ${opts.pending || 8}</span></div>
-      ${ITEMS.slice(0, n).map((it, i) => itemRow(o, it, false, false, i === 0 ? 7 : 0)).join('')}
-      <div class="sect t-base">${TB(o, 8)}<span class="grow">Comprados (${opts.bought || 4})</span>${I('expand_more')}</div>`;
+  const pendingHead = (n) => `<div class="sect wrap t-base"><span class="grow">Por comprar · ${n}</span><span class="chip">Por pasillos</span></div>`;
 
-  const goShopping = (o) => `<div class="abar">${TB(o, 9)}${btn('Ir a comprar', 'secondary', 'shopping_cart')}</div>`;
+  const listBody = (o, n = 6, opts = {}) => `${addRow(o, opts.focus, opts.value)}${opts.pinCard || ''}${opts.sugg || ''}
+      ${pendingHead(opts.pending || 8)}
+      ${ITEMS.slice(0, n).map((it, i) => itemRow(o, opts.pend && i === 0 ? queued(it, it[2]) : it, false, false, i === 0 ? 7 : 0)).join('')}
+      <div class="sect t-base">${TB(o, 8)}<span class="grow">Comprados (${opts.bought || 4})</span>${I('expand_more')}</div>${opts.kb ? '' : goShopping(o)}`;
+
+  const goShopping = (o) => `<div class="pad" style="padding:16px">${TB(o, 9)}${btn('Ir a comprar', 'secondary', 'shopping_cart')}</div>`;
 
   const S = {};
 
@@ -342,7 +359,6 @@ td.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
     header: appHeader(o, o.longName ? 'Compra semanal de la casa de los abuelos' : 'Casa', ['group', 'picture_as_pdf']),
     strip: strip(o, o.strip),
     body: listBody(o, o.rows || 6, o),
-    abar: o.kb ? '' : goShopping(o),
     snack: o.snack || '',
     kb: o.kb,
     tabs: 0,
@@ -361,28 +377,25 @@ td.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
   S.list200 = (o) => phone(o, {
     header: appHeader(o, 'Casa', ['group', 'picture_as_pdf']),
     strip: strip(o, 'offline'),
-    body: `${addRow(o)}<div class="sect t-base"><span class="grow">Por comprar · 20</span></div>
-      ${ITEMS.slice(0, 5).map((it) => itemRow(o, it, false)).join('')}`,
-    abar: goShopping(o),
+    body: `${addRow(o)}${pendingHead(20)}
+      ${ITEMS.slice(0, 5).map((it, i) => itemRow(o, i === 0 ? queued(it, it[2]) : it, false)).join('')}`,
     tabs: 0,
   });
 
   S.list200items = (o) => phone(o, {
     header: appHeader(o, 'Casa', ['group', 'picture_as_pdf']),
-    body: `${addRow(o)}<div class="sect t-base"><span class="grow">Por comprar · 20</span></div>
+    body: `${addRow(o)}${pendingHead(20)}
       ${ITEMS.slice(2, 8).map((it) => itemRow(o, it, false)).join('')}
-      <div class="sect t-base"><span class="grow">Comprados (180)</span>${I('expand_more')}</div>`,
-    abar: goShopping(o),
+      <div class="sect t-base"><span class="grow">Comprados (180)</span>${I('expand_more')}</div>${goShopping(o)}`,
     tabs: 0,
   });
 
   S.listBought = (o) => phone(o, {
     header: appHeader(o, 'Casa', ['group', 'picture_as_pdf']),
-    body: `${addRow(o)}<div class="sect t-base"><span class="grow">Por comprar · 2</span></div>
+    body: `${addRow(o)}${pendingHead(2)}
       ${ITEMS.slice(0, 2).map((it) => itemRow(o, it, false)).join('')}
       <div class="sect t-base"><span class="grow">Comprados (4)</span>${I('expand_less')}</div>
-      ${ITEMS.slice(4, 8).map((it) => itemRow(o, it, true)).join('')}`,
-    abar: goShopping(o),
+      ${ITEMS.slice(4, 8).map((it) => itemRow(o, it, true)).join('')}${goShopping(o)}`,
     tabs: 0,
   });
 
@@ -399,14 +412,12 @@ td.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
         <span class="t-base">Eres la única persona admin de esta lista. Sin PIN, cualquiera con el código podría entrar como tú.</span>
         ${btn('Poner mi PIN', 'secondary', 'pin', 'sm')}
       </div></div>` }),
-    abar: goShopping(o),
     tabs: 0,
   });
 
   S.switcher = (o) => phone(o, {
     header: appHeader(o, 'Casa', ['group', 'picture_as_pdf']),
     body: listBody(o, 5),
-    abar: goShopping(o),
     tabs: 0,
     overlay: `<div class="scrim"><div class="dialog">
         <span class="t-xl fw7">Tus listas</span>
@@ -420,7 +431,7 @@ td.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
 
   S.shopping = (o) => phone(o, {
     header: subHeader('Comprando · Casa', null, 'close'),
-    body: `<div class="pad" style="padding-bottom:8px">
+    body: `<div class="pad" style="display:flex;flex-direction:column;padding-bottom:8px">
         <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="t-base fw6">8 de 25 en el carro</span><span class="t-base muted tab">32 %</span></div>
         <div class="progress"><i style="width:32%"></i></div>
         <div class="chips t-base"><span class="chip on">${I('check', 's20')}Por comprar</span><span class="chip">En el carro</span><span class="chip">Todos</span></div>
@@ -430,6 +441,67 @@ td.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
       <div class="sect t-lg"><span class="grow">Lácteos</span><span class="t-sm muted fw5">2</span></div>
       ${itemRow(o, ITEMS[0], false, true)}${itemRow(o, ITEMS[4], false, true)}`,
     abar: abar(btn('Finalizar compra', 'primary', 'check')),
+  });
+
+  const loadingBlock = (text) => `<div class="empty" role="status">${I('progress_activity', 'muted')}<span class="t-base muted">${text}</span></div>`;
+  const errorBlock = (text, action = 'Reintentar') => `<div class="empty" role="alert">
+        <span class="err-ic">${I('error')}</span>
+        <span class="t-base err-tx">${text}</span>
+        ${btn(action, 'secondary', 'refresh', 'sm')}
+      </div>`;
+  const listHeader = (o) => appHeader(o, 'Casa', ['group', 'picture_as_pdf']);
+  const shopHeader = () => subHeader('Comprando · Casa', null, 'close');
+
+  S.listLoading = (o) => phone(o, { header: listHeader(o), body: `${addRow(o)}${loadingBlock('Cargando la lista…')}`, tabs: 0 });
+  S.listError = (o) => phone(o, { header: listHeader(o), body: `${addRow(o)}${errorBlock('No se pudieron cargar los artículos. (42501)')}`, tabs: 0 });
+  S.shopLoading = (o) => phone(o, { header: shopHeader(), body: loadingBlock('Cargando la lista…') });
+  S.shopError = (o) => phone(o, { header: shopHeader(), body: errorBlock('No se pudieron cargar los artículos. (42501)') });
+  S.shopEmpty = (o) => phone(o, {
+    header: shopHeader(),
+    body: `<div class="empty">
+        <span class="t-xl fw7">No hay nada que comprar</span>
+        <span class="t-base muted">Vuelve a la lista y escribe lo que hace falta.</span>
+        ${btn('Volver a la lista', 'secondary', '', 'sm')}
+      </div>`,
+  });
+  S.shopDone = (o) => phone(o, {
+    header: shopHeader(),
+    body: `<div class="pad" style="display:flex;flex-direction:column;padding-bottom:8px">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="t-base fw6">25 de 25 en el carro</span><span class="t-base muted tab">100 %</span></div>
+        <div class="progress"><i style="width:100%"></i></div>
+        <div class="chips t-base"><span class="chip on">${I('check', 's20')}Por comprar</span><span class="chip">En el carro</span><span class="chip">Todos</span></div>
+      </div>
+      <div class="empty"><span class="t-xl fw7">Ya está todo en el carro</span><span class="t-base muted">Pulsa «Finalizar compra» para volver a la lista.</span></div>`,
+    abar: abar(btn('Finalizar compra', 'primary', 'check')),
+  });
+  S.pendingRows = (o) => phone(o, {
+    header: listHeader(o),
+    strip: strip(o, 'offline'),
+    body: `${addRow(o)}${pendingHead(3)}
+      ${itemRow(o, queued(ITEMS[0]), false)}
+      ${itemRow(o, queued(ITEMS[2], '1,15 € orientativo, visto hace 3 semanas'), false)}
+      ${itemRow(o, ITEMS[3], false)}
+      <div class="sect t-base"><span class="grow">Comprados (1)</span>${I('expand_less')}</div>
+      ${itemRow(o, queued(ITEMS[1]), true)}${goShopping(o)}`,
+    tabs: 0,
+  });
+  S.editItem = (o) => phone(o, {
+    header: listHeader(o),
+    body: listBody(o, 5),
+    tabs: 0,
+    overlay: `<div class="scrim"><div class="dialog">
+        <span class="t-xl fw7">Cambiar el artículo</span>
+        <div class="dlg-scroll">
+          ${field('Nombre', 'Leche entera')}
+          <div class="field"><span class="lab t-base">Cantidad</span>
+            <div class="stepper"><span class="iconbtn boxed">${I('remove')}</span><span class="t-xl fw7 tab">2</span><span class="iconbtn boxed">${I('add')}</span></div></div>
+          ${field('Pasillo', 'Lácteos', { trail: `<span style="margin-left:auto;display:flex">${I('expand_more')}</span>` })}
+          <div class="field"><span class="lab t-base">Foto de referencia</span>
+            <div class="photo"><span class="thumb big">${I('water_full')}</span><div class="photo-btns">${btn('Hacer foto', 'secondary', 'photo_camera', 'sm')}${btn('De la galería', 'secondary', 'photo_library', 'sm')}${btn('Quitar la foto', 'text', 'close')}</div></div></div>
+          <div style="padding-top:4px">${btn('Borrar de la lista', 'danger', 'delete')}</div>
+        </div>
+        <div class="dlg-acts">${btn('Cancelar', 'text')}${btn('Guardar', 'primary', '', 'sm')}</div>
+      </div></div>`,
   });
 
   S.members = (o) => phone(o, {
@@ -572,7 +644,8 @@ td.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
         { name: 'Lista', route: '/list', inc: 'T-16.3 y T-16.4', s: 'list', notes: [
           'La cabecera lleva el selector y dos iconos de 48 dp: Miembros (con el código) y el PDF. Nada de texto al lado del título.',
           'El campo de añadir es la acción principal y va fijo arriba, para que el teclado no lo tape.',
-          '«Ir a comprar» va en la barra de abajo, como secundaria. Se esconde mientras escribes.',
+          '«Ir a comprar» es la última fila de la lista, como secundaria: fija abajo, al 200 % dejaba ver un solo artículo. Se esconde mientras escribes.',
+          '«Por pasillos» es un chip que agrupa los pendientes por pasillo (ADR-0024). Elegido, se rellena y lleva su marca.',
           'Los comprados se pliegan en «Comprados (n)». Un artículo viejo enlazado al catálogo que enseñe precio dice «orientativo» y su antigüedad.'] },
         { name: 'Selector de listas', route: 'Dialog sobre /list', inc: 'T-16.3', s: 'switcher', notes: [
           'Igual que hoy (ADR-0025): radio con mis listas, «Crear otra lista» y «Unirme con un código».',
@@ -603,6 +676,32 @@ td.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
         { name: 'Lista vacía', route: '/list', inc: 'T-16.4', s: 'listEmpty', notes: [
           'Una frase que dice qué hacer y una sola acción debajo: invitar.',
           'El campo de añadir sigue arriba, que es lo primero que hay que hacer.'] },
+        { name: 'Cambiar el artículo', route: 'Dialog sobre /list', inc: 'T-16.4', s: 'editItem', o: { force: 1 }, notes: [
+          'Se abre al tocar la fila fuera del checkbox, o con la acción «Editar» de TalkBack.',
+          'No hay campo «Unidad»: el artículo no la tiene en el modelo. Sigue el pasillo, que hoy ya se cambia aquí.',
+          '«Borrar de la lista» cierra el diálogo y saca el «Deshacer» de siempre, 5 s.'] },
+        { name: 'Cambiar el artículo al 200 %', route: 'Dialog sobre /list', inc: 'T-16.4', s: 'editItem', o: { force: 2 }, notes: [
+          'El contenido hace scroll por dentro. Cancelar y Guardar no se mueven.',
+          'Los botones de la foto bajan a la línea de abajo.'] },
+        { name: 'Cambio pendiente de enviar', route: '/list', inc: 'T-16.4', s: 'pendingRows', notes: [
+          'La marca va delante en la segunda línea y lo que hubiera baja a la tercera (P-05). También en un comprado.',
+          'El tomate enseña cómo quedaría una fila que ya tuviera precio: «orientativo» y su antigüedad. Hoy la lista no pinta precios.',
+          'TalkBack: «Leche entera, cantidad 2, pendiente. Se enviará al recuperar la conexión».'] },
+        { name: 'Cambio pendiente al 200 %', route: '/list', inc: 'T-16.4', s: 'pendingRows', o: { force: 2 }, notes: [
+          'La fila crece con el texto: nada se corta.'] },
+        { name: 'Lista cargando sin caché', route: '/list', inc: 'T-16.4', s: 'listLoading', notes: [
+          'Solo la primera vez en este móvil. Con caché se pinta la lista y no sale esto.',
+          'Sin red y sin caché no carga nada: dice «Sin conexión y todavía no hay ninguna lista guardada en este móvil.»'] },
+        { name: 'Lista, error de carga', route: '/list', inc: 'T-16.4', s: 'listError', notes: [
+          'Dice qué falló, con su código, y ofrece reintentar. Nunca «la lista está vacía».'] },
+        { name: 'Supermercado vacío', route: '/shopping-mode', inc: 'T-16.4', s: 'shopEmpty', notes: [
+          'Sin artículos no hay progreso, filtros ni «Finalizar compra».'] },
+        { name: 'Supermercado, todo en el carro', route: '/shopping-mode', inc: 'T-16.4', s: 'shopDone', notes: [
+          'El otro vacío: el filtro «Por comprar» se queda sin nada porque ya está todo.'] },
+        { name: 'Supermercado cargando sin caché', route: '/shopping-mode', inc: 'T-16.4', s: 'shopLoading', notes: [
+          'La cruz funciona desde el primer momento.'] },
+        { name: 'Supermercado, error de carga', route: '/shopping-mode', inc: 'T-16.4', s: 'shopError', notes: [
+          'Hoy un fallo aquí se ve como un apartado vacío. Pasa a decirlo, con código y reintentar.'] },
       ],
     },
     {
@@ -694,7 +793,7 @@ td.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
         { name: 'Teclado abierto en un formulario', route: '/expenses/new', inc: 'T-16.5', s: 'newExpense', o: { kb: true, force: 1 }, notes: [
           'Guardar sube con el teclado. El teclado solo se abre al tocar el campo.',
           'Lo mismo en crear y en unirse.'] },
-        { name: 'Sin red', route: '/list', inc: 'T-16.3', s: 'list', o: { strip: 'offline', rows: 4, snack: snack('Leche entera: se enviará al recuperar la conexión.', null, 190) }, notes: [
+        { name: 'Sin red', route: '/list', inc: 'T-16.3', s: 'list', o: { strip: 'offline', rows: 4, pend: true, snack: snack('Leche entera: se enviará al recuperar la conexión.', null, 108) }, notes: [
           'La franja va bajo la cabecera, empuja el contenido y es región viva.',
           'El aviso de abajo nunca dice «guardado» ni «al día» (regla 6) y se pinta encima de la lista, no de la barra de abajo.'] },
         { name: 'Los 12 s sin respuesta', route: '/list', inc: 'T-16.3', s: 'list', o: { strip: 'checking', rows: 4 }, notes: [

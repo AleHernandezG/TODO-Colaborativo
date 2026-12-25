@@ -40,8 +40,8 @@ jest.mock('../../components/AddItemBar', () => ({
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, params?: Record<string, unknown>) => {
-      if (key === 'items.sections.pending') return 'Pendientes'
-      if (key === 'items.sections.purchased') return 'Comprados'
+      if (key === 'items.sections.pendingCount') return `Por comprar · ${params?.count}`
+      if (key === 'items.sections.purchasedCount') return `Comprados (${params?.count})`
       if (key === 'items.markPurchased') return `Marcar comprado ${params?.name}`
       if (key === 'items.markPending') return `Marcar pendiente ${params?.name}`
       return key
@@ -106,6 +106,8 @@ jest.mock('../../hooks/use-items-realtime', () => ({
   useItemsRealtime: () => 'connected',
 }))
 
+jest.mock('../../hooks/use-queued-item-ids', () => ({ useQueuedItemIds: () => new Set() }))
+
 jest.mock('../../hooks/use-add-item', () => ({
   useAddItem: () => ({ mutate: jest.fn() }),
 }))
@@ -144,24 +146,20 @@ describe('ItemsScreen — Prueba de render con 200 artículos virtualizados', ()
     const elapsedMs = Date.now() - t0
 
     expect(view.getByText('Comunidad Benchmark 200')).toBeTruthy()
-    expect(view.getByText('Pendientes')).toBeTruthy()
-    // La cabecera "Comprados" está en el ítem 150, por lo que la virtualización no la monta inicialmente
-    expect(view.queryByText('Comprados')).toBeNull()
+    expect(view.getByText('Por comprar · 150')).toBeTruthy()
+    expect(view.queryByText('Comprados (50)')).toBeNull()
 
-    // El renderizado de 200 ítems virtualizados en JS debe ser ágil
     expect(elapsedMs).toBeLessThan(1000)
   })
 
   it('aplica virtualización activa: renderiza la ventana inicial y no monta ítems fuera de pantalla', async () => {
     const view = await renderScreen()
 
-    // Los primeros ítems dentro de initialNumToRender (14) están en el árbol
     expect(
       view.getByText('Artículo de prueba 1 con nombre largo descriptivo para test de layout'),
     ).toBeTruthy()
     expect(view.getByText('Artículo de prueba 10')).toBeTruthy()
 
-    // Los ítems lejanos (ej. ítem 100 o 150) NO están en el árbol inicial gracias a la virtualización
     expect(view.queryByText('Artículo de prueba 100')).toBeNull()
     expect(
       view.queryByText('Artículo de prueba 151 con nombre largo descriptivo para test de layout'),
@@ -173,8 +171,9 @@ describe('ItemsScreen — Prueba de render con 200 artículos virtualizados', ()
 
     const checkbox = view.getByLabelText(
       'Marcar comprado Artículo de prueba 1 con nombre largo descriptivo para test de layout',
+      { includeHiddenElements: true },
     )
-    fireEvent.press(checkbox)
+    await fireEvent.press(checkbox)
 
     expect(mockToggle).toHaveBeenCalledTimes(1)
     expect(mockToggle).toHaveBeenCalledWith(
