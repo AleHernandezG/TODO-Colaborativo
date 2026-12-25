@@ -1,10 +1,10 @@
 # Fase 16: Rediseño de las pantallas
 
 - **Fecha:** 2026-11-02 (abierta con el incremento 1)
-- **Estado:** Incrementos 1 a 6 hechos: las herramientas, la foto de partida, el diseño sin código,
-  la navegación por pestañas, la Lista con el modo supermercado, gastos con miembros, y la entrada
-  (bienvenida, crear y unirse). El 7, el cierre, pendiente. El paquete tenía ocho incrementos y queda en siete al salir Recetas y Menú.
-- **Commit:** pendiente, lo hace Alejandro.
+- **Estado:** Paquete terminado el 2026-12-25, con los incrementos 1 a 7: las herramientas y la foto de
+  partida, el diseño sin código, la navegación por pestañas, la Lista con el modo supermercado, gastos
+  con miembros, la entrada (bienvenida, crear y unirse) y el cierre. El paquete tenía ocho incrementos y queda en siete al salir Recetas y Menú.
+- **Commit:** `c16660e` el código del incremento 7, y el del cierre, que lo hace Alejandro.
 - **Decisión de fondo:** [P-04](../plan/PREGUNTAS.md#p-04--alcance-y-orden-del-rediseño) y la
   ficha del T-16 en el [ROADMAP](../plan/ROADMAP.md). La navegación, en
   [ADR-0028](../adr/ADR-0028-navegacion-por-pestanas.md), aceptado el 2026-11-17.
@@ -194,6 +194,29 @@ update a la 1.3.1.
   sale, y `SnackbarHost` deja cada aviso entre 5 y 15 segundos según lo largo que sea.
 - Los cuatro flujos de `.maestro/` citan los textos nuevos. `design-rules-exceptions.json` sigue en 7
   entradas: ninguna era de estas pantallas.
+
+### Incremento 7: cierre del rediseño (2026-12-25)
+
+Una pasada por las once pantallas que se ven, los arreglos pequeños que salieron y el cierre. No cambian
+`domain/`, `data/`, el esquema ni las RPC, y no hay nada nativo: va por update a la 1.3.1.
+
+- **Tus deudas, las primeras** en «Quién debe a quién» (P-09). Se ordena en `use-expense-summary.ts`, y
+  dentro de cada grupo se respeta el orden que calcula `domain/`.
+- **`Input` pinta su ejemplo aparte.** Ya no usa el `placeholder` nativo, que TalkBack leía en lugar del
+  nombre del campo. Es un texto encima, escondido a la accesibilidad.
+- **`Dialog` apila sus botones con la letra grande** sin que se lo pida quien lo usa. Lo ganan
+  `EditItemDialog` y el de fin de compra.
+- **Crear y Unirse quitan el aviso de sin conexión al volver la red**, solo cuando es seguro que no salió
+  nada del móvil. Si no se sabe, el aviso se queda.
+- **Tu PIN** usa `ShowDigitsToggle`, su botón dice «Enviando el PIN…» y carga con `LoadingState`.
+- **Retoques de `DESIGN.md`**: 12 dp en vez de 7 entre los botones del selector y los de la foto, el icono
+  `check` en lugar de un `✓` escrito, el indicador de `ItemImage` con color del tema y «Volver» en vez de
+  «Atrás» en Gastos.
+- `design-rules-exceptions.json` se queda en sus 7 entradas (20 líneas), todas de recetas y menú. Ningún
+  flujo de `.maestro/` citaba los textos que cambian.
+
+Cómo queda cada pantalla, medida y con sus marcas explicadas, en
+[`estado-final.md`](../diseno/estado-final.md).
 
 ## 3. Verificación
 
@@ -481,6 +504,38 @@ error. No se lanzaron `test:rls` ni `test:realtime`: no cambian `data/`, las RPC
 5. Con el modo avión, rellena todo y pulsa «Unirme»: dice que no te has unido. Quítalo y pulsa otra vez:
    entras en la lista.
 6. Atrás desde Crear y desde Unirse vuelve a la bienvenida sin cerrar la app.
+
+**Incremento 7, en el emulador `agora-movil`** (Android 14, 411 dp, APK 1.3.1), el 2026-12-25. Update
+publicado: grupo `c2e17a87-e9b2-41a8-9e01-7a20f863eba8`, pie `v1.3.1 · 01a2af14`.
+
+- **Maestro, con el update publicado:** `camino-feliz` (83 s), `cola-offline` (63 s), `pin-unirse` (119 s) y
+  `pin-cambiar` (191 s), cada uno entero y en una sola ejecución. `cola-offline` no perdió ninguna escritura.
+- **`inspect:screen`:** once pantallas, en claro y oscuro y al 100 y 200 %, 44 medidas. Ningún pulsable por
+  debajo de 48 dp, sin nombre, repetido o fuera, ni textos aplastados. Lo que queda son filas contiguas y un
+  solape de 1 px por redondeo, explicados en [`estado-final.md`](../diseno/estado-final.md). Diez pantallas
+  se midieron antes de publicar, con el bundle local del mismo código; la bienvenida, con el update.
+- **TalkBack:** Lista, supermercado, Gastos, Nuevo gasto, Crear, Unirse y Bienvenida. Los campos vacíos leen
+  su nombre y no el ejemplo.
+- **Vistos con el código nuevo:** los diálogos apilados al 200 %, el selector con su `check` y el aviso «Sin
+  conexión», que sale y se va en Unirse.
+- **Sin explicar:** una vez, al abrir la Lista por enlace, apareció el diálogo de editar un artículo sin
+  haberlo tocado. No se repitió ni cambió ningún dato.
+- **No comprobado:** la app en inglés, TalkBack en Miembros, Tu PIN, Historial y Gasto, el orden de «Quién
+  debe a quién» en pantalla (solo por test), la llegada de una push y lo propio de un fabricante.
+
+**Incremento 7, en el PC:** typecheck limpio, lint con 0 errores y 7 avisos, `test:coverage` con 109 suites y
+775 tests y 92 % de líneas (al empezar, 105 y 760), `test:hooks` 217/217, `npm ci --dry-run` y `expo export`
+sin error. Contra el real, `test:rls` 113/113 y `test:realtime` 18/18.
+
+**Cómo probar el incremento 7 a mano**, tras el `eas update` y con la app abierta dos veces:
+
+1. El pie enseña `01a2af14`.
+2. En Gastos, si debes dinero, tus deudas salen las primeras en «Quién debe a quién».
+3. Con la letra del sistema al máximo, abre un artículo: los botones del diálogo van uno encima de otro.
+4. En Unirse, con el modo avión, rellena todo y pulsa «Unirme»: sale el aviso de sin conexión. Quita el modo
+   avión: el aviso se va solo.
+5. Con TalkBack, toca el campo vacío del código: dice «Código de la lista», no el ejemplo.
+6. En Miembros → Tu PIN, el botón para ver las cifras es el mismo que en Crear.
 
 ## 4. Cómo se usa el script
 
@@ -851,6 +906,36 @@ Lo que salió después:
 - **Los flujos con varios `clearState` ya van enteros.** Un servidor local borra los datos y repone el
   update descargado cuando el flujo se lo pide; está en `docs/guias/e2e-con-maestro.md`.
 
+### Incremento 7 (2026-12-25)
+
+Las once primeras las aprobó Alejandro con el plan:
+
+- **Qué es «pequeño»**: un fichero de código con su test y sus textos, sin cambiar el diseño. Lo demás, al
+  ROADMAP.
+- **Los cuatro flujos de Maestro**, enteros y con el servidor local que repone el update.
+- **Un update antes de Maestro y dos commits**, el del código y el del cierre: los flujos tienen que correr
+  sobre lo publicado.
+- **P-09 se ordena al pintar**, en el hook. Descartado hacerlo en `domain/`: quién mira no cambia el cálculo.
+- **El ejemplo de los campos** se arregla en `Input`, una vez para todos.
+- **El aviso de sin conexión** se quita solo si es seguro que no salió nada.
+- **`Dialog` decide el apilado.** Pedirlo en cada diálogo ya había dejado dos sin hacer.
+- **Tu PIN** se iguala a Crear y Unirse.
+- **El aviso que tapa «Tengo un código»** hasta 15 s va al ROADMAP: hay que decidir si la bienvenida se
+  aparta o si el aviso cambia de sitio.
+- **«El resto del grupo»** se queda en el diálogo de fin de compra. Es el texto que se eligió en P-01.
+- **TalkBack en las pestañas con un diálogo abierto** sigue en el ROADMAP.
+
+Lo que salió después:
+
+- **Crear tenía el mismo fallo que Unirse** con el aviso de sin conexión, y se arregló a la vez.
+- **`architecture-guard`** no encontró ninguna regla rota. **`revisor-interfaz`** dio cinco hallazgos, todos
+  aplicados (los retoques de arriba). Avisó además de que el ejemplo podía cortarse con la letra grande: al
+  200 % los cuatro ejemplos de las pantallas que se ven caben enteros.
+- **`docs-drift-auditor`** sacó 16 desajustes, casi todos anteriores al incremento: ejemplos de `expo-stack`
+  con el ternario de `OfflineError`, cifras viejas del README y estados caducados. Corregidos.
+  **`revisor-documentacion`** dio ocho, aplicados.
+- **`pr-review-toolkit:silent-failure-hunter` y `pr-test-analyzer` no se pasaron**: no estaban disponibles.
+
 ## 6. Deuda asumida
 
 - En la tableta solo se ha visto el arranque sin red. La lista se vio cambiando el tamaño de pantalla
@@ -901,11 +986,6 @@ Lo que salió después:
   «Reintentar» propio.
 - Del incremento 5: si no encuentra tu miembro entre los saldos, `use-expense-summary` da 0 €. No se ha
   visto que pase.
-- Del incremento 5: tu deuda no sale siempre la primera en «Quién debe a quién». Con 12 miembros, Carla
-  tenía la suya en cuarta posición. `DESIGN.md` no fija el orden. Decidido en P-09: las tuyas primero, en el
-  T-16.7.
-- `EditItemDialog` y el diálogo de terminar la compra no ponen un botón encima del otro al 200 %, como
-  pide `DESIGN.md`. Son del T-16.4; lo vio la revisión del incremento 5.
 - Del incremento 5: a quien se le restablece el PIN, Miembros le pone «Sin la app, solo en los gastos»
   hasta que vuelve a entrar. Es falso, y sale de que `isGuest` es toda fila sin sesión. Lo arregla el
   incremento 12 del T-15 (P-06).
@@ -916,20 +996,25 @@ Lo que salió después:
 - Del incremento 6: si una pertenencia llega sin su lista, `members.selectMine` mete el nombre de la
   persona en el detalle del error (`supabase-community-repository.ts`), y con Sentry encendido saldría
   del móvil. Ya pasaba. Se arregla en una línea de `data/`, que aquí no se tocaba.
-- Del incremento 6: la pantalla Tu PIN tiene su propia fila «Mostrar las cifras» en vez de
-  `ShowDigitsToggle`, y su botón no dice qué hace mientras envía.
 - Del incremento 6: el diálogo de fin de compra dice «El resto del grupo verá los cambios», y el
-  vocabulario pide «lista».
-- Del incremento 6: el campo del código, vacío, TalkBack lo lee como «K7M-Q4RT. Cuadro de edición», con el
-  ejemplo en vez de «Código de la lista». Al deslizar, el nombre se oye justo antes; al tocar el campo, no.
-  Ya pasaba. Está en `Input`, así que hay que mirar también los otros campos con ejemplo. T-16.7.
-- Del incremento 6: al volver la red, «Sin conexión. No te has unido a la lista.» sigue encima del botón
-  hasta que se pulsa otra vez. T-16.7.
+  vocabulario pide «lista». Se queda: es el texto de P-01.
 - Del incremento 6: el aviso de crear sin respuesta tapa «Tengo un código» y el pie de la bienvenida
-  mientras dura, hasta 15 s. T-16.7.
+  mientras dura, hasta 15 s. En el ROADMAP.
 - Del incremento 6: quedan en la base real dos listas `E2E PIN`, una `E2E PIN cambiar`, una `E2E Maestro` y
   una `E2E Offline`, y unos 20 usuarios anónimos, uno por cada vez que se borraron los datos de la app.
 - Contraseña de la base expuesta, y ya no vale: el nombre de un `.txt` de `docs/` la llevaba desde el
   2026-11-02 (`d1b9994`), con el repo en público. Alejandro la cambió en Supabase el 2026-12-25 y el
   fichero sale del repo ese mismo día. Sigue en el historial, que no se reescribe: lo que queda ahí es
   una contraseña anulada. La nueva no se escribe en ningún fichero del repo.
+- Del incremento 7: en Crear y Unirse, si la red va y vuelve en un instante, el aviso de sin conexión puede
+  quedarse puesto hasta el siguiente intento. Se deduce del código: comprobar la red y enterarse de que
+  volvió van por caminos distintos. No dice nada falso sobre el envío.
+- Del incremento 7: las pantallas escondidas de recetas usan `TextInput` con `placeholder` propio
+  (`RecipesScreen`, `EditRecipeScreen` e `IngredientInputRow`) y conservan el fallo de TalkBack. Si vuelven,
+  pasan a `Input`.
+- Del incremento 7: en Unirse, TalkBack ya no dice que el PIN son cuatro cifras. Lo decía el ejemplo, y la
+  ayuda del campo no lo repite. En el ROADMAP.
+- Del incremento 7: quedan en la base real una lista `E2E Maestro`, una `E2E Offline`, una `E2E PIN` y una
+  `E2E PIN cambiar`, y dos `rls-test` y una `rt-test`: `test:rls` y `test:realtime` no borran todas las suyas.
+  `E2E T165` tiene 12 artículos más. `npm run test-lists` las enseña y da la orden de borrado.
+- Del incremento 7: varios diálogos de Miembros siguen pasando `stacked={largeText}`, que ya no hace falta.

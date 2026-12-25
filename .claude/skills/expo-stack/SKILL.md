@@ -89,7 +89,10 @@ enseñar en cada campo.
 export type JoinCommunityResult =
   | { status: 'ok'; membership: Membership }
   | { status: 'invalid_join_code' }
+  | { status: 'expired_join_code' }
   | { status: 'username_taken' }
+  | { status: 'invalid_pin' }
+  | { status: 'wrong_pin' }
   | { status: 'too_many_attempts' }
   | { status: 'invalid_username' }
 ```
@@ -298,9 +301,7 @@ export function useTogglePurchased(communityId: string) {
     },
     onError: (error, _item, context) => {
       if (context?.previous) queryClient.setQueryData(key, context.previous)
-      showSnackbar(
-        error instanceof OfflineError ? t('errors.offline') : t('items.errors.addFailed'),
-      )
+      showError(error, t('items.errors.updateFailed'))
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: key }),
   })
@@ -320,12 +321,11 @@ la lista vacía acabaría diciendo "no se pudo cargar" justo después de un alta
 el id temporal del alta optimista por el real). El `cancelQueries` de `onMutate` sigue siendo
 el que evita que un refetch en vuelo pise la escritura.
 
-**El mensaje del `onError` distingue offline de lo demás**, igual que las pantallas de
-`community`: `OfflineError` → `errors.offline`, cualquier otra cosa → el error propio de la
-acción. Con la cola offline puesta, ese `OfflineError` es ya el caso raro: la mutación se pausa
+**El `onError` no mira el error: lo pasa a `showError(cause, mensaje)`** de `useErrorSnackbar()`,
+que lo clasifica (ADR-0016). Un `OfflineError` sale como `errors.offline`. Con la cola offline puesta, ese `OfflineError` es ya el caso raro: la mutación se pausa
 antes de intentarlo, y solo llega ahí si la red se cayó entre la decisión y la petición.
 
-`errors.syncFailed` sigue sin usarse aunque la cola exista, y no es un olvido: cuando un cambio
+No hay un mensaje de «no se pudo sincronizar» aunque la cola exista, y no es un olvido: cuando un cambio
 se encola no falla nada que anunciar (para eso está la `StatusStrip`), y cuando algo
 falla de verdad es porque no se encoló. Prometer un reintento que no va a ocurrir es peor que
 callarse.
@@ -374,9 +374,7 @@ export function useDeleteItem(communityId: string) {
       queryClient.invalidateQueries({ queryKey: key })
     },
     onError: (error) => {
-      showSnackbar(
-        error instanceof OfflineError ? t('errors.offline') : t('items.errors.deleteFailed'),
-      )
+      showError(error, t('items.errors.deleteFailed'))
     },
     onSettled: (_result, _error, { item }) => {
       useDeletingItemsStore.getState().clearDeleting(item.id)
@@ -714,7 +712,7 @@ polyfill de fetch de React Native.
 las llamadas de red, así que no se puede olvidar al escribir la siguiente feature.
 
 Mensajes distintos para problemas distintos: `errors.offline` cuando el móvil sabe que no hay
-red, `errors.network` cuando lo que falla es el otro lado.
+red, `errors.unreachable` o `errors.timeout` cuando lo que falla es el otro lado.
 
 **Ojo con reintentar lo que no es idempotente.** `create_community` genera una lista nueva en
 cada llamada: si la petición llegó y se perdió la respuesta, reintentar crea dos. Antes de
@@ -833,7 +831,7 @@ que vive en `features/<feature>/presentation/` y poco más.
 
 ```tsx
 // src/app/join.tsx
-import { JoinCommunityScreen } from '../features/community/presentation/JoinCommunityScreen'
+import { JoinCommunityScreen } from '@/features/community'
 
 export default JoinCommunityScreen
 ```
@@ -1026,7 +1024,7 @@ números.
 
 ### Borde para estructura, nada para relieve
 
-La app es plana (ver "Elevación" en `DESIGN.md`). Un borde separa o marca un estado; `line` para
+La app es plana (ver «Lo que no se hace» en `DESIGN.md`). Un borde separa o marca un estado; `line` para
 separar, `line-strong` para el contorno de algo que se pulsa. No uses `shadow-*`: en Android se
 convierte en `elevation`, que no se ve en oscuro.
 

@@ -5,7 +5,7 @@
 # Lista de la compra colaborativa
 
 **Una lista, varias personas, en tiempo real.**
-Se entra con un código de invitación y un nombre. Sin registro y sin contraseñas.
+Se entra con un código de invitación, un nombre y un PIN. Sin registro y sin contraseñas.
 
 ![Expo SDK 57](https://img.shields.io/badge/Expo_SDK-57-000020?style=flat-square&logo=expo&logoColor=white)
 ![React Native 0.86](https://img.shields.io/badge/React_Native-0.86-20232A?style=flat-square&logo=react&logoColor=61DAFB)
@@ -23,8 +23,8 @@ distintos, no. Esta app es ese papel compartido: **una sola lista por comunidad*
 igual y a la vez, aunque estén en redes y husos horarios diferentes.
 
 El precio de entrada es cero a propósito. Nadie va a crearse una cuenta para apuntar «leche», así
-que no hay cuentas: alguien crea la lista, comparte un código de seis caracteres y el resto entra
-escribiendo su nombre. La sesión es anónima y la seguridad la ponen las políticas de la base de
+que no hay cuentas: alguien crea la lista, comparte un código de siete caracteres y el resto entra
+con su nombre y un PIN de cuatro cifras. La sesión es anónima y la seguridad la ponen las políticas de la base de
 datos, no un formulario de registro.
 
 ## Cómo funciona
@@ -77,8 +77,8 @@ npx expo start --tunnel   # si el móvil y el PC no comparten Wi-Fi
 | ------------------------------------ | ------------------------------------------------------------------- |
 | `npm run lint`                       | ESLint sobre `src/`                                                 |
 | `npm run typecheck`                  | `tsc --noEmit`, TypeScript en modo estricto                         |
-| `npm test`                           | Jest. 66 suites, 483 tests verdes (cobertura de dominio y datos: 91 %) |
-| `npm run test:rls`                   | Aislamiento entre comunidades contra el proyecto real. Da **102/102** con las migraciones `20261012120000` y `20261012130000` aplicadas (70/70 antes) |
+| `npm test`                           | Jest. 109 suites, 775 tests verdes (cobertura de dominio y datos: 92 %) |
+| `npm run test:rls`                   | Aislamiento entre comunidades contra el proyecto real. Da **113/113** |
 | `npm run test:realtime`              | Eventos, filtro por comunidad y presencia. Da **18/18**             |
 | `npm run test:e2e`                   | Maestro sobre el APK instalado. Necesita `adb` y el CLI de Maestro  |
 | `npm run users`                      | Cuántos usuarios anónimos hay y cuáles quedaron huérfanos           |
@@ -129,7 +129,7 @@ Ninguna decisión vive solo en la cabeza de alguien. Estas son las que más cond
 | [0021](docs/adr/ADR-0021-modulo-de-recetas-y-volcado-a-lista.md)   | Módulo de recetas y volcado a lista de compra       | Planificación culinaria, catálogo y volcado en bloque con alerta push    |
 | [0022](docs/adr/ADR-0022-planificador-semanal-de-menus-y-consolidacion.md) | Planificador semanal de menús y consolidación | Menú semanal, suma de ingredientes acumulados y volcado por lotes       |
 
-Los 25 ADR, con su estado, en [`docs/README.md`](docs/README.md). Un ADR no se edita para cambiar de
+Los 31 ADR, con su estado, en [`docs/README.md`](docs/README.md). Un ADR no se edita para cambiar de
 opinión: se escribe uno nuevo que supersede al viejo.
 
 ## Accesibilidad
@@ -140,7 +140,9 @@ solo con color: «comprado» lleva icono y texto además del tachado. La app res
 fuente del sistema y el modo claro y oscuro desde los tokens.
 
 Lo que un test no puede ver, que es si lo que se lee en voz alta tiene sentido y en el orden bueno,
-se comprueba a mano con TalkBack. La última pasada fue el 2026-08-16 y salió limpia.
+se comprueba a mano con TalkBack. La última pasada fue el 2026-12-25 en el
+emulador, por siete de las once pantallas; las que faltan, en
+[`estado-final.md`](docs/diseno/estado-final.md).
 
 ## Seguridad
 
@@ -154,9 +156,9 @@ se comprueba a mano con TalkBack. La última pasada fue el 2026-08-16 y salió l
 
 ## Estado
 
-**Expo SDK 57, versión 1.3.1 · Fases 0 a 14 con código y tests · Fase 15 en curso.** Las fases 7 a
-15 no tienen todavía prueba registrada en un Android real; qué falta, en
-[`docs/auditoria-2026-10-11.md`](docs/auditoria-2026-10-11.md).
+**Expo SDK 57, versión 1.3.1 · Fases 0 a 14 con código y tests · Fase 15 en curso · Fase 16 terminada.** La
+prueba se hace en un emulador de Android; qué queda por ver, en
+[`docs/plan/ROADMAP.md`](docs/plan/ROADMAP.md).
 
 - **MVP (Fases 0 a 4):** cerrado, probado con dos móviles reales y 100% operativo.
 - **Fase 5 (Endurecimiento):** sesión protegida, TalkBack verificado y expiración de códigos.
@@ -169,7 +171,8 @@ se comprueba a mano con TalkBack. La última pasada fue el 2026-08-16 y salió l
 - **Fase 12 (Planificador Semanal de Menús):** comidas y cenas por día de la semana, consolidación agregada de ingredientes y volcado a lista en un toque (RF-15). Escondido desde el T-16.3 (ADR-0028).
 - **Fase 13 (Foto en el alta):** foto del artículo y portada en recetas. Desde el T-16.4 la foto se pone al cambiar el artículo, no al añadirlo.
 - **Fase 14 (Modo supermercado):** agrupación por categorías y pasillos (RF-16).
-- **Fase 15 (Varias listas a la vez):** selector de listas en el título; código y tests hechos, falta la prueba en dispositivo.
+- **Fase 15 (Varias listas a la vez):** selector de listas en el título; visto en el emulador; falta parte de su guion.
+- **Fase 16 (Rediseño):** todas las pantallas que se ven, con dos pestañas, letra grande y modo oscuro.
 - **Auditoría final (§11) y Checklist (§16):** 100% completado (arranque en frío < 3s, virtualización fluida con 200 ítems y 51 dependencias auditadas sin librerías obsoletas).
 
 Se distribuye como APK con EAS Build y se parchea por aire con `eas update`.

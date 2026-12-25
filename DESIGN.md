@@ -68,16 +68,15 @@ La fuente es la del sistema, sin cargar ninguna. Cada tamaño tiene un uso:
 | ----------- | -------------------------------------------------------------------------------------------------------------------- |
 | `text-4xl`  | Título de la bienvenida, el código de invitación, el importe de un gasto, el PIN temporal                            |
 | `text-3xl`  | La cifra que se escribe o se resume: el importe de Nuevo gasto, tu saldo                                             |
+| `text-2xl`  | Título del error de arranque                                                                                         |
 | `text-xl`   | Título de la cabecera, título de un diálogo, encabezado de bloque                                                    |
-| `text-lg`   | Lo que se lee de un vistazo: nombre en una fila, etiqueta de botón, título de tarjeta, pasillo del modo supermercado |
-| `text-base` | Cuerpo, campos, chips, encabezado de grupo de una lista, botón pequeño en una fila                                   |
+| `text-lg`   | Lo que se lee de un vistazo: nombre en una fila, valor de un campo, etiqueta de botón, título de tarjeta, pasillo del modo supermercado |
+| `text-base` | Cuerpo, etiqueta de campo, chips, encabezado de grupo de una lista, botón pequeño en una fila                        |
 | `text-sm`   | Apoyo: la segunda línea de una fila, la ayuda de un campo, la franja de conexión, la etiqueta de pestaña             |
 | `text-xs`   | Solo el pie con la versión                                                                                           |
 
-`text-2xl` no tiene uso. Quien lo necesite lo añade antes a esta tabla.
-
-Pesos: `font-medium` para datos que acompañan (una cantidad), `font-semibold` para etiquetas de
-botón y de campo, `font-bold` para títulos y cifras. El cuerpo va sin peso.
+Pesos: `font-medium` para datos que acompañan (una cantidad) y etiquetas de campo, `font-semibold`
+para etiquetas de botón, `font-bold` para títulos y cifras. El cuerpo va sin peso.
 
 El tamaño de fuente del sistema se respeta: ningún `allowFontScaling={false}` y ninguna altura fija
 en un contenedor con texto, que se usa `minHeight`. Un texto que no cabe baja de línea; solo el
@@ -278,8 +277,7 @@ cantidad 2, pendiente, se enviará al recuperar la conexión». Decidido en
 
 ## Estados
 
-- **Pulsado.** Baja la opacidad: `active:opacity-70` en filas, iconos y controles sin relleno,
-  `active:opacity-80` en botones con relleno.
+- **Pulsado.** Baja la opacidad: `active:opacity-80` en `Button`, `active:opacity-70` en lo demás.
 - **Deshabilitado o cargando.** `opacity-50`, sin estado pulsado, y `accessibilityState` al día.
 - **Comprado.** Tachado, texto `muted` y checkbox relleno con su marca. Nunca solo el color. Los
   comprados se pliegan al final bajo «Comprados (n)».
@@ -308,8 +306,8 @@ dibuja el incremento de esa pantalla antes de escribirlo, y espera OK:
 | Bienvenida, Crear, Unirse | Boceto    | No aplica | No aplica          | Boceto         | Boceto      | Boceto   |
 
 Los diálogos al 200 % también los dibuja cada incremento. Están en los bocetos `EditItemDialog`,
-Opciones de un miembro y el PIN temporal. Al 200 % los dos botones de un `Dialog` van uno encima del
-otro (`stacked`). `EditItemDialog` y el de terminar la compra todavía no lo hacen.
+Opciones de un miembro y el PIN temporal. Con la letra grande, los botones de un `Dialog` van uno encima del
+otro sin pedirlo: lo decide `Dialog`. `stacked` los apila a cualquier tamaño.
 
 ## Iconos
 
@@ -340,8 +338,6 @@ fuente que ya está en el árbol, sin código nativo (ADR-0028). Los que usa la 
 | Borrar                                     | `delete`         |
 | Editar                                     | `edit`           |
 | Invitar a alguien                          | `person_add`     |
-| Unirme con un código                       | `key`            |
-| Tu PIN                                     | `pin`            |
 | Rotar el código, reintentar                | `refresh`        |
 | Todos los gastos                           | `history`        |
 | Administrador                              | `shield_person`  |
@@ -426,12 +422,12 @@ detalle está en la skill.
 La lista ya no se lleva a mano aquí. Desde el T-16.1 la lleva
 `src/shared/lib/__tests__/design-rules-exceptions.json`, con fichero, regla, número de líneas y
 motivo, y `design-rules.test.ts` falla si una línea nueva se sale de los tokens o si se arregla una
-sin bajar el número. Cada incremento del T-16 quita las de sus pantallas y el T-16.7 cierra con las
-de las pantallas que se ven a cero.
+sin bajar el número. Las pantallas que se ven no tienen ninguna desde el cierre del T-16.
 
 Siete entradas (20 líneas) son de `features/recipes` y `features/meal-planner`, que ya no tienen
 pantalla (ADR-0028). Se quedan en la lista con ese motivo: arreglarlas es trabajo sobre algo que no
 se ve.
 
 Lo que se ve en el móvil (pulsables pequeños, textos aplastados con la letra grande) no lo caza un
-test: está medido pantalla a pantalla en `docs/diseno/estado-de-partida.md`.
+test: está medido pantalla a pantalla en `docs/diseno/estado-final.md`, con cada marca explicada. Cómo
+estaban antes del rediseño, en `docs/diseno/estado-de-partida.md`.

@@ -18,8 +18,8 @@ recorre igual cada vez y que nadie vuelve a probar entero después de la tercera
 | `pin-cambiar.yaml` | Crear lista como Ana → cambiar el PIN en «Tu PIN» (primero con el actual mal) → entrar con el viejo y con el nuevo → unirse como Bea → Ana restablece el PIN de Bea, atrás no cierra el diálogo y «Hecho» sí → Bea entra con el temporal y ve «Cambia tu PIN». Etiqueta `pin` |
 
 Los cuatro pasaron enteros, cada uno en una sola ejecución, en el emulador el 2026-12-25 con el update
-`01a2aeac` (`fase-16.md`, apartado 3). El último paso de `pin-cambiar.yaml`, cambiar el temporal desde
-la tarjeta, pide la migración B, aplicada el 2026-11-17.
+`01a2af14` (`fase-16.md`, apartado 3). El último paso de `pin-cambiar.yaml`, ver la tarjeta «Cambia tu
+PIN», pide la migración B, aplicada el 2026-11-17.
 
 `cola-offline.yaml` es la comprobación automatizada de lo que hace la Fase 4. Va etiquetado como
 `offline` y `config.yaml` lo excluye de la tanda por defecto, porque toca el modo avión del
@@ -273,6 +273,12 @@ los campos que los flujos escriben lo llevan:
 | `join-community-username` | Tu nombre, en unirse |
 | `join-community-pin` | Tu PIN, en unirse |
 | `add-item-name` | Añadir a la lista, en la pantalla de lista |
+| `pin-current` | PIN actual, en Tu PIN |
+| `pin-new` | PIN nuevo, en Tu PIN |
+| `pin-repeat` | Repetir el PIN nuevo, en Tu PIN |
+
+Otros dos no son campos: `pin-reminder`, la tarjeta «Cambia tu PIN» de la lista, y `temp-pin`, el PIN
+temporal que enseña el diálogo de restablecer.
 
 No hay `testID` en los botones y no hacen falta: `Button` pone la etiqueta como
 `accessibilityLabel` del propio `Pressable`, así que el texto ya identifica al control que se

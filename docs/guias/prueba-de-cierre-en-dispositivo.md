@@ -114,6 +114,10 @@ Si tarda unos 12 s o enseña una pantalla de error, está roto el arranque sin c
 
 ### Los cambios se encolan y sobreviven al cierre de la app
 
+Los avisos de abajo son los de aquella prueba. Desde el T-16 no hay contador: la franja dice «Sin
+conexión. Lo que cambies se enviará al recuperarla.» y cada artículo con un cambio pendiente lleva su
+marca en la fila.
+
 Sigue en modo avión, desde la lista abierta:
 
 - [x] La cabecera dice «Sin conexión. Estás viendo la última lista guardada»
@@ -177,7 +181,7 @@ Lo que hay que recorrer cuando toque:
       vive ahora la explicación larga
 - [x] Los botones del diálogo siguen midiendo 44 pt (pasaron a `size="sm"`, que baja el padding
       pero mantiene el `minHeight`). Este no se oye, se ve: el recuadro de foco de TalkBack dibuja
-      el tamaño real del control
+      el tamaño real del control. Desde el T-16.1 el mínimo es 48 dp
 - [x] Marca el último artículo pendiente: anuncia «Ya está todo comprado» solo, sin buscarlo
 
 Y lo que trajo el incremento 2 de la Fase 5, que no existía cuando se escribió la lista de arriba:
@@ -201,9 +205,9 @@ tenga sentido y en el orden bueno.
 
 ## 5 · Opcional: los E2E
 
-No es criterio de cierre y no se ejecutaron. Si quieres montarlos, hace falta el CLI de Maestro,
-`adb` y el APK instalado: [`e2e-con-maestro.md`](e2e-con-maestro.md). Los dos flujos están escritos
-pero nunca se han ejecutado, así que la primera pasada puede pedir ajustes de tiempos de espera.
+No eran criterio de cierre de la fase 4 y entonces no se ejecutaron. Hoy son cuatro y pasan en el
+emulador. Si quieres montarlos, hace falta el CLI de Maestro,
+`adb` y el APK instalado: [`e2e-con-maestro.md`](e2e-con-maestro.md).
 
 ---
 

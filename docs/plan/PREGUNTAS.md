@@ -316,5 +316,5 @@ calcula `domain/`. En la prueba con 12 miembros, Carla tenía la suya en cuarta 
 
 **Recomendación: A**, en el próximo cambio que toque Gastos.
 
-**Respuesta (2026-12-25): A.** Tus deudas van primero. Lo hace el T-16.7
-([`T-16-7-cierre.md`](prompts/pendientes/T-16-7-cierre.md)); el código no ha cambiado todavía.
+**Respuesta (2026-12-25): A.** Tus deudas van primero. Lo hizo el T-16.7 en
+`use-expense-summary.ts`, sin tocar `domain/` ([`fase-16.md`](../phases/fase-16.md), incremento 7).

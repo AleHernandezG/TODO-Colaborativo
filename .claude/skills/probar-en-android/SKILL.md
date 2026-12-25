@@ -5,7 +5,7 @@ description: Prepara y recorre la prueba de un cambio en el emulador de Android,
 
 # Probar en el emulador de Android
 
-Android manda (`CLAUDE.md`, Plataforma objetivo). Un incremento no está terminado porque compile:
+Android manda (`CLAUDE.md`, «Plataforma»). Un incremento no está terminado porque compile:
 está terminado cuando se ha visto en marcha. Desde el 2026-12-24 eso es el emulador `agora-movil`, que
 sustituye al POCO por decisión de Alejandro, y lo recorre la sesión. Lo que no pueda ver, lo deja en un guion exacto y lee bien
 lo que Alejandro cuenta que ve.
@@ -75,7 +75,7 @@ La sesión recorre el guion ella sola antes de pasarle nada a Alejandro. El mont
    `adb shell cmd uimode night yes|no`. Antes se apuntan los ajustes del emulador
    (`settings get system font_scale`, `cmd uimode night`) y al terminar se dejan como estaban.
    Para ir a una pantalla, `adb shell am force-stop` y el enlace `listacompra://<ruta>` con
-   `am start -W`: con la app caliente el enlace la deja en «Conectando…». La primera foto está en
+   `am start -W`: con la app caliente el enlace la deja en «Preparando la app». La primera foto está en
    `docs/diseno/estado-de-partida.md`.
 8. Al terminar, los ajustes como estaban, las listas creadas apuntadas en el diario y el emulador
    apagado (`adb -s emulator-5554 emu kill`) si lo arrancó la sesión.

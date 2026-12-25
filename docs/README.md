@@ -17,8 +17,9 @@ Organizada por **para qué sirve cada documento**, no por tema. Si buscas algo:
 | Entender cómo está montado Claude Code         | [`tecnica/METODO-DE-TRABAJO.md`](./tecnica/METODO-DE-TRABAJO.md) |
 | Las reglas duras que sigue el proyecto         | [`../CLAUDE.md`](../CLAUDE.md)                                 |
 | Saber qué aspecto tiene que tener una pantalla | [`../DESIGN.md`](../DESIGN.md)                                 |
-| Ver qué falla hoy en cada pantalla del móvil   | [`diseno/estado-de-partida.md`](./diseno/estado-de-partida.md) |
-| Ver cómo quedará cada pantalla, en claro, oscuro y al 200 % | [`diseno/bocetos.html`](./diseno/bocetos.html)       |
+| Ver cómo mide hoy cada pantalla                | [`diseno/estado-final.md`](./diseno/estado-final.md)           |
+| Ver cómo estaba cada pantalla antes del T-16   | [`diseno/estado-de-partida.md`](./diseno/estado-de-partida.md) |
+| Ver los bocetos del rediseño, en claro, oscuro y al 200 % | [`diseno/bocetos.html`](./diseno/bocetos.html)       |
 
 El criterio y sus motivos están en
 [ADR-0003](./adr/ADR-0003-estructura-del-repositorio.md), ampliado por
@@ -93,8 +94,8 @@ y la deuda técnica que se asume a sabiendas.
 - [Fase 12 · Planificador Semanal de Menús y consolidación](./phases/fase-12.md) — cerrada (código, RLS 65/65, Realtime, tests y docs completados)
 - [Fase 13 · Foto opcional en el alta y portada en recetas](./phases/fase-13.md) — código y tests completados
 - [Fase 14 · Modo supermercado y agrupación por categorías (RF-16)](./phases/fase-14.md) — código y tests completados
-- [Fase 15 · Varias listas a la vez](./phases/fase-15.md) — es el paquete T-15, abierto: incrementos 3 a 11 pendientes y la prueba en dispositivo. Estado al día en [`plan/ROADMAP.md`](./plan/ROADMAP.md)
-- [Fase 16 · Rediseño de todas las pantallas](./phases/fase-16.md) — es el paquete T-16, abierto: incrementos 1 a 4 hechos, del 5 al 7 pendientes
+- [Fase 15 · Varias listas a la vez](./phases/fase-15.md) — es el paquete T-15, abierto: pendientes los incrementos 5 y 7 a 12, y parte del guion en el emulador. Estado al día en [`plan/ROADMAP.md`](./plan/ROADMAP.md)
+- [Fase 16 · Rediseño de todas las pantallas](./phases/fase-16.md) — es el paquete T-16, terminado el 2026-12-25: siete incrementos, vistos en el emulador
 
 Las fases 0 → 4 son el MVP y se probaron en dispositivo con dos móviles; el resultado está en
 [la guía de cierre](./guias/prueba-de-cierre-en-dispositivo.md).
@@ -102,6 +103,7 @@ Las fases 0 → 4 son el MVP y se probaron en dispositivo con dos móviles; el r
 ## Guías
 
 - [Configurar Supabase](./guias/configurar-supabase.md)
+- [Ensayar una migración](./guias/ensayar-una-migracion.md)
 - [Despliegue](./guias/despliegue.md)
 - [E2E con Maestro](./guias/e2e-con-maestro.md)
 - [Prueba de cierre en dispositivo](./guias/prueba-de-cierre-en-dispositivo.md)

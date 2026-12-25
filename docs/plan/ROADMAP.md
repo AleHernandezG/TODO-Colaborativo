@@ -102,16 +102,22 @@ Orden de las próximas sesiones (P-04, respuesta A con A1), una por prompt. Los 
    [`T-16-6-entrada.md`](prompts/lanzados/T-16-6-entrada.md). Hecho, publicado y visto en el
    emulador el 2026-12-25 (pie `v1.3.1 · 01a2aeac`), con los cuatro flujos de Maestro enteros. Sin
    build. Jest con 105 suites y 760 tests, y la lista de excepciones de diseño sigue en 7 entradas.
-   Diario en [`fase-16.md`](../phases/fase-16.md). Queda el T-16.7, con el orden en
-   [`ORDEN.md`](prompts/pendientes/ORDEN.md).
-9. Incrementos 5, 7, 8, 12, 9, 10 y 11 del T-15, en el orden de `ORDEN.md` (el 12 sale de
+   Diario en [`fase-16.md`](../phases/fase-16.md).
+9. T-16.7, el cierre: [`T-16-7-cierre.md`](prompts/lanzados/T-16-7-cierre.md). **T-16 terminado el
+   2026-12-25**, publicado y visto en el emulador (pie `v1.3.1 · 01a2af14`), con los cuatro flujos de
+   Maestro enteros. Las 11 pantallas que se ven no tienen pulsables por debajo de 48 dp ni textos
+   aplastados, tampoco al 200 % ([`diseno/estado-final.md`](../diseno/estado-final.md)). Jest con 109
+   suites y 775 tests, 92 % de líneas, `test:hooks` 217/217, `test:rls` 113/113, `test:realtime` 18/18,
+   lint con 0 errores y 7 avisos, y la lista de excepciones de diseño en 7 entradas, solo de recetas y
+   menú. Sin build. Lo que no se vio está en `fase-16.md`, apartado 3.
+10. Incrementos 5, 7, 8, 12, 9, 10 y 11 del T-15, en el orden de `ORDEN.md` (el 12 sale de
    [P-06](PREGUNTAS.md#p-06--restablecer-otra-vez-un-pin-temporal-que-se-perdió)), sin lo que
    absorbieron el arreglo de Gastos y el T-16 (ficha del T-16, «Absorbe»).
 - El guion de la fase 15 en el emulador (`fase-15.md`, apartado 4). El selector ya se vio en el POCO
   y el cambio de lista en el emulador, con el T-16.3; falta el resto del guion.
 
-**Siguiente: T-16.7, el cierre del rediseño**, con su prompt en
-[`prompts/pendientes/T-16-7-cierre.md`](prompts/pendientes/T-16-7-cierre.md).
+**Siguiente: incremento 5 del T-15, los updates por aire y el aviso de versión**, con su prompt en
+[`prompts/pendientes/T-15-5-updates-y-version.md`](prompts/pendientes/T-15-5-updates-y-version.md).
 Las pruebas se hacen en el emulador `agora-movil`, no en el POCO, desde el 2026-12-24.
 ADR-0028, ADR-0029 y ADR-0030 aceptados el 2026-11-17, y ADR-0031 el 2026-12-25. El incremento 6 del T-15 queda cerrado: el tramo c5
 y el cambio de PIN desde la tarjeta pasaron en el POCO con la B aplicada (`fase-15.md`, «c5 con la
@@ -149,12 +155,20 @@ de aquí y se apunta en el diario de la fase que lo cerró.
 - **Con un `Dialog` abierto, TalkBack pasa por lo que hay detrás.** La Lista y el modo supermercado
   esconden su contenido, y desde el T-16.5 también las de gastos y Miembros, pero no las dos pestañas
   (fase 16, incrementos 4 y 5). Pide un arreglo único en `Dialog` o en el layout.
-- **`pr-review-toolkit:silent-failure-hunter` no se ha pasado sobre el T-16.4, el T-16.5 ni el T-16.6**,
-  que tocan estados de error: no estaba disponible en esas sesiones. En el T-16.6 hizo esa revisión un
+- **El aviso de crear una lista sin respuesta tapa «Tengo un código»** en la bienvenida mientras dura,
+  hasta 15 s (fase 16, incremento 6). Hay que decidir si la bienvenida se aparta o el aviso cambia de
+  sitio.
+- **TalkBack no dice que el PIN son cuatro cifras en Unirse.** Lo decía el ejemplo del campo, que desde el
+  T-16.7 ya no se lee, y la ayuda no lo repite. Se arregla con el texto de la ayuda; va con el incremento 8.
+- **El diálogo de editar un artículo se abrió solo una vez** al entrar en la Lista por enlace, en el
+  emulador (T-16.7). No se repitió ni cambió datos, y no se sabe por qué.
+- **`pr-review-toolkit:silent-failure-hunter` no se ha pasado sobre los incrementos 4 a 7 del T-16**,
+  que tocan estados de error: no estaba disponible en esas sesiones. En el T-16.7 tampoco lo estaba
+  `pr-test-analyzer`. En el T-16.6 hizo esa revisión un
   agente `general-purpose`.
 - **`members.selectMine` mete el nombre de la persona en el detalle del error** si una pertenencia llega
   sin su lista (`supabase-community-repository.ts`). Con Sentry encendido saldría del móvil. Es una línea
-  de `data/`, que el T-16.6 no tocaba y el T-16.7 tampoco (fase 16, apartado 6).
+  de `data/`, que ni el T-16.6 ni el T-16.7 tocaban (fase 16, apartado 6).
 - **TypeScript 6** sigue excluido de `expo doctor` a propósito (fase 15, apartado 6).
 - **La atribución de Open Food Facts** es obligatoria si el catálogo llega a traer datos suyos
   (`docs/guias/fuentes-de-datos-del-catalogo.md`).
@@ -191,8 +205,8 @@ detrás de los dos incrementos que cambian código.
 | Paquete | Nombre                                    | Estado                     | Diario                                     |
 | ------- | ----------------------------------------- | -------------------------- | ------------------------------------------ |
 | T-0…T-14 | MVP y fases post-MVP                     | Cerradas                   | [`docs/phases/`](../phases/)               |
-| T-15    | Varias listas y plan de arreglos          | Abierto, incrementos 3 a 11 | [`fase-15.md`](../phases/fase-15.md)      |
-| T-16    | Rediseño de las pantallas                 | Abierto, incrementos 1 a 6 hechos | [`fase-16.md`](../phases/fase-16.md) |
+| T-15    | Varias listas y plan de arreglos          | Abierto, quedan el 5 y del 7 al 12 | [`fase-15.md`](../phases/fase-15.md)      |
+| T-16    | Rediseño de las pantallas                 | Terminado el 2026-12-25 | [`fase-16.md`](../phases/fase-16.md) |
 
 ## Fichas
 
@@ -231,7 +245,7 @@ de `src/theme/tokens.js` y la prueba por `adb` y Maestro.
 estilos fuera de los tokens (incremento 1); `DESIGN.md` nuevo, ADR-0028 de navegación y bocetos
 (2); navegación, cabecera, Recetas y Menú escondidos y fuera las sugerencias del catálogo (3); lista y modo supermercado (4); gastos y
 miembros (5); bienvenida, crear y unirse (6); cierre con TalkBack, letra al máximo, modo oscuro y
-los tres flujos de Maestro al día (7).
+los cuatro flujos de Maestro al día (7).
 **Absorbe del T-15:** del incremento 7 de la auditoría, los puntos 1 a 3 y los respaldos del canal
 de miembros del 7 (los hace el arreglo de Gastos) y los puntos 4, 5 y 6 (hechos en el T-16.3); del
 incremento 8, el bloque 3 de accesibilidad y diseño (lo de artículos y modo supermercado, hecho en

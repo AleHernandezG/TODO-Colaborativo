@@ -111,7 +111,7 @@ Documentación que cambia:
   - fase-16.md: el incremento 6, con la medida antes y después
   - docs/guias/e2e-con-maestro.md si cambian los selectores
   - ROADMAP: el bloque «Estado»; «Siguiente» es el incremento 7, el cierre, con su prompt en
-    docs/plan/prompts/pendientes/T-16-7-cierre.md
+    docs/plan/prompts/lanzados/T-16-7-cierre.md
 
 Terminado cuando:
   - pin-unirse.yaml pasa entero en el emulador con la versión del pie de este incremento
