@@ -19,7 +19,7 @@ son de TanStack y son JS puro; AsyncStorage y NetInfo ya iban dentro del APK 1.2
 hace falta build nuevo**: un solo update lleva a la vez los arreglos de la Fase 3 y toda la Fase 4.
 
 ```powershell
-npx eas-cli@latest update --branch preview --message "Fix replaced item photo, tighten UI, add offline cache and queue"
+npx eas-cli@latest update --branch preview --environment preview --message "Fix replaced item photo, tighten UI, add offline cache and queue"
 ```
 
 - [x] Update publicado

@@ -44,7 +44,7 @@ subir la `version` tras añadir módulos nativos, y ese APK revienta al ejecutar
    `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` y `EXPO_PUBLIC_SENTRY_DSN`
    (`docs/guias/despliegue.md`, apartado 2). La sesión no las lee ni las imprime.
 5. **La orden**, lista para copiar:
-   - update: `npx eas-cli@latest update --branch <canal> --message "<qué cambia, en castellano>"`
+   - update: `npx eas-cli@latest update --branch <canal> --environment <canal> --message "<qué cambia, en castellano>"`
    - build: `npx eas-cli@latest build --profile <perfil> --platform android`
 6. **Después.** Qué tiene que decir el pie de la pantalla de lista en el móvil (`v<version> · base`
    tras un build, `v<version> · <id>` tras un update) y en qué diario se apunta el grupo o el build.

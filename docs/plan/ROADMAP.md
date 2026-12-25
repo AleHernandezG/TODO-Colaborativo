@@ -88,8 +88,8 @@ Orden de las próximas sesiones (P-04, respuesta A con A1), una por prompt. Los 
    diseño baja a 18 entradas y 89 líneas. Diario en [`fase-16.md`](../phases/fase-16.md).
 6. T-16.4, la lista y el modo supermercado:
    [`T-16-4-lista-y-supermercado.md`](prompts/lanzados/T-16-4-lista-y-supermercado.md). Hecho el
-   2026-12-24 y visto en el emulador con el bundle puesto a mano; falta el `eas update`, mirar su pie
-   y correr `camino-feliz` y `cola-offline` enteros. Sin build. Jest con 94 suites y 684 tests, y la
+   2026-12-24, publicado y visto en el emulador el 2026-12-25 (pie `v1.3.1 · 01a2ace1`), con
+   `camino-feliz` y `cola-offline` enteros. Sin build. Jest con 94 suites y 684 tests, y la
    lista de excepciones de diseño baja a 13 entradas y 29 líneas. Diario en
    [`fase-16.md`](../phases/fase-16.md).
 7. T-16.5 a T-16.7, con sus prompts en `prompts/pendientes/` y el orden en

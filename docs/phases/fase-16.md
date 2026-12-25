@@ -223,8 +223,8 @@ la carga que se atasca, la región viva, la ruta de la notificación, el alta si
 6. Abre Miembros: arriba está el código, con Compartir como botón principal.
 
 **Incremento 4, en el emulador `agora-movil`** (Android 14, 411 dp, APK 1.3.1), el 2026-12-24, con el
-bundle puesto a mano. **El pie seguía en `v1.3.1 · 01a2a9c0`**, el update del T-16.3, así que falta
-verlo con el suyo.
+bundle puesto a mano y el pie todavía en `v1.3.1 · 01a2a9c0`, el del T-16.3. El update se publicó el
+2026-12-25 y se vio ese día con su pie, `v1.3.1 · 01a2ace1` (más abajo, «Con el update publicado»).
 
 `inspect:screen`, antes y después. Lo de antes se midió en el emulador con el T-16.3; el POCO del
 T-16.1 daba 6 pulsables por debajo de 48 dp en la Lista y 5 en el supermercado.
@@ -267,8 +267,25 @@ Capturas y JSON en `~/tools/capturas/2026-12/`, con prefijo `t164-`.
   diálogo de edición se lee entero, después de las dos pestañas.
 - **Maestro:** `camino-feliz` y `cola-offline` pasan por tramos, sin el `clearState` ni la bienvenida
   del principio, porque borran el bundle puesto a mano. El segundo falló la primera vez (apartado 5).
-- **No comprobado:** el update por aire y su pie, los dos flujos enteros con `clearState`, Hacer foto con
-  la cámara, el diálogo de fin de compra con TalkBack, HyperOS y dos móviles a la vez.
+- **No comprobado:** Hacer foto con la cámara, el diálogo de fin de compra con TalkBack, HyperOS y dos
+  móviles a la vez.
+
+**Con el update publicado**, el 2026-12-25 en el mismo emulador: grupo
+`ea110018-34eb-4049-9d70-3d83b7866082`, commit `80e0465`.
+
+- El update baja en la primera apertura y a la segunda el pie dice `v1.3.1 · 01a2ace1`.
+- `camino-feliz` y `cola-offline` pasan de principio a fin, bienvenida incluida, y el pie sigue en
+  `01a2ace1` al acabar cada uno. El `clearState` del YAML se cambió por un `pm clear` y una apertura
+  previa que baja el update: tal cual, borra el update descargado y el flujo recorre el bundle del APK.
+  Los ficheros de `.maestro/` no cambian.
+- La Lista y el modo supermercado, en claro y con la letra al 100 %, se ven igual que con el bundle
+  puesto a mano. El resto de variantes no se repitió.
+- Al empaquetar, Expo carga el `.env` entero y lista `SUPABASE_SECRET_KEY` entre lo cargado. Se buscó en
+  `dist/`: el nombre solo sale en comentarios de la librería de Supabase, dentro de los `.map`, y el
+  prefijo `sb_secret_` de los bundles es el que la librería usa para reconocer una clave. La clave no va
+  en el update.
+
+Capturas en `~/tools/capturas/2026-12/`, con prefijo `t164-update-`.
 
 **Incremento 4, en el PC:** typecheck limpio, lint con 0 errores y los 8 avisos que ya estaban,
 `test:coverage` con 94 suites y 684 tests y 91,91 % de líneas (al empezar, 90 y 654), y
@@ -613,5 +630,6 @@ Lo que salió después:
   dice que se haya guardado.
 - Del incremento 4: abrir el supermercado con un enlace directo, sin pasar por la Lista, enseña la
   franja de Realtime caído. Es cierto, porque nadie abrió el canal. Desde la Lista no pasa.
-- Del incremento 4: quedan en la base real una lista `E2E T164` y dos `E2E Offline`.
+- Del incremento 4: quedan en la base real una lista `E2E T164`, tres `E2E Offline` y una
+  `E2E Maestro`; las dos últimas son de la prueba con el update, el 2026-12-25.
   `npm run test-lists` no reconoce la primera, porque su nombre no está entre los de los flujos.

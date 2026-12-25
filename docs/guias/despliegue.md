@@ -154,8 +154,10 @@ EAS Update **ya está montado**. `expo-updates` quedó instalado y `app.json` ti
 beta sin reconstruir:
 
 ```powershell
-npx eas-cli@latest update --branch preview --message "Descripción del cambio"
+npx eas-cli@latest update --branch preview --environment preview --message "Descripción del cambio"
 ```
+
+Sin `--environment`, `eas-cli` se para a preguntar el entorno (visto el 2026-12-25).
 
 El `runtimeVersion` va atado a la `version` de `app.json` (`appVersion`): mientras no cambien
 partes nativas y la `version` sea la misma, el update es compatible con el APK instalado. Si

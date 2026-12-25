@@ -64,7 +64,9 @@ Decisiones que tienes que tomar:
   1. Qué cuenta como arreglo pequeño: recomiendo menos de un fichero y sin cambiar el diseño.
      Lo demás, al ROADMAP
   2. Si los flujos de Maestro se corren enteros o por tramos: recomiendo enteros, con el update ya
-     publicado. Los tramos solo hacen falta con un bundle puesto a mano, porque clearState lo borra
+     publicado y como dice docs/guias/e2e-con-maestro.md: clearState borra también el update
+     descargado, y sin ese paso previo el flujo prueba el bundle del APK. Los del PIN llevan varios
+     clearState y van por tramos; npm run test:e2e tal cual prueba el bundle del APK
 
 Casos límite:
   - una pantalla que el script no puede medir (un diálogo del sistema delante): se mide a mano con

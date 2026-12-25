@@ -17,8 +17,8 @@ recorre igual cada vez y que nadie vuelve a probar entero después de la tercera
 | `pin-unirse.yaml` | Crear lista como Ana con PIN → copiar el código → borrar datos y unirse como Bea → borrar datos y volver a entrar como Ana con su PIN y comprobar en Miembros que no hay una Ana2 → borrar datos y probar un PIN equivocado → botón atrás. Etiqueta `pin` |
 | `pin-cambiar.yaml` | Crear lista como Ana → cambiar el PIN en «Tu PIN» (primero con el actual mal) → entrar con el viejo y con el nuevo → unirse como Bea → Ana restablece el PIN de Bea, atrás no cierra el diálogo y «Hecho» sí → Bea entra con el temporal y ve «Cambia tu PIN». Etiqueta `pin` |
 
-`camino-feliz.yaml` y `cola-offline.yaml` se pusieron al día en el T-16.4 y pasaron en el emulador por
-tramos, sin el `clearState` del principio (`fase-16.md`, apartado 3). Los dos del PIN se han recorrido enteros en el POCO, partidos en tramos (`fase-15.md`, apartado 15);
+`camino-feliz.yaml` y `cola-offline.yaml` se pusieron al día en el T-16.4 y pasaron enteros en el
+emulador el 2026-12-25, con el update `01a2ace1` (`fase-16.md`, apartado 3). Los dos del PIN se han recorrido enteros en el POCO, partidos en tramos (`fase-15.md`, apartado 15);
 el último paso de `pin-cambiar.yaml` (cambiar el temporal desde la tarjeta) pide la migración B,
 aplicada el 2026-11-17. Con ella se recorrió a mano en el POCO, no con Maestro, porque `adb` no
 veía el móvil.
@@ -74,7 +74,7 @@ Alejandro. Lo que cambia respecto al móvil:
 | --- | --- |
 | Notificaciones push | No llegan: `Device.isDevice` es `false` (ADR-0020). El toque se simula, abajo |
 | Lo propio de HyperOS o de un móvil físico | No se ve. Se apunta como «no comprobado» |
-| `launchApp` y `clearState` | Funcionan, sin tramos y sin riesgo para listas de verdad |
+| `launchApp` y `clearState` | Funcionan sin riesgo para listas de verdad, pero `clearState` borra el update descargado (ver «Ver el código nuevo antes de publicarlo») |
 | Ancho | 411 dp; el POCO tiene unos 392. Lo que vaya justo se mide también con `wm density 440` |
 | Realtime y presencia | Con `agora-movil` y `agora-tableta` a la vez, cada uno con su `-s` |
 | Interruptores de depuración | No hay nada que encender ni apagar |
@@ -142,8 +142,17 @@ se dice en el diario. Al terminar se devuelve `original.hbc`.
 `clearState` borra también ese bundle, y entonces el flujo prueba la versión que trae el APK. Para un
 flujo con `clearState`, se parte por ahí en tramos con un `launchApp` normal. Antes de cada tramo,
 `pm clear`, y se reponen `files/.expo-internal` y `databases/updates.db*` desde un `tar` guardado. El
-código de invitación pasa de un tramo a otro con `-e CODE=...`. Con el update ya publicado no hace
-falta: el flujo entero corre tal cual tras abrir la app dos veces.
+código de invitación pasa de un tramo a otro con `-e CODE=...`. Con el update ya publicado no
+hacen falta tramos, pero `clearState` también borra el update descargado y la primera apertura carga el
+bundle del APK. Si el flujo solo lleva `clearState` al principio, se hace así:
+
+1. `pm clear`, abrir la app, esperar a que `logcat` (etiqueta `dev.expo.updates`) nombre el id del update
+   y `am force-stop`.
+2. Correr una copia del YAML sin la línea `clearState: true` y con `- launchApp` sin los dos puntos.
+3. Mirar el pie al acabar. Si no es el id del update, el flujo ha probado otra versión.
+
+Los dos del PIN llevan varios `clearState` y siguen yendo por tramos, con el paso 1 antes de cada uno.
+`npm run test:e2e` corre los YAML tal cual, así que prueba el bundle del APK.
 
 ### Simular el toque de una notificación
 
