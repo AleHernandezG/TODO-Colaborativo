@@ -6,7 +6,7 @@ tags:
 - launchApp:
     clearState: true
 
-- assertVisible: 'La lista de la compra, compartida'
+- assertVisible: 'Lista de la compra'
 - tapOn: 'Crear una lista'
 - tapOn:
     id: 'create-community-name'
@@ -18,7 +18,7 @@ tags:
     id: 'create-community-pin'
 - inputText: '1234'
 - hideKeyboard
-- tapOn: 'Crear la lista'
+- tapOn: 'Crear lista'
 - extendedWaitUntil:
     visible: 'E2E Offline, lista actual.*'
     timeout: 20000

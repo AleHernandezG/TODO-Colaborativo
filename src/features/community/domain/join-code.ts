@@ -1,5 +1,7 @@
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const shape = new RegExp(`^[${alphabet}]{3}-[${alphabet}]{4}$`)
+const wholeCode = new RegExp(`(?<![A-Z0-9-])[${alphabet}]{3}-[${alphabet}]{4}(?![A-Z0-9-])`, 'g')
+const lookalikes = /[O0I1]/
 
 export function normalizeJoinCode(raw: string): string {
   const letters = raw
@@ -10,6 +12,17 @@ export function normalizeJoinCode(raw: string): string {
     .slice(0, 7)
 
   return letters.length > 3 ? `${letters.slice(0, 3)}-${letters.slice(3)}` : letters
+}
+
+export type JoinCodeEntry = { code: string; hasLookalike: boolean }
+
+export function readJoinCode(raw: string): JoinCodeEntry {
+  const pasted = raw.toUpperCase().match(wholeCode)?.at(-1)
+  if (pasted) {
+    return { code: pasted, hasLookalike: false }
+  }
+
+  return { code: normalizeJoinCode(raw), hasLookalike: lookalikes.test(raw.toUpperCase()) }
 }
 
 export function isValidJoinCode(code: string): boolean {

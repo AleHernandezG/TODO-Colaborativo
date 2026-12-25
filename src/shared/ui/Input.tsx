@@ -1,8 +1,10 @@
+import type { Ref } from 'react'
 import { Text, TextInput, View } from 'react-native'
 
 import { minTouchTarget, usePalette } from '@/theme'
 
 type InputProps = {
+  ref?: Ref<TextInput>
   label: string
   labelHidden?: boolean
   value: string
@@ -29,6 +31,7 @@ const textSize = {
 }
 
 export function Input({
+  ref,
   label,
   labelHidden = false,
   value,
@@ -64,6 +67,7 @@ export function Input({
         }`}
       >
         <TextInput
+          ref={ref}
           testID={testID}
           value={value}
           onChangeText={onChangeText}

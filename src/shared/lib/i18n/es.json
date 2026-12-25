@@ -1,9 +1,10 @@
 {
   "landing": {
-    "title": "La lista de la compra, compartida",
-    "subtitle": "Una sola lista para toda la casa. Se actualiza en el móvil de todos a la vez.",
+    "title": "Lista de la compra",
+    "subtitle": "Una lista que comparte toda la casa. Sin cuentas ni contraseñas.",
     "createCommunity": "Crear una lista",
-    "joinCommunity": "Tengo un código"
+    "joinCommunity": "Tengo un código",
+    "offlineStrip": "Sin conexión. Hace falta para crear una lista o unirte a una."
   },
   "common": {
     "cancel": "Cancelar",
@@ -32,34 +33,48 @@
   },
   "community": {
     "usernameLabel": "Tu nombre",
-    "usernamePlaceholder": "Como te ven los demás",
-    "pinLabel": "PIN de acceso (4 dígitos)",
-    "pinPlaceholder": "4 dígitos para proteger tu usuario",
+    "pinLabel": "Tu PIN",
     "create": {
       "title": "Crear una lista",
-      "subtitle": "Te damos un código para que la comparta quien quieras.",
       "nameLabel": "Nombre de la lista",
-      "namePlaceholder": "La compra de casa",
-      "submit": "Crear la lista",
-      "submitHint": "Crea la lista y te lleva a ella"
+      "usernameHelp": "Así te verán los demás en la lista.",
+      "pinHelp": "Cuatro cifras. Con él vuelves a entrar como tú desde otro móvil.",
+      "submit": "Crear lista",
+      "submitHint": "Crea la lista y te lleva a ella",
+      "offlineStrip": "Sin conexión. Hace falta para crear la lista.",
+      "offlineError": "Sin conexión. La lista no se ha creado.",
+      "noAnswer": "El servidor no ha contestado y puede que la lista ya esté creada. Antes de repetir, vuelve atrás y mira si sale entre tus listas.",
+      "noAnswerAway": "El servidor no ha contestado y puede que la lista ya esté creada. Mira si sale entre tus listas antes de repetir.",
+      "sending": "Creando la lista…",
+      "unsure": "No sabemos si la lista se ha creado. Mira si sale entre tus listas antes de repetir."
     },
     "join": {
-      "title": "Entrar con un código",
-      "subtitle": "Pide el código a quien creó la lista.",
+      "title": "Unirme con un código",
       "codeLabel": "Código de la lista",
-      "codePlaceholder": "PAN-42XK",
-      "submit": "Entrar en la lista",
-      "submitHint": "Te une a la lista y te lleva a ella"
+      "codePlaceholder": "K7M-Q4RT",
+      "codeHelp": "Te lo da alguien que ya está en la lista. Son 7 letras y números; el guion se pone solo.",
+      "pinPlaceholder": "4 cifras",
+      "pinHelp": "Si ya estabas en esta lista, el mismo PIN de entonces.",
+      "submit": "Unirme",
+      "submitHint": "Te une a la lista y te lleva a ella",
+      "offlineStrip": "Sin conexión. Hace falta para unirte a la lista.",
+      "offlineError": "Sin conexión. No te has unido a la lista.",
+      "noAnswer": "El servidor no ha contestado. Prueba otra vez con el mismo nombre y el mismo PIN: si ya habías entrado, no te repite.",
+      "rejectedAway": "No te has unido a la lista. {{reason}}",
+      "sending": "Entrando en la lista…",
+      "unsure": "No sabemos si te has unido a la lista. Prueba otra vez con el mismo nombre y el mismo PIN."
     },
     "errors": {
       "invalidName": "Ponle un nombre de al menos dos letras.",
       "invalidUsername": "Tu nombre necesita al menos dos letras.",
       "invalidPin": "El PIN debe tener exactamente 4 números.",
-      "wrongPin": "Ese nombre ya tiene PIN y no es este. Si eres tú y lo has olvidado, pide a una persona admin de la lista que te lo restablezca. Si no, elige otro nombre.",
+      "wrongPin": "Ese PIN no vale para entrar con ese nombre. Si ya estabas en esta lista, usa el PIN de entonces o pide a una persona admin que te lo restablezca. Si es tu primera vez, prueba con otro nombre.",
       "invalidJoinCode": "Ese código no existe. Revísalo y vuelve a intentarlo.",
-      "expiredJoinCode": "Ese código ha caducado. Pide uno nuevo a quien te lo pasó.",
+      "expiredJoinCode": "Ese código ha caducado. Pide uno nuevo a alguien de la lista: se genera en Miembros.",
       "usernameTaken": "Ese nombre ya está cogido en esta lista. Prueba con otro.",
-      "tooManyAttempts": "Demasiados intentos. Espera una hora y vuelve a probar."
+      "tooManyAttempts": "Demasiados intentos. Espera una hora y vuelve a probar. Si sigue igual, pide a una persona admin de la lista que te restablezca el PIN.",
+      "lookalike": "Los códigos no llevan ni la O, ni el cero, ni la I, ni el uno. Mira esa letra otra vez.",
+      "incompleteJoinCode": "El código está incompleto. Son 7 letras y números."
     }
   },
   "list": {
@@ -120,7 +135,9 @@
     "switched": "Ahora estás en {{name}}",
     "removed": "Ya no estás en «{{name}}».",
     "removedAndMoved": "Ya no estás en «{{name}}». Te hemos llevado a «{{next}}».",
-    "backToYours": "Vuelve a una de tus listas"
+    "backToYours": "Vuelve a una de tus listas",
+    "checkError": "No se pudo mirar si ya estabas en alguna lista.",
+    "mayBeMissing": "No se pudieron actualizar tus listas. Puede que falte alguna."
   },
   "items": {
     "add": {

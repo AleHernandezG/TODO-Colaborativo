@@ -891,6 +891,10 @@ showSnackbar(t('items.deleted'), { label: t('common.undo'), onPress: restore })
 Para un error no se usa directamente: se usa `useErrorSnackbar()`, que clasifica antes de elegir el
 texto.
 
+El aviso dura según lo que haya que leer: 60 ms por carácter, entre 5 y 15 segundos. Con acción son
+siempre 5, porque el borrado diferido espera ese mismo tiempo: si el botón durara más, «Deshacer»
+llegaría tarde.
+
 El estado vive en `src/shared/hooks/use-snackbar.ts` y el componente en
 `src/shared/ui/SnackbarHost.tsx`. Separados a propósito: así el único import de
 `react-native-paper` sigue estando dentro de `shared/ui`, que es lo que exige

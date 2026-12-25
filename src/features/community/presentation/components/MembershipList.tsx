@@ -20,7 +20,7 @@ export function MembershipList({ memberships, activeCommunityId, onSelect }: Mem
   const { t } = useTranslation()
 
   return (
-    <View accessibilityRole="radiogroup" className="gap-2">
+    <View accessibilityRole="radiogroup" className="gap-3">
       {memberships.map((membership) => {
         const { community, username } = membership
         const active = community.id === activeCommunityId

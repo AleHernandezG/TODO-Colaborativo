@@ -17,7 +17,7 @@ tags:
     id: 'create-community-pin'
 - inputText: '1234'
 - hideKeyboard
-- tapOn: 'Crear la lista'
+- tapOn: 'Crear lista'
 - extendedWaitUntil:
     visible: 'E2E PIN, lista actual.*'
     timeout: 20000
@@ -33,6 +33,8 @@ tags:
 - launchApp:
     clearState: true
 - tapOn: 'Tengo un código'
+- tapOn:
+    id: 'join-community-code'
 - inputText: ${output.joinCode}
 - tapOn:
     id: 'join-community-username'
@@ -41,7 +43,7 @@ tags:
     id: 'join-community-pin'
 - inputText: '5678'
 - hideKeyboard
-- tapOn: 'Entrar en la lista'
+- tapOn: 'Unirme'
 - extendedWaitUntil:
     visible: 'E2E PIN, lista actual.*'
     timeout: 20000
@@ -49,6 +51,8 @@ tags:
 - launchApp:
     clearState: true
 - tapOn: 'Tengo un código'
+- tapOn:
+    id: 'join-community-code'
 - inputText: ${output.joinCode}
 - tapOn:
     id: 'join-community-username'
@@ -57,7 +61,7 @@ tags:
     id: 'join-community-pin'
 - inputText: '1234'
 - hideKeyboard
-- tapOn: 'Entrar en la lista'
+- tapOn: 'Unirme'
 - extendedWaitUntil:
     visible: 'E2E PIN, lista actual.*'
     timeout: 20000
@@ -70,12 +74,14 @@ tags:
 - extendedWaitUntil:
     visible: 'Bea'
     timeout: 15000
-- assertVisible: 'Ana'
-- assertNotVisible: 'Ana2'
+- assertVisible: 'Ana \(tú\)'
+- assertNotVisible: 'Ana2.*'
 
 - launchApp:
     clearState: true
 - tapOn: 'Tengo un código'
+- tapOn:
+    id: 'join-community-code'
 - inputText: ${output.joinCode}
 - tapOn:
     id: 'join-community-username'
@@ -84,9 +90,9 @@ tags:
     id: 'join-community-pin'
 - inputText: '0000'
 - hideKeyboard
-- tapOn: 'Entrar en la lista'
+- tapOn: 'Unirme'
 - extendedWaitUntil:
-    visible: 'Ese nombre ya tiene PIN y no es este.*'
+    visible: 'Ese PIN no vale para entrar con ese nombre.*'
     timeout: 20000
 - assertNotVisible: 'E2E PIN, lista actual.*'
 

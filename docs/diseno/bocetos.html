@@ -280,6 +280,9 @@ td.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
     offline: ['cloud_off', 'Sin conexión. Lo que cambies se enviará al recuperarla.'],
     checking: ['sync', 'Comprobando la conexión. Puedes seguir: lo que cambies se enviará cuando llegue.'],
     unreachable: ['error', 'No se llega al servidor. Lo que cambies se enviará cuando responda. (timeout)'],
+    entryWelcome: ['cloud_off', 'Sin conexión. Hace falta para crear una lista o unirte a una.'],
+    entryCreate: ['cloud_off', 'Sin conexión. Hace falta para crear la lista.'],
+    entryJoin: ['cloud_off', 'Sin conexión. Hace falta para unirte a la lista.'],
   };
   const strip = (o, k) => (k ? `<div class="strip t-sm" role="status">${TB(o, 4)}${I(STRIPS[k][0], 's20')}<span>${STRIPS[k][1]}</span></div>` : '');
 
@@ -692,10 +695,17 @@ td.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
   S.expenseError = (o) => phone(o, { header: subHeader('Gasto'), body: errorBlock('No se pudo cargar el gasto. (42501)') });
   S.expenseGone = (o) => phone(o, { header: subHeader('Gasto'), body: `<div class="empty"><span class="t-xl fw7">Este gasto ya no está</span><span class="t-base muted">Se ha borrado de la lista.</span>${btn('Ver todos los gastos', 'secondary', 'history', 'sm')}</div>` });
 
+  const formError = (text) => (text ? `<span class="t-sm err-tx" role="alert">${text}</span>` : '');
+  const showDigits = `<div class="row" style="padding:0;border:0">${chk(false)}<span class="t-base">Mostrar las cifras</span></div>`;
+  const myList = (name, who) => `<div class="slot"><span class="main"><span class="t-lg fw6">${name}</span><span class="t-sm muted">${who}</span></span></div>`;
+
   S.welcome = (o) => phone(o, {
+    strip: strip(o, o.strip),
     body: `<div class="welcome">
         <span class="t-4xl fw7">Lista de la compra</span>
         <span class="t-lg muted">Una lista que comparte toda la casa. Sin cuentas ni contraseñas.</span>
+        ${o.lists ? `<span class="t-xl fw6">Vuelve a una de tus listas</span><div style="display:flex;flex-direction:column;gap:12px">${myList('Casa', 'Como Ana')}${myList('Piso de la playa', 'Como Ana')}</div>` : ''}
+        ${o.err ? `<div class="card"><span class="t-base err-tx" role="alert">No se pudo mirar si ya estabas en alguna lista. (42501)</span>${btn('Reintentar', 'secondary', 'refresh', 'sm')}</div>` : ''}
       </div>`,
     abar: abar(btn('Crear una lista', 'primary'), btn('Tengo un código', 'secondary')),
     footer: buildTag,
@@ -703,21 +713,31 @@ td.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
 
   S.create = (o) => phone(o, {
     header: subHeader('Crear una lista'),
+    strip: strip(o, o.strip),
     bodyClass: 'pad',
     body: `${field('Nombre de la lista', 'Casa')}
       ${field('Tu nombre', 'Ana', { help: 'Así te verán los demás en la lista.' })}
-      ${field('Tu PIN', '••••', { help: 'Cuatro cifras. Con él vuelves a entrar como tú desde otro móvil.' })}`,
-    abar: abar(o.wait ? btn('Esperando al servidor…', 'primary', 'hourglass_top', 'loading') : btn('Crear lista', 'primary')),
+      ${field('Tu PIN', '••••', { help: 'Cuatro cifras. Con él vuelves a entrar como tú desde otro móvil.' })}
+      ${showDigits}`,
+    abar: abar(formError(o.fail), o.wait ? btn('Esperando al servidor…', 'primary', 'hourglass_top', 'loading') : btn('Crear lista', 'primary')),
   });
 
-  S.join = (o) => phone(o, {
-    header: subHeader('Unirme con un código'),
-    bodyClass: 'pad',
-    body: `${field('Código de la lista', 'K7M-Q4R', { help: 'Te lo da alguien que ya está en la lista.' })}
-      ${field('Tu nombre', 'Bea')}
-      ${field('Tu PIN', '', { ph: '4 cifras', help: 'Si ya estabas en esta lista, el mismo PIN de entonces.' })}`,
-    abar: abar(btn('Unirme', 'primary')),
-  });
+  S.join = (o) => {
+    const e = o.err || {};
+    const codeHelp = 'Te lo da alguien que ya está en la lista. Son 7 letras y números; el guion se pone solo.';
+    const pinHelp = 'Si ya estabas en esta lista, el mismo PIN de entonces.';
+    return phone(o, {
+      header: subHeader('Unirme con un código'),
+      strip: strip(o, o.strip),
+      bodyClass: 'pad',
+      body: `${field('Código de la lista', o.code || 'K7M-Q4RT', { help: e.code ? '' : codeHelp, err: e.code, focus: o.kb })}
+        ${field('Tu nombre', o.kb ? '' : 'Bea', { err: e.name })}
+        ${field('Tu PIN', (o.err && !o.kb) || o.fail || o.wait ? '••••' : '', { ph: '4 cifras', help: e.pin ? '' : pinHelp, err: e.pin })}
+        ${showDigits}`,
+      abar: abar(formError(o.fail), o.wait ? btn('Esperando al servidor…', 'primary', 'hourglass_top', 'loading') : btn('Unirme', 'primary')),
+      kb: o.kb,
+    });
+  };
 
   const SECTIONS = [
     {
@@ -877,15 +897,37 @@ td.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
         { name: 'Bienvenida', route: '/', inc: 'T-16.6', s: 'welcome', notes: [
           'Dos botones de 48 dp a todo el ancho, uno principal.',
           'El pie con la versión, como en la lista.'] },
+        { name: 'Bienvenida, con listas de antes', route: '/', inc: 'T-16.6', s: 'welcome', o: { lists: true }, notes: [
+          'Solo si el móvil se quedó sin lista activa y su sesión sigue en alguna. Con lista activa la app abre en ella (ADR-0025).'] },
+        { name: 'Bienvenida, error de carga', route: '/', inc: 'T-16.6', s: 'welcome', o: { err: true }, notes: [
+          'Lo único que carga son tus listas de antes. Si falla, se dice y se puede reintentar.',
+          'Crear y unirse siguen disponibles. Mientras carga no se enseña nada.'] },
+        { name: 'Bienvenida sin red', route: '/', inc: 'T-16.6', s: 'welcome', o: { strip: 'entryWelcome' }, notes: [
+          'La franja no promete que nada se enviará luego: aquí no hay cola.',
+          'Los dos botones abren su formulario igual, para ir rellenándolo.'] },
         { name: 'Crear una lista', route: '/create', inc: 'T-16.6', s: 'create', notes: [
           'La ayuda del PIN en text-sm debajo del campo, en varias líneas si hace falta.',
           'Crear no es optimista: el botón se queda en carga hasta que llega el join_code.'] },
         { name: 'Creando, esperando al servidor', route: '/create', inc: 'T-16.6', s: 'create', o: { wait: true }, notes: [
           'Lo que se ve durante los ~12 s sin red hasta el aviso de servidor inalcanzable: el botón en carga y el texto dice qué espera.',
           'Si falla, el error va bajo el formulario con su código, y el botón vuelve.'] },
+        { name: 'Crear, el servidor no contesta', route: '/create', inc: 'T-16.6', s: 'create', o: { fail: 'El servidor no ha contestado y puede que la lista ya esté creada. Antes de repetir, vuelve atrás y mira si sale entre tus listas.' }, notes: [
+          'create_community no es idempotente: repetir a ciegas deja dos listas.',
+          'El error va encima del botón, que vuelve a estar disponible. Lo escrito no se borra.'] },
+        { name: 'Crear sin red', route: '/create', inc: 'T-16.6', s: 'create', o: { strip: 'entryCreate', fail: 'Sin conexión. La lista no se ha creado.' }, notes: [
+          'La franja sale en cuanto se va la red; el error, al pulsar. No se encola nada.'] },
         { name: 'Unirme con un código', route: '/join', inc: 'T-16.6', s: 'join', notes: [
           'Lo mismo que Crear. La ayuda del PIN explica el caso de volver a una lista.',
           'Los seis estados de join_community salen como error del campo que toca.'] },
+        { name: 'Unirse, escribiendo el código', route: '/join', inc: 'T-16.6', s: 'join', o: { kb: true, code: 'K7M-', err: { code: 'Los códigos no llevan ni la O, ni el cero, ni la I, ni el uno. Mira esa letra otra vez.' } }, notes: [
+          'La letra que no puede ser no se escribe, y se dice por qué. El aviso se va con la siguiente que valga.',
+          'El teclado solo se abre al tocar el campo. Unirme sube con él.'] },
+        { name: 'Unirse, código caducado', route: '/join', inc: 'T-16.6', s: 'join', o: { err: { code: 'Ese código ha caducado. Pide uno nuevo a alguien de la lista: se genera en Miembros. (expired_join_code)' } }, notes: [
+          'El error sustituye a la ayuda del campo y se va al corregirlo.'] },
+        { name: 'Unirse, el servidor no contesta', route: '/join', inc: 'T-16.6', s: 'join', o: { fail: 'El servidor no ha contestado. Prueba otra vez con el mismo nombre y el mismo PIN: si ya habías entrado, no te repite.' }, notes: [
+          'Nunca se confunde con un código incorrecto: no va en ningún campo.'] },
+        { name: 'Unirse sin red', route: '/join', inc: 'T-16.6', s: 'join', o: { strip: 'entryJoin', fail: 'Sin conexión. No te has unido a la lista.' }, notes: [
+          'Igual que en Crear. El botón se puede volver a pulsar.'] },
       ],
     },
     {

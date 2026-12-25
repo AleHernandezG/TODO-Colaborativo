@@ -2,6 +2,14 @@ import { Snackbar } from 'react-native-paper'
 
 import { useSnackbarStore } from '../hooks/use-snackbar'
 
+const shortestMs = 5000
+const longestMs = 15000
+const readingMsPerCharacter = 60
+
+function readingTime(message: string) {
+  return Math.min(longestMs, Math.max(shortestMs, message.length * readingMsPerCharacter))
+}
+
 export function SnackbarHost() {
   const message = useSnackbarStore((state) => state.message)
   const action = useSnackbarStore((state) => state.action)
@@ -11,7 +19,7 @@ export function SnackbarHost() {
     <Snackbar
       visible={message !== null}
       onDismiss={dismiss}
-      duration={5000}
+      duration={action || message === null ? shortestMs : readingTime(message)}
       action={
         action
           ? {

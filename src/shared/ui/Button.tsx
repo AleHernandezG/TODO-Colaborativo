@@ -83,7 +83,9 @@ export function Button({
         <View className="flex-row items-center gap-2">
           <ActivityIndicator color={palette[ink[variant]]} />
           {loadingLabel ? (
-            <Text className={`${labelSize[size]} font-semibold ${label[variant]}`}>
+            <Text
+              className={`shrink text-center ${labelSize[size]} font-semibold ${label[variant]}`}
+            >
               {loadingLabel}
             </Text>
           ) : null}

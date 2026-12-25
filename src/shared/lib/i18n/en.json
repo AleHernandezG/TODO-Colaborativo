@@ -1,9 +1,10 @@
 {
   "landing": {
-    "title": "One shopping list, shared",
-    "subtitle": "A single list for the whole house. It updates on everyone's phone at once.",
+    "title": "Shopping list",
+    "subtitle": "One list the whole house shares. No accounts, no passwords.",
     "createCommunity": "Create a list",
-    "joinCommunity": "I have a code"
+    "joinCommunity": "I have a code",
+    "offlineStrip": "No connection. You need it to create or join a list."
   },
   "common": {
     "cancel": "Cancel",
@@ -32,34 +33,48 @@
   },
   "community": {
     "usernameLabel": "Your name",
-    "usernamePlaceholder": "How the others see you",
-    "pinLabel": "Access PIN (4 digits)",
-    "pinPlaceholder": "4 digits to protect your user",
+    "pinLabel": "Your PIN",
     "create": {
       "title": "Create a list",
-      "subtitle": "We'll give you a code so you can share it with whoever you want.",
       "nameLabel": "List name",
-      "namePlaceholder": "House shopping",
-      "submit": "Create the list",
-      "submitHint": "Creates the list and takes you to it"
+      "usernameHelp": "This is how the others will see you in the list.",
+      "pinHelp": "Four digits. It gets you back in as yourself from another phone.",
+      "submit": "Create list",
+      "submitHint": "Creates the list and takes you to it",
+      "offlineStrip": "No connection. You need it to create the list.",
+      "offlineError": "No connection. The list hasn't been created.",
+      "noAnswer": "The server didn't answer and the list may already exist. Before trying again, go back and check whether it shows up among your lists.",
+      "noAnswerAway": "The server didn't answer and the list may already exist. Check whether it shows up among your lists before trying again.",
+      "sending": "Creating the list…",
+      "unsure": "We don't know if the list was created. Check whether it shows up among your lists before trying again."
     },
     "join": {
       "title": "Join with a code",
-      "subtitle": "Ask whoever created the list for the code.",
       "codeLabel": "List code",
-      "codePlaceholder": "PAN-42XK",
-      "submit": "Join the list",
-      "submitHint": "Adds you to the list and takes you to it"
+      "codePlaceholder": "K7M-Q4RT",
+      "codeHelp": "Someone already in the list can give it to you. It's 7 letters and numbers; the dash adds itself.",
+      "pinPlaceholder": "4 digits",
+      "pinHelp": "If you were already in this list, the same PIN as before.",
+      "submit": "Join",
+      "submitHint": "Adds you to the list and takes you to it",
+      "offlineStrip": "No connection. You need it to join the list.",
+      "offlineError": "No connection. You haven't joined the list.",
+      "noAnswer": "The server didn't answer. Try again with the same name and the same PIN: if you were already in, you won't be added twice.",
+      "rejectedAway": "You haven't joined the list. {{reason}}",
+      "sending": "Joining the list…",
+      "unsure": "We don't know if you've joined the list. Try again with the same name and the same PIN."
     },
     "errors": {
       "invalidName": "Give it a name of at least two letters.",
       "invalidUsername": "Your name needs at least two letters.",
       "invalidPin": "The PIN must be exactly 4 digits.",
-      "wrongPin": "That name already has a PIN and this isn't it. If it's you and you forgot it, ask an admin of the list to reset it. If not, choose another name.",
+      "wrongPin": "That PIN doesn't work with that name. If you were already in this list, use the PIN from then or ask an admin to reset it. If it's your first time, try another name.",
       "invalidJoinCode": "That code doesn't exist. Check it and try again.",
-      "expiredJoinCode": "That code has expired. Ask whoever sent it for a new one.",
+      "expiredJoinCode": "That code has expired. Ask someone in the list for a new one: they can create it in Members.",
       "usernameTaken": "That name is already taken in this list. Try another one.",
-      "tooManyAttempts": "Too many tries. Wait an hour and try again."
+      "tooManyAttempts": "Too many tries. Wait an hour and try again. If it still doesn't work, ask an admin of the list to reset your PIN.",
+      "lookalike": "Codes never use the letters O or I, or the digits zero or one. Check that character again.",
+      "incompleteJoinCode": "The code is incomplete. It's 7 letters and numbers."
     }
   },
   "list": {
@@ -120,7 +135,9 @@
     "switched": "You are now in {{name}}",
     "removed": "You are no longer in “{{name}}”.",
     "removedAndMoved": "You are no longer in “{{name}}”. We moved you to “{{next}}”.",
-    "backToYours": "Go back to one of your lists"
+    "backToYours": "Go back to one of your lists",
+    "checkError": "Couldn't check whether you were already in a list.",
+    "mayBeMissing": "Couldn't refresh your lists. One may be missing."
   },
   "items": {
     "add": {

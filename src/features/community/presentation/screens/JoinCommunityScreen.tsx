@@ -1,160 +1,227 @@
 import { useRouter } from 'expo-router'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ScrollView, Text, View } from 'react-native'
+import { Keyboard, ScrollView, Text, type TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { useErrorSnackbar } from '@/shared/hooks/use-error-snackbar'
+import { useFailureMessage } from '@/shared/hooks/use-failure-message'
 import { useGoToTab } from '@/shared/hooks/use-go-to-tab'
-import { ServerError } from '@/shared/lib/errors'
+import { useMountedRef } from '@/shared/hooks/use-mounted-ref'
+import { useSlowPending } from '@/shared/hooks/use-slow-pending'
+import { useSnackbar } from '@/shared/hooks/use-snackbar'
+import { useSyncStatus } from '@/shared/hooks/use-sync-status'
+import { describeFailure } from '@/shared/lib/errors'
+import { ActionBar } from '@/shared/ui/ActionBar'
 import { Button } from '@/shared/ui/Button'
 import { Input } from '@/shared/ui/Input'
+import { ScreenHeader } from '@/shared/ui/ScreenHeader'
+import { StatusStrip } from '@/shared/ui/StatusStrip'
 
-import { normalizeJoinCode } from '../../domain/join-code'
+import type { Membership } from '../../domain/community'
+import { readJoinCode } from '../../domain/join-code'
+import {
+  type JoinField,
+  joinRejection,
+  type JoinRejectionStatus,
+} from '../../domain/join-rejection'
 import { usernameMaxLength } from '../../domain/names'
-import { pinLength } from '../../domain/pin'
+import { PinField } from '../components/PinField'
+import { ShowDigitsToggle } from '../components/ShowDigitsToggle'
 import { useJoinCommunity } from '../hooks/use-join-community'
+import { useScrollToField } from '../hooks/use-scroll-to-field'
 
 export function JoinCommunityScreen() {
   const { t } = useTranslation()
   const router = useRouter()
-  const showError = useErrorSnackbar()
   const goToTab = useGoToTab()
-  const { mutate, isPending } = useJoinCommunity()
+  const failureMessage = useFailureMessage()
+  const { online } = useSyncStatus()
+  const showSnackbar = useSnackbar()
+  const mounted = useMountedRef()
+  const { scrollRef, trackField, scrollToField } = useScrollToField<JoinField>()
+  const usernameRef = useRef<TextInput>(null)
+  const pinRef = useRef<TextInput>(null)
+  const outcomeUnknown = useRef(false)
 
   const [joinCode, setJoinCode] = useState('')
   const [username, setUsername] = useState('')
   const [pin, setPin] = useState('')
-  const [joinCodeError, setJoinCodeError] = useState<string | null>(null)
-  const [usernameError, setUsernameError] = useState<string | null>(null)
-  const [pinError, setPinError] = useState<string | null>(null)
+  const [showDigits, setShowDigits] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<JoinField, string>>>({})
+  const [submitError, setSubmitError] = useState<string | null>(null)
+
+  const showEntered = ({ community }: Membership) => {
+    if (mounted.current) {
+      goToTab('/list')
+      return
+    }
+    showSnackbar(t('lists.switched', { name: community.name }))
+  }
+
+  const showRejection = (status: JoinRejectionStatus, sentCode: string) => {
+    const { field, message, code } = joinRejection(status, sentCode)
+    const text = t(`community.errors.${message}`)
+    if (code) {
+      outcomeUnknown.current = false
+    }
+    const reason = code ? t('errors.withCode', { message: text, code }) : text
+    if (mounted.current) {
+      setFieldErrors({ [field]: reason })
+      scrollToField(field)
+      return
+    }
+    showSnackbar(t('community.join.rejectedAway', { reason }))
+  }
+
+  const showFailure = (cause: unknown) => {
+    const unsure = t('community.join.unsure')
+    const offline = outcomeUnknown.current ? unsure : t('community.join.offlineError')
+    if (describeFailure(cause).kind !== 'offline') {
+      outcomeUnknown.current = true
+    }
+    const noAnswer = mounted.current ? t('community.join.noAnswer') : unsure
+    const message = failureMessage(cause, unsure, {
+      offline,
+      timeout: noAnswer,
+      unreachable: noAnswer,
+    })
+    if (mounted.current) {
+      setSubmitError(message)
+      return
+    }
+    showSnackbar(message)
+  }
+
+  const { join, isPending } = useJoinCommunity({
+    onEntered: showEntered,
+    onRejected: showRejection,
+    onFailure: showFailure,
+  })
+  const waitingLong = useSlowPending(isPending)
+
+  const goBack = () => {
+    if (router.canGoBack()) {
+      router.back()
+      return
+    }
+    router.replace('/')
+  }
+
+  const clearError = (field: JoinField) => {
+    setFieldErrors((current) => ({ ...current, [field]: undefined }))
+    setSubmitError(null)
+  }
+
+  const changeJoinCode = (raw: string) => {
+    const { code, hasLookalike } = readJoinCode(raw)
+    setJoinCode(code)
+    setSubmitError(null)
+    setFieldErrors((current) => ({
+      ...current,
+      joinCode: hasLookalike ? t('community.errors.lookalike') : undefined,
+    }))
+  }
 
   const submit = () => {
     if (isPending) {
       return
     }
-    setJoinCodeError(null)
-    setUsernameError(null)
-    setPinError(null)
+    Keyboard.dismiss()
+    setFieldErrors({})
+    setSubmitError(null)
 
-    mutate(
-      { joinCode, username, pin },
-      {
-        onSuccess: (result) => {
-          switch (result.status) {
-            case 'ok':
-              goToTab('/list')
-              return
-            case 'invalid_username':
-              setUsernameError(t('community.errors.invalidUsername'))
-              return
-            case 'invalid_pin':
-              setPinError(t('community.errors.invalidPin'))
-              return
-            case 'wrong_pin':
-              setPinError(t('community.errors.wrongPin'))
-              return
-            case 'username_taken':
-              setUsernameError(t('community.errors.usernameTaken'))
-              return
-            case 'too_many_attempts':
-              setPinError(t('community.errors.tooManyAttempts'))
-              return
-            case 'expired_join_code':
-              setJoinCodeError(t('community.errors.expiredJoinCode'))
-              return
-            case 'invalid_join_code':
-              setJoinCodeError(t('community.errors.invalidJoinCode'))
-              return
-            default: {
-              const unhandled: never = result
-              showError(
-                new ServerError(
-                  'join_community',
-                  `estado sin pintar en la pantalla: ${JSON.stringify(unhandled)}`,
-                ),
-              )
-            }
-          }
-        },
-        onError: (cause) => showError(cause),
-      },
-    )
+    join({ joinCode, username, pin })
   }
 
   return (
     <SafeAreaView className="flex-1 bg-background dark:bg-background-dark">
-      <ScrollView
-        contentContainerStyle={{ flexGrow: 1 }}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-      >
-        <View className="flex-1 justify-between gap-8 px-6 py-8">
-          <View className="gap-6">
-            <View className="gap-2">
-              <Text
-                accessibilityRole="header"
-                className="text-3xl font-bold text-content dark:text-content-dark"
-              >
-                {t('community.join.title')}
-              </Text>
-              <Text className="text-base text-muted dark:text-muted-dark">
-                {t('community.join.subtitle')}
-              </Text>
-            </View>
+      <ScreenHeader
+        title={t('community.join.title')}
+        onBack={goBack}
+        backLabel={t('members.back')}
+      />
+      <StatusStrip
+        status={online ? 'ok' : 'offline'}
+        code={null}
+        offlineLabel={t('community.join.offlineStrip')}
+      />
 
+      <ScrollView ref={scrollRef} className="flex-1" keyboardShouldPersistTaps="handled">
+        <View className="gap-4 p-4">
+          <View onLayout={trackField('joinCode')}>
             <Input
+              testID="join-community-code"
               label={t('community.join.codeLabel')}
               placeholder={t('community.join.codePlaceholder')}
               value={joinCode}
-              onChangeText={(value) => setJoinCode(normalizeJoinCode(value))}
-              error={joinCodeError}
+              onChangeText={changeJoinCode}
+              error={fieldErrors.joinCode}
+              help={t('community.join.codeHelp')}
               autoCapitalize="characters"
               autoCorrect={false}
-              autoFocus
               returnKeyType="next"
+              onSubmitEditing={() => usernameRef.current?.focus()}
             />
+          </View>
 
+          <View onLayout={trackField('username')}>
             <Input
+              ref={usernameRef}
               testID="join-community-username"
               label={t('community.usernameLabel')}
-              placeholder={t('community.usernamePlaceholder')}
               value={username}
-              onChangeText={setUsername}
-              error={usernameError}
+              onChangeText={(value) => {
+                setUsername(value)
+                clearError('username')
+              }}
+              error={fieldErrors.username}
               maxLength={usernameMaxLength}
               autoCapitalize="words"
               autoCorrect={false}
               returnKeyType="next"
+              onSubmitEditing={() => pinRef.current?.focus()}
             />
+          </View>
 
-            <Input
+          <View onLayout={trackField('pin')}>
+            <PinField
+              ref={pinRef}
               testID="join-community-pin"
               label={t('community.pinLabel')}
-              placeholder={t('community.pinPlaceholder')}
+              placeholder={t('community.join.pinPlaceholder')}
               value={pin}
-              onChangeText={setPin}
-              error={pinError}
-              maxLength={pinLength}
-              keyboardType="numeric"
-              secureTextEntry
-              autoCapitalize="none"
-              autoCorrect={false}
+              onChangeText={(value) => {
+                setPin(value)
+                clearError('pin')
+              }}
+              showDigits={showDigits}
+              error={fieldErrors.pin}
+              help={t('community.join.pinHelp')}
               onSubmitEditing={submit}
             />
           </View>
 
-          <View className="gap-3">
-            <Button
-              label={t('community.join.submit')}
-              onPress={submit}
-              loading={isPending}
-              accessibilityHint={t('community.join.submitHint')}
-            />
-            <Button label={t('common.cancel')} onPress={router.back} variant="secondary" />
-          </View>
+          <ShowDigitsToggle shown={showDigits} onToggle={() => setShowDigits((shown) => !shown)} />
         </View>
       </ScrollView>
+
+      <ActionBar>
+        {submitError ? (
+          <Text
+            accessibilityLiveRegion="polite"
+            className="text-base text-danger dark:text-danger-dark"
+          >
+            {submitError}
+          </Text>
+        ) : null}
+        <Button
+          label={t('community.join.submit')}
+          onPress={submit}
+          loading={isPending}
+          loadingLabel={t(waitingLong ? 'members.pin.waiting' : 'community.join.sending')}
+          accessibilityHint={t('community.join.submitHint')}
+        />
+      </ActionBar>
     </SafeAreaView>
   )
 }

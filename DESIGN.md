@@ -305,7 +305,7 @@ dibuja el incremento de esa pantalla antes de escribirlo, y espera OK:
 | Todos los gastos y Gasto  | Boceto    | Boceto    | Boceto             | Boceto         | Boceto      | Boceto   |
 | Miembros                  | Boceto    | No aplica | Boceto             | Boceto         | Boceto      | Boceto   |
 | Tu PIN                    | Boceto    | No aplica | No aplica          | Boceto         | Boceto      | Boceto   |
-| Bienvenida, Crear, Unirse | Boceto    | No aplica | No aplica          | Inc. T-16.6    | Inc. T-16.6 | Boceto   |
+| Bienvenida, Crear, Unirse | Boceto    | No aplica | No aplica          | Boceto         | Boceto      | Boceto   |
 
 Los diálogos al 200 % también los dibuja cada incremento. Están en los bocetos `EditItemDialog`,
 Opciones de un miembro y el PIN temporal. Al 200 % los dos botones de un `Dialog` van uno encima del

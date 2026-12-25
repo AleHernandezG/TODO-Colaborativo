@@ -98,7 +98,11 @@ Orden de las próximas sesiones (P-04, respuesta A con A1), una por prompt. Los 
    suites y 713 tests, `test:rls` 113/113, `test:realtime` 18/18, y la
    lista de excepciones de diseño baja a 7 entradas, solo de recetas y menú. Diario en
    [`fase-16.md`](../phases/fase-16.md).
-8. T-16.6 y T-16.7, con sus prompts en `prompts/pendientes/` y el orden en
+8. T-16.6, la bienvenida, crear una lista y unirse:
+   [`T-16-6-entrada.md`](prompts/lanzados/T-16-6-entrada.md). Hecho, publicado y visto en el
+   emulador el 2026-12-25 (pie `v1.3.1 · 01a2aeac`), con los cuatro flujos de Maestro enteros. Sin
+   build. Jest con 105 suites y 760 tests, y la lista de excepciones de diseño sigue en 7 entradas.
+   Diario en [`fase-16.md`](../phases/fase-16.md). Queda el T-16.7, con el orden en
    [`ORDEN.md`](prompts/pendientes/ORDEN.md).
 9. Incrementos 5, 7, 8, 12, 9, 10 y 11 del T-15, en el orden de `ORDEN.md` (el 12 sale de
    [P-06](PREGUNTAS.md#p-06--restablecer-otra-vez-un-pin-temporal-que-se-perdió)), sin lo que
@@ -106,10 +110,10 @@ Orden de las próximas sesiones (P-04, respuesta A con A1), una por prompt. Los 
 - El guion de la fase 15 en el emulador (`fase-15.md`, apartado 4). El selector ya se vio en el POCO
   y el cambio de lista en el emulador, con el T-16.3; falta el resto del guion.
 
-**Siguiente: T-16.6, la bienvenida, crear una lista y unirse**, con su prompt en
-[`prompts/pendientes/T-16-6-entrada.md`](prompts/pendientes/T-16-6-entrada.md).
+**Siguiente: T-16.7, el cierre del rediseño**, con su prompt en
+[`prompts/pendientes/T-16-7-cierre.md`](prompts/pendientes/T-16-7-cierre.md).
 Las pruebas se hacen en el emulador `agora-movil`, no en el POCO, desde el 2026-12-24.
-ADR-0028, ADR-0029 y ADR-0030 aceptados el 2026-11-17, y ADR-0031 el 2026-12-25. El incremento 6 queda cerrado: el tramo c5
+ADR-0028, ADR-0029 y ADR-0030 aceptados el 2026-11-17, y ADR-0031 el 2026-12-25. El incremento 6 del T-15 queda cerrado: el tramo c5
 y el cambio de PIN desde la tarjeta pasaron en el POCO con la B aplicada (`fase-15.md`, «c5 con la
 B aplicada»), salvo cerrar la app y volver a abrirla, que no se comprobó. `ScreenHeader` y
 `ActionBar` ya están en `src/shared/ui` desde el incremento 6.
@@ -145,8 +149,12 @@ de aquí y se apunta en el diario de la fase que lo cerró.
 - **Con un `Dialog` abierto, TalkBack pasa por lo que hay detrás.** La Lista y el modo supermercado
   esconden su contenido, y desde el T-16.5 también las de gastos y Miembros, pero no las dos pestañas
   (fase 16, incrementos 4 y 5). Pide un arreglo único en `Dialog` o en el layout.
-- **`pr-review-toolkit:silent-failure-hunter` no se ha pasado sobre el T-16.4 ni el T-16.5**, que tocan
-  estados de error: no estaba disponible en esas sesiones.
+- **`pr-review-toolkit:silent-failure-hunter` no se ha pasado sobre el T-16.4, el T-16.5 ni el T-16.6**,
+  que tocan estados de error: no estaba disponible en esas sesiones. En el T-16.6 hizo esa revisión un
+  agente `general-purpose`.
+- **`members.selectMine` mete el nombre de la persona en el detalle del error** si una pertenencia llega
+  sin su lista (`supabase-community-repository.ts`). Con Sentry encendido saldría del móvil. Es una línea
+  de `data/`, que el T-16.6 no tocaba y el T-16.7 tampoco (fase 16, apartado 6).
 - **TypeScript 6** sigue excluido de `expo doctor` a propósito (fase 15, apartado 6).
 - **La atribución de Open Food Facts** es obligatoria si el catálogo llega a traer datos suyos
   (`docs/guias/fuentes-de-datos-del-catalogo.md`).
@@ -184,7 +192,7 @@ detrás de los dos incrementos que cambian código.
 | ------- | ----------------------------------------- | -------------------------- | ------------------------------------------ |
 | T-0…T-14 | MVP y fases post-MVP                     | Cerradas                   | [`docs/phases/`](../phases/)               |
 | T-15    | Varias listas y plan de arreglos          | Abierto, incrementos 3 a 11 | [`fase-15.md`](../phases/fase-15.md)      |
-| T-16    | Rediseño de las pantallas                 | Abierto, incrementos 1 a 5 hechos | [`fase-16.md`](../phases/fase-16.md) |
+| T-16    | Rediseño de las pantallas                 | Abierto, incrementos 1 a 6 hechos | [`fase-16.md`](../phases/fase-16.md) |
 
 ## Fichas
 

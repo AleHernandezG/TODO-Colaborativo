@@ -1,10 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react-native'
 
 import type { Membership } from '../../../domain/community'
-import { useActiveCommunityStore } from '../../stores/active-community-store'
 import { MyListsShortcut } from '../MyListsShortcut'
 
-let mockData: Membership[] | undefined
+let mockQuery: Record<string, unknown> = {}
+const mockRefetch = jest.fn()
+const mockOpenCommunity = jest.fn()
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -13,8 +14,20 @@ jest.mock('react-i18next', () => ({
   }),
 }))
 
+jest.mock('@/shared/hooks/use-failure-message', () => ({
+  useFailureMessage: () => (_cause: unknown, message: string) => `${message} (42501)`,
+}))
+
 jest.mock('../../hooks/use-my-communities', () => ({
-  useMyCommunities: () => ({ data: mockData }),
+  useMyCommunities: () => ({
+    status: mockQuery.data ? 'success' : 'pending',
+    refetch: mockRefetch,
+    ...mockQuery,
+  }),
+}))
+
+jest.mock('../../hooks/use-open-community', () => ({
+  useOpenCommunity: () => mockOpenCommunity,
 }))
 
 const casa: Membership = {
@@ -24,31 +37,70 @@ const casa: Membership = {
 
 describe('MyListsShortcut', () => {
   beforeEach(() => {
-    useActiveCommunityStore.setState({ membership: null })
+    jest.clearAllMocks()
+    mockQuery = {}
   })
 
   it('no pinta nada mientras no se sabe si tengo listas', async () => {
-    mockData = undefined
     await render(<MyListsShortcut />)
 
     expect(screen.queryByText('lists.backToYours')).toBeNull()
+    expect(screen.queryByText('common.retry')).toBeNull()
   })
 
   it('no pinta nada si no estoy en ninguna', async () => {
-    mockData = []
+    mockQuery = { data: [] }
     await render(<MyListsShortcut />)
 
     expect(screen.queryByRole('radio')).toBeNull()
   })
 
-  it('ofrece mis listas sin marcar ninguna y entra en la que se toca', async () => {
-    mockData = [casa]
+  it('ofrece mis listas sin marcar ninguna y abre la que se toca', async () => {
+    mockQuery = { data: [casa] }
     await render(<MyListsShortcut />)
 
     const option = screen.getByRole('radio', { name: 'lists.option Casa Ana' })
     expect(option).not.toBeChecked()
 
     await fireEvent.press(option)
-    expect(useActiveCommunityStore.getState().membership).toEqual(casa)
+    expect(mockOpenCommunity).toHaveBeenCalledWith('c1')
+  })
+
+  it('dice que no se pudo mirar y deja reintentar', async () => {
+    mockQuery = { status: 'error', error: new Error('denied') }
+    await render(<MyListsShortcut />)
+
+    expect(screen.getByText('lists.checkError (42501)')).toBeOnTheScreen()
+    await fireEvent.press(screen.getByRole('button', { name: 'common.retry' }))
+    expect(mockRefetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('también lo dice si antes no había ninguna y falla el refresco', async () => {
+    mockQuery = { data: [], status: 'error', error: new Error('denied') }
+    await render(<MyListsShortcut />)
+
+    expect(screen.getByText('lists.checkError (42501)')).toBeOnTheScreen()
+  })
+
+  it('mientras reintenta sigue enseñando el error', async () => {
+    mockQuery = { status: 'error', error: new Error('denied') }
+    const view = await render(<MyListsShortcut />)
+
+    mockQuery = { status: 'pending', error: null, isFetching: true }
+    await view.rerender(<MyListsShortcut />)
+    expect(screen.getByText('lists.checkError (42501)')).toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: 'common.retry' })).toBeBusy()
+
+    mockQuery = { data: [] }
+    await view.rerender(<MyListsShortcut />)
+    expect(screen.queryByText('lists.checkError (42501)')).toBeNull()
+  })
+
+  it('con listas guardadas las enseña y avisa de que puede faltar alguna', async () => {
+    mockQuery = { data: [casa], status: 'error', error: new Error('denied') }
+    await render(<MyListsShortcut />)
+
+    expect(screen.getByRole('radio')).toBeOnTheScreen()
+    expect(screen.getByText('lists.mayBeMissing (42501)')).toBeOnTheScreen()
   })
 })

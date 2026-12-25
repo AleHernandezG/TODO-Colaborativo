@@ -17,8 +17,12 @@ Lo que se encuentra:
 - En `design-rules-exceptions.json` quedan 7 entradas (20 líneas) de `features/recipes` y
   `features/meal-planner`, que no tienen pantalla (ADR-0028). Se quedan con ese motivo: la lista no
   acaba vacía.
-- `camino-feliz.yaml` y `cola-offline.yaml`, puestos al día en el T-16.4. Los incrementos 5 y 6 pueden
-  haber cambiado textos que citan: se corren enteros y se arregla lo que falle.
+- Los cuatro flujos de `.maestro/`, al día y enteros en el emulador con el update del T-16.6
+  (`v1.3.1 · 01a2aeac`), con el servidor que repone el update tras cada `clearState`.
+- Lo pequeño que dejó el T-16.6 (`fase-16.md`, apartado 6): TalkBack lee el ejemplo «K7M-Q4RT» en vez del
+  nombre del campo del código (se mira en todos los `Input` con ejemplo); el error de sin conexión sigue en
+  pantalla al volver la red; el aviso de crear sin respuesta tapa «Tengo un código»; Tu PIN no usa
+  `ShowDigitsToggle` y su botón no dice qué hace mientras envía; y «El resto del grupo verá los cambios» en el diálogo de fin de compra.
 - La foto de partida en `docs/diseno/estado-de-partida.md`, para comparar.
 
 Recuentos de partida: los del bloque «Estado» del ROADMAP. Se pega tal cual en la sesión.
@@ -44,7 +48,7 @@ Antes de nada, lee en este orden:
   2. docs/phases/fase-16.md entero
   3. docs/diseno/estado-de-partida.md
   4. docs/guias/prueba-de-cierre-en-dispositivo.md, apartado 4 (TalkBack)
-  5. docs/guias/e2e-con-maestro.md y los tres flujos de .maestro/
+  5. docs/guias/e2e-con-maestro.md y los cuatro flujos de .maestro/
   6. Las skills cerrar-paquete y probar-en-android
 
 No explores src/ salvo para arreglar lo que salga de la pasada. Para un símbolo, el LSP.
@@ -54,7 +58,7 @@ Dónde escribes:
   - src/features/expenses/presentation/: en «Quién debe a quién», tus deudas van primero y después las
     de los demás (P-09, ya decidido). Se ordena al pintar, con su test; domain/ no cambia
   - la lista de excepciones del test de diseño: solo las 7 de recetas y menú, con su motivo
-  - .maestro/camino-feliz.yaml y cola-offline.yaml, solo si citan algo que cambió después del T-16.4
+  - los flujos de .maestro/, solo si citan algo que cambió después del T-16.6
   - docs/diseno/estado-final.md (nuevo): la misma tabla que estado-de-partida, con lo de ahora
   - docs/phases/fase-16.md, docs/plan/ROADMAP.md, DESIGN.md («Lo que hoy no cumple»)
 
@@ -68,7 +72,8 @@ Decisiones que tienes que tomar:
   2. Si los flujos de Maestro se corren enteros o por tramos: recomiendo enteros, con el update ya
      publicado y como dice docs/guias/e2e-con-maestro.md: clearState borra también el update
      descargado, y sin ese paso previo el flujo prueba el bundle del APK. Los del PIN llevan varios
-     clearState y van por tramos; npm run test:e2e tal cual prueba el bundle del APK
+     clearState y también van enteros, con el servidor que repone el update; npm run test:e2e tal
+     cual prueba el bundle del APK
 
 Casos límite:
   - una pantalla que el script no puede medir (un diálogo del sistema delante): se mide a mano con
@@ -89,7 +94,7 @@ Donde sí te paras:
 Orden de trabajo:
   1. El plan, y esperas mi OK
   2. La pasada en el emulador agora-movil con probar-en-android: las pantallas que se ven con el script, en claro y oscuro,
-     letra al 100 % y al máximo, y TalkBack por la lista, el modo supermercado, gastos y unirse
+     letra al 100 % y al máximo, y TalkBack por la lista, el modo supermercado, gastos, la bienvenida, crear y unirse
   3. Los arreglos pequeños y la lista de excepciones sin nada de las pantallas que se ven. architecture-guard y revisor-interfaz
      sobre lo tocado, uno detrás de otro
   4. Los flujos de Maestro, y npm run test:e2e en el emulador
@@ -110,7 +115,7 @@ Terminado cuando:
   - la lista de excepciones del test de diseño con las 7 entradas de recetas y menú y ninguna más
   - el script de inspección sin marcas en las pantallas que se ven con la letra al máximo, o cada marca
     explicada en estado-final.md
-  - los tres flujos de Maestro pasan en el emulador
+  - los cuatro flujos de Maestro pasan en el emulador
   - la versión del pie del emulador apuntada en fase-16.md
 
 Al terminar: git status, qué entra en el commit, qué no y por qué, el mensaje en inglés y las

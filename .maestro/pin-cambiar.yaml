@@ -17,7 +17,7 @@ tags:
     id: 'create-community-pin'
 - inputText: '1111'
 - hideKeyboard
-- tapOn: 'Crear la lista'
+- tapOn: 'Crear lista'
 - extendedWaitUntil:
     visible: 'E2E PIN cambiar, lista actual.*'
     timeout: 20000
@@ -65,6 +65,8 @@ tags:
 - launchApp:
     clearState: true
 - tapOn: 'Tengo un código'
+- tapOn:
+    id: 'join-community-code'
 - inputText: ${output.joinCode}
 - tapOn:
     id: 'join-community-username'
@@ -73,16 +75,16 @@ tags:
     id: 'join-community-pin'
 - inputText: '1111'
 - hideKeyboard
-- tapOn: 'Entrar en la lista'
+- tapOn: 'Unirme'
 - extendedWaitUntil:
-    visible: 'Ese nombre ya tiene PIN y no es este.*'
+    visible: 'Ese PIN no vale para entrar con ese nombre.*'
     timeout: 20000
 - tapOn:
     id: 'join-community-pin'
 - eraseText
 - inputText: '2222'
 - hideKeyboard
-- tapOn: 'Entrar en la lista'
+- tapOn: 'Unirme'
 - extendedWaitUntil:
     visible: 'E2E PIN cambiar, lista actual.*'
     timeout: 20000
@@ -90,6 +92,8 @@ tags:
 - launchApp:
     clearState: true
 - tapOn: 'Tengo un código'
+- tapOn:
+    id: 'join-community-code'
 - inputText: ${output.joinCode}
 - tapOn:
     id: 'join-community-username'
@@ -98,7 +102,7 @@ tags:
     id: 'join-community-pin'
 - inputText: '3333'
 - hideKeyboard
-- tapOn: 'Entrar en la lista'
+- tapOn: 'Unirme'
 - extendedWaitUntil:
     visible: 'E2E PIN cambiar, lista actual.*'
     timeout: 20000
@@ -106,6 +110,8 @@ tags:
 - launchApp:
     clearState: true
 - tapOn: 'Tengo un código'
+- tapOn:
+    id: 'join-community-code'
 - inputText: ${output.joinCode}
 - tapOn:
     id: 'join-community-username'
@@ -114,7 +120,7 @@ tags:
     id: 'join-community-pin'
 - inputText: '2222'
 - hideKeyboard
-- tapOn: 'Entrar en la lista'
+- tapOn: 'Unirme'
 - extendedWaitUntil:
     visible: 'E2E PIN cambiar, lista actual.*'
     timeout: 20000
@@ -143,6 +149,8 @@ tags:
 - launchApp:
     clearState: true
 - tapOn: 'Tengo un código'
+- tapOn:
+    id: 'join-community-code'
 - inputText: ${output.joinCode}
 - tapOn:
     id: 'join-community-username'
@@ -151,7 +159,7 @@ tags:
     id: 'join-community-pin'
 - inputText: ${output.tempPin}
 - hideKeyboard
-- tapOn: 'Entrar en la lista'
+- tapOn: 'Unirme'
 - extendedWaitUntil:
     visible: 'E2E PIN cambiar, lista actual.*'
     timeout: 20000

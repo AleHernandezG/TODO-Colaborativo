@@ -1,9 +1,9 @@
 # Fase 16: Rediseño de las pantallas
 
 - **Fecha:** 2026-11-02 (abierta con el incremento 1)
-- **Estado:** Incrementos 1 a 5 hechos: las herramientas, la foto de partida, el diseño sin código,
-  la navegación por pestañas, la Lista con el modo supermercado, y gastos con miembros. El 6 y el 7,
-  pendientes. El paquete tenía ocho incrementos y queda en siete al salir Recetas y Menú.
+- **Estado:** Incrementos 1 a 6 hechos: las herramientas, la foto de partida, el diseño sin código,
+  la navegación por pestañas, la Lista con el modo supermercado, gastos con miembros, y la entrada
+  (bienvenida, crear y unirse). El 7, el cierre, pendiente. El paquete tenía ocho incrementos y queda en siete al salir Recetas y Menú.
 - **Commit:** pendiente, lo hace Alejandro.
 - **Decisión de fondo:** [P-04](../plan/PREGUNTAS.md#p-04--alcance-y-orden-del-rediseño) y la
   ficha del T-16 en el [ROADMAP](../plan/ROADMAP.md). La navegación, en
@@ -170,6 +170,30 @@ No cambian `domain/` ni las mutaciones. Tampoco hay nada nativo: va por update a
 - `design-rules-exceptions.json` baja de 13 entradas a 7, todas de recetas y menú.
 - Del incremento 8 del T-15 quedan hechos los mensajes interpolados de miembros (bloque 2) y el error de
   `MembersScreen` que se confundía con «vacío» (bloque 3).
+
+### Incremento 6: bienvenida, crear y unirse (2026-12-25)
+
+No cambian las RPC, `data/` ni los seis estados de `join_community`. Tampoco hay nada nativo: va por
+update a la 1.3.1.
+
+- **Bienvenida**: dos botones de 48 dp a todo el ancho en la `ActionBar`, con el pie de la versión
+  debajo. Si no se pueden buscar tus listas de antes, una tarjeta lo dice con «Reintentar» y los dos
+  botones siguen valiendo.
+- **Crear y Unirse** son un formulario sin teclado al entrar, con la acción en la `ActionBar`.
+  «Siguiente» en el teclado pasa al campo que toca, y un error lleva la pantalla hasta su campo.
+- **`domain/join-rejection.ts`** decide qué campo y qué mensaje le toca a cada estado de unirse. Es
+  puro y tiene su test.
+- **`readJoinCode`** saca el código de lo que se pegue, aunque sea el mensaje entero de invitación, lo
+  enseña en grupos de 3 y 4, y avisa si se teclea una O, un 0, una I o un 1.
+- **`useCreateCommunity` y `useJoinCommunity`** llevan `mutationKey` y `networkMode: 'always'`: sin red
+  no se encolan, y dos toques seguidos no mandan dos altas.
+- **Salir mientras se envía** no cancela nada. Si sale bien se entra en la lista y un aviso lo dice; si
+  sale mal, también.
+- **`ShowDigitsToggle`**, «Mostrar las cifras», en los dos formularios.
+- **En `src/shared`**: `useMountedRef`, `ref` en `Input`, el texto de carga del `Button` ya no se
+  sale, y `SnackbarHost` deja cada aviso entre 5 y 15 segundos según lo largo que sea.
+- Los cuatro flujos de `.maestro/` citan los textos nuevos. `design-rules-exceptions.json` sigue en 7
+  entradas: ninguna era de estas pantallas.
 
 ## 3. Verificación
 
@@ -399,6 +423,64 @@ de una en una, y cada una la cazó su test.
    pulsa «Deshacer».
 6. Miembros: añade un invitado, abre «Opciones de…» y quítalo. Atrás vuelve a Gastos sin cerrar la app.
 7. Con otro móvil en la misma lista, apunta un gasto: aparece en el otro sin tocar nada.
+
+**Incremento 6, en el emulador `agora-movil`** (Android 14, 411 dp, APK 1.3.1), el 2026-12-25, con el
+update publicado y el pie `v1.3.1 · 01a2aeac`.
+
+`inspect:screen`, antes (el POCO, T-16.1) y después (el emulador). En oscuro, antes solo se midió al 100 %,
+con las mismas cifras que en claro; después salen iguales en los tres tamaños.
+
+| Pantalla y letra | Pulsables | Menos de 48 dp |
+| --- | --- | --- |
+| Bienvenida, 100 % | 2 → 2 | 2 → 0 |
+| Crear, 100 % | 5 → 6 | 2 → 0 |
+| Unirse, 100 % | 5 → 6 | 2 → 0 |
+| Bienvenida, 115 % | 2 → 2 | 1 → 0 |
+| Crear, 115 % | 5 → 6 | 1 → 0 |
+| Unirse, 115 % | 5 → 6 | 1 → 0 |
+| Bienvenida, 200 % | 2 → 2 | 0 → 0 |
+| Crear, 200 % | 5 → 6 | 0 → 0 |
+| Unirse, 200 % | 5 → 6 | 0 → 0 |
+
+Las tres pantallas, en claro y oscuro y al 100, 115 y 200 %, son 18 medidas y ninguna marca nada: ni
+separaciones de menos de 8 dp, ni repetidos, ni textos aplastados. Antes, al 200 %, el ejemplo del PIN
+salía cortado. Capturas en `~/tools/capturas/2026-12/t166-{claro,oscuro}-{100,115,200}/`.
+
+- **Maestro:** `pin-unirse`, `pin-cambiar`, `camino-feliz` y `cola-offline`, cada uno entero y en una sola
+  ejecución, también los dos del PIN, que antes iban por tramos.
+- **El código:** vacío o a medias dice «El código está incompleto»; la O avisa y no se escribe; pegar
+  ` m4n a6xt ` deja `M4N-A6XT`. Uno caducado de verdad y uno que no existe dan cada uno su mensaje, con su
+  código de error, y al editar el campo el error se va.
+- **Sin red:** franja en las tres pantallas, «La lista no se ha creado» y «No te has unido a la lista», y el
+  botón sigue activo. Al volver la red, Unirme funciona.
+- **Servidor mudo:** «Entrando en la lista…» y, a los 12 s, que el servidor no responde. Repetir sin red
+  dice que no se sabe si te has unido. Salir de Crear con atrás deja el aviso en la bienvenida.
+- **Atrás:** cierra el teclado y después vuelve a la bienvenida, en Crear y en Unirse.
+- **Letra al 200 % en oscuro:** el teclado no tapa el PIN, la `ActionBar` sube y los errores largos se leen
+  enteros. La bienvenida, con 8 listas y sin red, se desplaza hasta la última.
+- **TalkBack en Unirse:** recorre los campos en orden, cada uno con su ayuda, y al enviar vacío lee solo el
+  error. El campo del código lee el ejemplo en vez de su nombre (apartado 6).
+- **La app se cerró sola dos veces al arrancar** (SIGSEGV en el código nativo, con `gwp_asan` y
+  `libhermesvm.so` en la traza). En 40 aperturas seguidas no volvió a pasar. Parece el detector de
+  memoria de Android 14 contra Hermes en el emulador x86_64, pero no está probado, ni que en un móvil no pase.
+- **No comprobado:** la app en inglés, TalkBack en Crear y en la bienvenida, la tarjeta de la
+  bienvenida cuando fallan tus listas de antes, salir de Unirse mientras envía, lo propio de un
+  fabricante y, de los rechazos de unirse, el nombre ya cogido y «demasiados intentos», que solo tienen test.
+
+**Incremento 6, en el PC:** typecheck limpio, lint con 0 errores y 7 avisos, `test:coverage` con 105
+suites y 760 tests y 92 % de líneas (al empezar, 103 y 713), `test:hooks` 217/217 y `expo export` sin
+error. No se lanzaron `test:rls` ni `test:realtime`: no cambian `data/`, las RPC ni los canales.
+
+**Cómo probar el incremento 6 a mano**, tras el `eas update` y con la app abierta dos veces:
+
+1. El pie enseña `01a2aeac`.
+2. En la bienvenida, los dos botones ocupan todo el ancho. «Tengo un código» abre Unirse sin teclado.
+3. Pulsa «Unirme» sin rellenar: sale el error debajo del código, que es lo primero que falta.
+4. Escribe una O en el código: no entra y se avisa. Pega el mensaje entero de una invitación: queda solo el
+   código, con su guion.
+5. Con el modo avión, rellena todo y pulsa «Unirme»: dice que no te has unido. Quítalo y pulsa otra vez:
+   entras en la lista.
+6. Atrás desde Crear y desde Unirse vuelve a la bienvenida sin cerrar la app.
 
 ## 4. Cómo se usa el script
 
@@ -728,6 +810,47 @@ Lo que salió después:
   se siguió con una lista nueva. Y apagarlo sin `sync` dejó el fichero del update a 0 bytes. Lo segundo
   está ya en la guía de Maestro.
 
+### Incremento 6 (2026-12-25)
+
+Las doce primeras las aprobó Alejandro con el plan y sus nueve dibujos:
+
+- **El código** se escribe en grupos de 3 y 4, y al teclear O, 0, I o 1 se avisa de que no existen. Se
+  descartó convertir la O en 0: ninguno de los dos vale, así que se adivinaría mal.
+- **Quien ya tiene listas** abre la activa, como hasta ahora (ADR-0025). Abrir el selector pedía un toque
+  más cada vez.
+- **Los nueve dibujos** que faltaban están en `docs/diseno/bocetos.html`, y la matriz de `DESIGN.md` ya
+  no tiene casillas «Inc. T-16.6».
+- **Crear sin respuesta** avisa de que la lista puede estar creada y vuelve a pedir tus listas.
+  `create_community` no es idempotente: repetir a ciegas deja dos.
+- **Unirse sin respuesta** dice que se repita con el mismo nombre y PIN. La RPC lo aguanta sin duplicar.
+- **Sin red** hay una franja propia, el botón sigue activo y el error sale al pulsar.
+- **Los errores de campo** van bajo su campo; los de red y servidor, encima del botón y no en un aviso
+  que se va solo. El teclado se cierra al enviar.
+- **«Demasiados intentos»** dice también que una persona admin puede restablecer el PIN.
+- **«Mostrar las cifras»** está en Crear y en Unirse.
+- **El fallo al buscar tus listas** no bloquea crear ni unirse.
+- **Abrir una lista de antes** pasa por `useOpenCommunity`.
+- **Atrás mientras se envía** sale sin cancelar. Cancelar en el móvil no deshace lo que ya llegó al
+  servidor.
+
+Lo que salió después:
+
+- **El PIN equivocado cambia de texto.** `wrong_pin` sale también con un nombre sin PIN de otra persona,
+  así que «Ese nombre ya tiene PIN y no es este» podía ser falso. Ahora dice que ese PIN no vale para entrar con ese
+  nombre y qué hacer en cada caso.
+- **Un código a medias** tiene su propio mensaje, sin decir que no existe.
+- **Tras un fallo sin respuesta**, si se repite sin red la pantalla dice que no se sabe si salió. Decir
+  «no se ha creado» podía ser mentira.
+- **Los avisos duran según su longitud** en toda la app. El de crear sin respuesta no se leía en 5
+  segundos. Los que llevan «Deshacer» siguen en 5, porque el borrado espera ese tiempo.
+- **De `architecture-guard`** (2 hallazgos) y **`revisor-interfaz`** (11), todo aplicado.
+- **La revisión de errores** la hizo un agente `general-purpose`: `silent-failure-hunter` seguía sin
+  estar disponible. Dio 7 hallazgos, ninguno crítico; 6 aplicados y uno en el apartado 6.
+- **`pin-unirse` fallaba en «Ana»**, porque el T-16.5 pinta «Ana (tú)». Era un texto, y se corrigió en el
+  flujo.
+- **Los flujos con varios `clearState` ya van enteros.** Un servidor local borra los datos y repone el
+  update descargado cuando el flujo se lo pide; está en `docs/guias/e2e-con-maestro.md`.
+
 ## 6. Deuda asumida
 
 - En la tableta solo se ha visto el arranque sin red. La lista se vio cambiando el tamaño de pantalla
@@ -790,6 +913,22 @@ Lo que salió después:
 - Del incremento 5: queda en la base real la lista `E2E T165`, con 12 miembros entre invitados, Ana y
   Carla, y sus dos usuarios anónimos. `npm run test-lists` no la reconoce: solo mira los nombres de los flujos y de los
   scripts.
+- Del incremento 6: si una pertenencia llega sin su lista, `members.selectMine` mete el nombre de la
+  persona en el detalle del error (`supabase-community-repository.ts`), y con Sentry encendido saldría
+  del móvil. Ya pasaba. Se arregla en una línea de `data/`, que aquí no se tocaba.
+- Del incremento 6: la pantalla Tu PIN tiene su propia fila «Mostrar las cifras» en vez de
+  `ShowDigitsToggle`, y su botón no dice qué hace mientras envía.
+- Del incremento 6: el diálogo de fin de compra dice «El resto del grupo verá los cambios», y el
+  vocabulario pide «lista».
+- Del incremento 6: el campo del código, vacío, TalkBack lo lee como «K7M-Q4RT. Cuadro de edición», con el
+  ejemplo en vez de «Código de la lista». Al deslizar, el nombre se oye justo antes; al tocar el campo, no.
+  Ya pasaba. Está en `Input`, así que hay que mirar también los otros campos con ejemplo. T-16.7.
+- Del incremento 6: al volver la red, «Sin conexión. No te has unido a la lista.» sigue encima del botón
+  hasta que se pulsa otra vez. T-16.7.
+- Del incremento 6: el aviso de crear sin respuesta tapa «Tengo un código» y el pie de la bienvenida
+  mientras dura, hasta 15 s. T-16.7.
+- Del incremento 6: quedan en la base real dos listas `E2E PIN`, una `E2E PIN cambiar`, una `E2E Maestro` y
+  una `E2E Offline`, y unos 20 usuarios anónimos, uno por cada vez que se borraron los datos de la app.
 - Contraseña de la base expuesta, y ya no vale: el nombre de un `.txt` de `docs/` la llevaba desde el
   2026-11-02 (`d1b9994`), con el repo en público. Alejandro la cambió en Supabase el 2026-12-25 y el
   fichero sale del repo ese mismo día. Sigue en el historial, que no se reescribe: lo que queda ahí es

@@ -3,7 +3,7 @@
 Los tests de Jest cubren dominio y repositorios, que es donde está la lógica. Lo que no cubren
 es que la app **funcione de verdad**: que el botón esté donde se puede pulsar, que la lista se
 repinte, que un cambio hecho sin cobertura llegue al servidor al volver la red. Para eso están
-los dos flujos de `.maestro/`.
+los cuatro flujos de `.maestro/`.
 
 No sustituyen a la prueba a mano de cada fase. La sustituyen para lo aburrido: el camino que se
 recorre igual cada vez y que nadie vuelve a probar entero después de la tercera semana.
@@ -17,11 +17,9 @@ recorre igual cada vez y que nadie vuelve a probar entero después de la tercera
 | `pin-unirse.yaml` | Crear lista como Ana con PIN → copiar el código → borrar datos y unirse como Bea → borrar datos y volver a entrar como Ana con su PIN y comprobar en Miembros que no hay una Ana2 → borrar datos y probar un PIN equivocado → botón atrás. Etiqueta `pin` |
 | `pin-cambiar.yaml` | Crear lista como Ana → cambiar el PIN en «Tu PIN» (primero con el actual mal) → entrar con el viejo y con el nuevo → unirse como Bea → Ana restablece el PIN de Bea, atrás no cierra el diálogo y «Hecho» sí → Bea entra con el temporal y ve «Cambia tu PIN». Etiqueta `pin` |
 
-`camino-feliz.yaml` y `cola-offline.yaml` se pusieron al día en el T-16.4 y pasaron enteros en el
-emulador el 2026-12-25, con el update `01a2ace1` (`fase-16.md`, apartado 3). Los dos del PIN se han recorrido enteros en el POCO, partidos en tramos (`fase-15.md`, apartado 15);
-el último paso de `pin-cambiar.yaml` (cambiar el temporal desde la tarjeta) pide la migración B,
-aplicada el 2026-11-17. Con ella se recorrió a mano en el POCO, no con Maestro, porque `adb` no
-veía el móvil.
+Los cuatro pasaron enteros, cada uno en una sola ejecución, en el emulador el 2026-12-25 con el update
+`01a2aeac` (`fase-16.md`, apartado 3). El último paso de `pin-cambiar.yaml`, cambiar el temporal desde
+la tarjeta, pide la migración B, aplicada el 2026-11-17.
 
 `cola-offline.yaml` es la comprobación automatizada de lo que hace la Fase 4. Va etiquetado como
 `offline` y `config.yaml` lo excluye de la tanda por defecto, porque toca el modo avión del
@@ -57,7 +55,7 @@ probar. Usa el APK de `eas build --profile preview`.
 ## Ejecutar
 
 ```bash
-npm run test:e2e                        # camino feliz
+npm run test:e2e                        # camino feliz y los dos del PIN
 maestro test .maestro/cola-offline.yaml # el de modo avión, aparte
 maestro studio                          # inspector: qué ve Maestro en la pantalla actual
 ```
@@ -155,8 +153,25 @@ bundle del APK. Si el flujo solo lleva `clearState` al principio, se hace así:
 2. Correr una copia del YAML sin la línea `clearState: true` y con `- launchApp` sin los dos puntos.
 3. Mirar el pie al acabar. Si no es el id del update, el flujo ha probado otra versión.
 
-Los dos del PIN llevan varios `clearState` y siguen yendo por tramos, con el paso 1 antes de cada uno.
-`npm run test:e2e` corre los YAML tal cual, así que prueba el bundle del APK.
+Los dos del PIN llevan varios `clearState`. Desde el T-16.6 se corren de una vez, sin tramos, reponiendo
+el update a mitad del flujo:
+
+1. Con el update recién descargado y la app cerrada, se guarda en el emulador, con `adb root`. El `tar`
+   lleva solo el update, no la sesión:
+
+   ```bash
+   $A shell "cd /data/data/com.alejandrohernandez.listacompra && tar -cf /data/local/tmp/update.tar files/.expo-internal databases/updates.db*"
+   ```
+
+2. En el PC corre un servidor de Node en `127.0.0.1` que, a cada petición, lanza por `adb` `pm clear`, el
+   `tar -xf` de ese fichero en la carpeta de la app y `restorecon -R files databases`. Tarda un segundo.
+3. En una copia del YAML, cada `launchApp` con `clearState: true` se cambia por un `runScript` cuyo JS
+   hace `http.get` a ese servidor y lanza un error si no contesta 200, seguido de `- launchApp` y de
+   un `extendedWaitUntil` con el id del update en el pie. Así cada arranque comprueba la versión, y el
+   código copiado con `copyTextFrom` no se pierde entre tramos.
+
+El servidor y las copias son de usar y tirar: no están en el repo. `npm run test:e2e` corre los YAML tal
+cual, así que prueba el bundle del APK.
 
 ### Simular el toque de una notificación
 
@@ -205,7 +220,8 @@ terminar se borra la foto.
 
 Cada ejecución crea una comunidad y un miembro reales en Supabase, porque los flujos hablan con
 el backend de verdad. `launchApp: clearState: true` borra el estado del móvil, no el del
-servidor, así que las listas se acumulan: `E2E Maestro` y `E2E Offline`, una por ejecución.
+servidor, así que las listas se acumulan: `E2E Maestro`, `E2E Offline`, `E2E PIN` y
+`E2E PIN cambiar`, una por ejecución de su flujo.
 
 Para ver cuáles hay, con lo que lleva dentro cada una:
 
@@ -253,6 +269,9 @@ los campos que los flujos escriben lo llevan:
 | `create-community-name` | Nombre de la lista, en crear |
 | `create-community-username` | Tu nombre, en crear |
 | `create-community-pin` | Tu PIN, en crear |
+| `join-community-code` | Código de la lista, en unirse. Hay que tocarlo antes de escribir: la pantalla abre sin teclado desde el T-16.6 |
+| `join-community-username` | Tu nombre, en unirse |
+| `join-community-pin` | Tu PIN, en unirse |
 | `add-item-name` | Añadir a la lista, en la pantalla de lista |
 
 No hay `testID` en los botones y no hacen falta: `Button` pone la etiqueta como
@@ -468,5 +487,4 @@ hallazgos en `docs/phases/fase-15.md`, apartado 13.
 «Estás dentro como Ana» lo tapa la cabecera, también al 100 % de letra (hallazgo 2 del apartado 13 y
 apartado 15). Desde el T-16.3 (2026-12-24) los flujos del PIN esperan el selector («E2E PIN, lista
 actual»), abren «Miembros y código de invitación», leen el código en su tarjeta y comprueban a Ana en
-dos sitios: «Como Ana» en el selector y su fila en Miembros. `pin-unirse` pasó entero en el emulador,
-en cuatro tramos, y `pin-cambiar` en cinco.
+dos sitios: «Como Ana» en el selector y su fila en Miembros, que desde el T-16.5 dice «Ana (tú)».
