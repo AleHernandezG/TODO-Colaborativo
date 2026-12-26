@@ -9,7 +9,6 @@ export {
 } from './domain/item-category'
 export { itemsKey } from './presentation/hooks/use-items'
 export { registerItemMutationDefaults } from './presentation/mutations/item-mutations'
+export { hasItemDeletesAwaitingUndo } from './presentation/mutations/pending-deletes'
 export { ItemsScreen } from './presentation/screens/ItemsScreen'
 export { ShoppingModeScreen } from './presentation/screens/ShoppingModeScreen'
-
-

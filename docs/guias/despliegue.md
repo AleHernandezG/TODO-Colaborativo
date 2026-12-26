@@ -77,7 +77,7 @@ La única variable que sí vive en `eas.json` es `SENTRY_DISABLE_AUTO_UPLOAD=tru
 APK compile sin token de Sentry. El coste: las trazas que lleguen de un APK `preview` salen sin
 desofuscar. El perfil `production` no la lleva.
 
-**`EXPO_PUBLIC_SENTRY_DSN` es obligatoria para tener telemetría.** Sin ella la app arranca igual y
+**`EXPO_PUBLIC_SENTRY_DSN` es obligatoria en el entorno `preview`.** Sin ella la app arranca igual y
 Sentry no se inicializa, sin avisar. Comprobado el 2026-10-11: el entorno `preview` de EAS solo
 tenía las dos de Supabase, así que ningún APK repartido hasta esa fecha ha mandado un fallo.
 
@@ -163,6 +163,16 @@ El `runtimeVersion` va atado a la `version` de `app.json` (`appVersion`): mientr
 partes nativas y la `version` sea la misma, el update es compatible con el APK instalado. Si
 tocas algo nativo (dependencia con código nativo, permisos, icono, SDK) sube la `version` y haz
 **build nuevo** (paso 3); un update de JS no puede arreglar un cambio nativo.
+
+**Cómo llega al móvil** desde el incremento 5 del T-15. En frío comprueba la parte nativa; la
+app, al volver a primer plano, con 30 minutos de mínimo entre comprobaciones con éxito. Cuando el update está
+descargado sale la franja «Actualización de la app lista» en Lista, Gastos y la bienvenida, si hay
+red, y «Reiniciar» lo aplica. Sin tocarla, se aplica en el siguiente arranque en frío. El primer
+update que lleva este código llega todavía a la antigua: dos arranques en frío.
+
+El pie de la lista dice qué corre: `v1.3.1 · desarrollo`, `v1.3.1 · base` (el bundle del APK),
+`v1.3.1 · <id>` (un update) o `v1.3.1 · base (recuperada)` (el update no pudo arrancar y se volvió al
+bundle). Con una pulsación larga salen el canal y la runtime.
 
 **Estado a 2026-10-11.** `app.json` está en 1.3.1 (SDK 57). Un `eas update` desde `main` solo lo
 reciben los APK 1.3.1. Los 1.2.0 (SDK 54) no reciben nada más, y su runtime tiene publicados dos

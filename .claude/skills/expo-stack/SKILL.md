@@ -743,6 +743,22 @@ Dos trampas que no dan ningún error:
 El `buster` combina versión e `updateId` del build. Una caché guardada por código anterior puede
 tener otra forma, y rehidratarla da fallos de tipos en ejecución que no se parecen a su causa.
 
+**La cola offline no va en esa caché.** Vive en `mutation-queue-v1` (`shared/lib/mutation-queue.ts`), sin
+`buster` ni caducidad, porque cambiar de update tiraba los cambios sin enviar
+([ADR-0033](../../../docs/adr/ADR-0033-cola-offline-en-su-propia-clave.md)). De ahí sale una regla: una
+mutación guardada por código viejo la ejecuta código nuevo, así que **cambiar una `mutationKey` o la
+forma de sus `variables` obliga a seguir aceptando la anterior**. Lo que el código no entiende, o una
+`mutationKey` sin `setMutationDefaults`, se queda en disco sin enviarse: `resumeOnlyWhen` lo decide en
+`_layout.tsx`, y va después de registrar los defaults.
+
+### Los updates por aire
+
+`shared/lib/updates.ts` es el único que comprueba, descarga y recarga. `useUpdateCheck()` corre una vez
+en `_layout.tsx` y mira al volver a primer plano, con 30 minutos de mínimo; `UpdateStrip` ofrece el
+reinicio. `applyUpdate()` espera a las mutaciones en vuelo, porque solo se guardan las que están en
+pausa. **Un trabajo diferido que todavía no es una mutación** (un borrado con «Deshacer» abierto) se
+registra con `registerDeferredWork` en `_layout.tsx`, o el reinicio se lo lleva por delante.
+
 ### Sin cobertura no se falla: se encola
 
 `onlineManager` enganchado a NetInfo en `shared/lib/query-client.ts`. Con eso, una mutación con
@@ -830,10 +846,10 @@ el `SessionGate` y el `SnackbarHost`. Los ficheros de ruta son finos: reexportan
 que vive en `features/<feature>/presentation/` y poco más.
 
 ```tsx
-// src/app/join.tsx
-import { JoinCommunityScreen } from '@/features/community'
+// src/app/create.tsx
+import { CreateCommunityScreen } from '@/features/community'
 
-export default JoinCommunityScreen
+export default CreateCommunityScreen
 ```
 
 **Las rutas tipadas las genera el dev server, no `expo export`.** Con

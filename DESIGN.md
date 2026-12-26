@@ -185,6 +185,7 @@ Lo que se pinta sale de `src/shared/ui`. Una pantalla no dibuja su propio botón
 | `ScreenHeader`                                            | Cabecera de lo que se abre encima                                                                                                                                       | ya está |
 | `ActionBar`                                               | La acción principal abajo, a todo el ancho, separada por `border-line`. Sube con el teclado                                                                             | ya está |
 | `StatusStrip`                                             | La franja de conexión bajo la cabecera. Sustituye a `OfflineBanner` y `RealtimeStatus`                                                                                  | ya está |
+| `UpdateStrip`                                             | La franja «Actualización de la app lista», bajo la `StatusStrip`, con «Ahora no» y «Reiniciar»                                                                          | ya está |
 | `Icon`                                                    | Un icono de Material Symbols, por `expo-symbols`, a `iconSize`                                                                                                          | ya está |
 | `IconButton`                                              | Un `Icon` en un área de 48 × 48, `rounded-full`, con `accessibilityLabel` obligatorio. La variante `primary`, con relleno y `rounded-md`, es el `+` de añadir           | ya está |
 | `ListRow`                                                 | Fila de `rowMinHeight`, con hueco a la izquierda, dos líneas y hueco a la derecha                                                                                       | ya está |
@@ -198,7 +199,8 @@ Lo que se pinta sale de `src/shared/ui`. Una pantalla no dibuja su propio botón
 | `SelectField`                                             | Un campo de una línea con el valor elegido, que abre un `PickerDialog`                                                                                                  | ya está |
 | `ReadsGate`, `ReadsError`                                 | Una pantalla que lee varias consultas: carga, error con código, sin red sin caché o los datos. Con `useReads` y `useReadsConnection`                                    | ya está |
 | `Dialog`, `PickerDialog`                                  | Superposiciones de Paper, con el alto de la ventana menos las barras del sistema y 24 dp por lado como tope. `PickerDialog` lleva siempre «Cerrar», como botón de texto | ya está |
-| `Checkbox`, `QuantityStepper`, `SnackbarHost`, `BuildTag` | Sin cambios de papel                                                                                                                                                    | ya está |
+| `BuildTag`                                                | La versión y su origen, en `text-xs muted`. Una pulsación larga enseña debajo el canal y la runtime                                                                     | ya está |
+| `Checkbox`, `QuantityStepper`, `SnackbarHost`             | Sin cambios de papel                                                                                                                                                    | ya está |
 
 `ScreenHeader` y `ActionBar` los creó el incremento 6 del T-15 para la pantalla del PIN, antes del
 T-16.3. El campo del PIN no va aquí: vive en `features/community`.
@@ -309,6 +311,27 @@ Los diálogos al 200 % también los dibuja cada incremento. Están en los boceto
 Opciones de un miembro y el PIN temporal. Con la letra grande, los botones de un `Dialog` van uno encima del
 otro sin pedirlo: lo decide `Dialog`. `stacked` los apila a cualquier tamaño.
 
+## Actualización de la app
+
+La `UpdateStrip` sale en Lista, Gastos y la bienvenida cuando hay un update descargado. No sale en el
+modo supermercado, para no cortar una compra. Es una fila con el icono `refresh` y el texto, y debajo
+dos botones `sm`: «Ahora no», de texto, y «Reiniciar», secundario. La acción principal de la pantalla
+sigue siendo la suya. La app nunca se reinicia sola.
+Sin red la franja no sale: el update nuevo no lee la caché del anterior y la lista se quedaría en blanco.
+
+«Reiniciar» espera a lo que se esté enviando y a los borrados con «Deshacer» abierto, con el botón en
+carga. Si no termina en 10 s, la franja lo dice en una segunda línea y no reinicia. «Ahora no» esconde
+ese update hasta que se cierre la app.
+
+El texto nombra la app, porque al lado de «Los cambios de los demás no llegan solos» un «Actualización
+lista» a secas se lee como los datos de la lista (regla 6).
+
+## Volver a una lista perdida
+
+Si el móvil pierde su sesión con una lista abierta, la bienvenida enseña una tarjeta con el nombre de
+esa lista, «Volver a esa lista» y «Descartar». Volver abre Unirse con el código y el nombre puestos; el
+PIN se escribe siempre.
+
 ## Iconos
 
 Material Symbols, por `expo-symbols` con el nombre de Android (`md`), siempre a `iconSize` y del
@@ -338,7 +361,7 @@ fuente que ya está en el árbol, sin código nativo (ADR-0028). Los que usa la 
 | Borrar                                     | `delete`         |
 | Editar                                     | `edit`           |
 | Invitar a alguien                          | `person_add`     |
-| Rotar el código, reintentar                | `refresh`        |
+| Rotar el código, reintentar, update listo  | `refresh`        |
 | Todos los gastos                           | `history`        |
 | Administrador                              | `shield_person`  |
 | Restablecer un PIN                         | `lock_reset`     |
@@ -362,7 +385,7 @@ En la Lista:
 
 1. El título: «Casa, lista actual. Cambiar de lista».
 2. «Miembros y código de invitación» y «Compartir la lista en PDF».
-3. La `StatusStrip`, si está.
+3. La `StatusStrip`, si está, y la `UpdateStrip`, si hay un update listo.
 4. El campo, «Añadir a la lista», y su botón, «Añadir». No se llaman igual para que no se lean dos
    controles seguidos con el mismo nombre.
 5. Cada artículo en una sola parada: «Leche entera, cantidad 2, pendiente». Activarla marca o

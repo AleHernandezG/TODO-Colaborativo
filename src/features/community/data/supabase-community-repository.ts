@@ -138,10 +138,7 @@ export const supabaseCommunityRepository: CommunityRepository = {
 
     return (data ?? []).map((row) => {
       if (!row.communities) {
-        throw new ServerError(
-          'members.selectMine',
-          `la fila de ${row.username} llegó sin su comunidad`,
-        )
+        throw new ServerError('members.selectMine', 'una fila llegó sin su comunidad')
       }
       return {
         community: {

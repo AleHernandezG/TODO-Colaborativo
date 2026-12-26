@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
+import type { ComponentType } from 'react'
 
 import { ServerError } from '@/shared/lib/errors'
 import { OfflineError } from '@/shared/lib/network'
@@ -40,13 +41,13 @@ const casa = { community: { id: 'c1', name: 'Casa', joinCode: 'PAN-42XK' }, user
 
 let client: QueryClient
 
-const tree = (Screen: () => React.JSX.Element) => (
+const tree = (Screen: ComponentType) => (
   <QueryClientProvider client={client}>
     <Screen />
   </QueryClientProvider>
 )
 
-async function renderScreen(Screen: () => React.JSX.Element) {
+async function renderScreen(Screen: ComponentType) {
   await render(tree(Screen))
 }
 
@@ -75,6 +76,15 @@ afterEach(() => {
 })
 
 describe('JoinCommunityScreen', () => {
+  it('al volver a una lista perdida trae el código y el nombre, y pide el PIN', async () => {
+    await renderScreen(() => (
+      <JoinCommunityScreen prefill={{ joinCode: 'PAN-42XK', username: 'Ana' }} />
+    ))
+    expect(screen.getByTestId('join-community-code').props.value).toBe('PAN-42XK')
+    expect(screen.getByTestId('join-community-username').props.value).toBe('Ana')
+    expect(screen.getByTestId('join-community-pin').props.value).toBe('')
+  })
+
   it('manda el código arreglado y entra en la lista', async () => {
     mockJoin.mockResolvedValue({ status: 'ok', membership: casa })
     await renderScreen(JoinCommunityScreen)

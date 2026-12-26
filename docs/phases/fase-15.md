@@ -1603,3 +1603,117 @@ Lo descartado:
 A cambio, el CLI que trae `npx` puede cambiar de versión mayor sin avisar. En la v3 eso salió bien
 por casualidad: sin bandera, la orden fue a una base local inexistente y no aplicó nada. Cuando
 salga la v4, antes del primer `db push` se leen sus notas de versión.
+
+## 16. Updates por aire, cola offline y sesión perdida (2026-12-26)
+
+Prompt: [`T-15-5-updates-y-version.md`](../plan/prompts/lanzados/T-15-5-updates-y-version.md),
+incremento 5. No cabía en una sesión y Alejandro aprobó partirlo. Esta es la 5a: la cola, los updates,
+el pie y la sesión perdida. La 5b lleva la versión mínima (tabla `app_releases`, aviso y bloqueo) y el
+ADR-0032 de `runtimeVersion` por fingerprint.
+
+### Qué se hizo
+
+- **La cola offline ya no se pierde al cambiar de update.** Vive en `mutation-queue-v1`, aparte de
+  `query-cache`, sin `buster` ni caducidad, y rescata lo que quedara en la caché vieja
+  ([ADR-0033](../adr/ADR-0033-cola-offline-en-su-propia-clave.md)). El test falló antes del arreglo.
+- **La app se entera de los updates.** `src/shared/lib/updates.ts` comprueba al volver a primer plano,
+  con 30 minutos de mínimo; en frío ya lo hacía la parte nativa. Sin red no avisa ni gasta los 30
+  minutos.
+- **La franja «Actualización de la app lista»** en Lista, Gastos y la bienvenida, con «Reiniciar» y
+  «Ahora no».
+  «Reiniciar» espera hasta 10 s a las escrituras en vuelo y a los borrados con «Deshacer» abierto.
+- **El pie distingue cuatro orígenes**: desarrollo, bundle del APK, update y arranque de emergencia. La
+  pulsación larga enseña canal y runtime. El arranque de emergencia va también a observability.
+- **La sesión perdida se nota.** Si la sesión anónima cambia y la lista activa ya no está entre las de la
+  persona, sale un aviso a observability sin nombre, PIN ni código, y la bienvenida ofrece «Volver a esa
+  lista», que abre Unirse con el código y el nombre puestos.
+- **El error de `members.selectMine` ya no lleva el nombre de la persona.** Salía si una pertenencia
+  llegaba sin su lista, y con Sentry encendido se habría ido del móvil. Venía apuntado de la fase 16.
+
+### Decisiones sobre la marcha
+
+- **Lo que se guarda para volver son el nombre de la lista, el código y el nombre de la persona, 30
+  días.** El PIN no. Se borra al volver, al entrar en otra lista o al descartar. El código caduca a los 7
+  días, y la tarjeta ya dice que entonces hay que pedir otro.
+- **La tarjeta no sale si un admin quitó a la persona**, solo si cambió la sesión. Ofrecer «volver» a
+  quien han echado sería mentirle.
+- **Sin franja en el modo supermercado**, para no cortar una compra.
+- **`items` y `expenses` exponen si tienen borrados esperando el «Deshacer»**, y `_layout.tsx` los
+  registra en `updates.ts`. Así `shared/` no importa de ninguna feature.
+
+### Lo que encontraron las revisiones
+
+`architecture-guard` encontró un fallo grave, arreglado: una cola con otro formato se borraba en la primera
+escritura. Ahora lo que no se entiende se queda en disco (ADR-0033, punto 5), con tests para cada caso.
+Lo demás:
+
+- **Los cambios en cola se gastan si la sesión anónima cambió.** Es anterior a este incremento y está
+  apuntado en el ROADMAP, en «Lo que se arrastra».
+- **Volver a un bundle anterior deja la cola aparcada**, no perdida. Lo cuenta el ADR.
+- **La tarjeta de la lista perdida se borra al entrar en cualquier lista y al descartarla, sin
+  «Deshacer».** Es lo aprobado y se queda así.
+
+`revisor-interfaz` dio cinco hallazgos, arreglados: sin red ya no se ofrece «Reiniciar», que dejaba la
+lista en blanco; el texto nombra la app, para que no se lea como los datos de la lista; la tarjeta dice
+qué hacer a quien no tenía PIN; los botones de la franja se separan 8 dp o más; y el motivo de no
+reiniciar va en una segunda línea, sin tapar el título. Queda sin arreglar que un arranque en frío sin
+red con un update recién bajado también deja la lista en blanco: ya pasaba, y lo cuenta el ADR-0033.
+
+`silent-failure-hunter` y `pr-test-analyzer` no estaban disponibles. La sesión que escribió el código
+repasó a mano los `catch` de la cola y de los updates, así que esa revisión no es independiente.
+
+### Verificación
+
+Con el código final, el 2026-12-26: Jest con 118 suites y 827 tests, 92,03 % de líneas; typecheck
+limpio; lint con 0 errores y 7 avisos. `test:rls` 113/113 contra el real. `test:realtime` no se ha corrido: el incremento no toca canales.
+
+**En `agora-movil`, con el bundle puesto a mano antes de publicarlo** (APK 1.3.1; el pie enseña el id
+del update viejo, así que no prueba la versión):
+
+| Paso | Qué se vio |
+| --- | --- |
+| Añadir «ColaVieja5a» sin red con el update `01a2af14`, cerrar, poner el bundle nuevo y cambiar el `buster` guardado, como hace un update | La cola pasa a `mutation-queue-v1` con su artículo |
+| Abrir sin red | La lista sale en blanco, con «Sin conexión y todavía no hay ninguna lista guardada en este móvil». Es lo que cuenta el ADR-0033 |
+| Recuperar la red | «ColaVieja5a» está en la lista que manda el servidor, una sola vez, y la cola queda en `[]` |
+| Borrar solo la sesión anónima y abrir | La bienvenida enseña la tarjeta de «E2E T165». `inspect:screen` sin marcas. Al 200 % y en oscuro no se corta nada |
+| «Volver a esa lista» | Unirse con el código y el nombre puestos y el PIN vacío |
+| «Descartar» | La tarjeta se va y no queda nada guardado |
+
+La lista de prueba «E2E T165» se queda con el artículo «ColaVieja5a», y la prueba de la sesión dejó un
+usuario anónimo sin lista en la base real.
+
+**Con updates de verdad**, publicados por Alejandro el 2026-12-26 en `preview`, runtime 1.3.1:
+`01a2b212` y `01a2b219`, con el mismo código. APK 1.3.1 en `agora-movil`:
+
+| Paso | Qué se vio |
+| --- | --- |
+| Abrir dos veces tras el primer `eas update` | Se descarga en la primera y entra en la segunda. Pie `v1.3.1 · 01a2b212` |
+| Pulsación larga en el pie | «canal preview · runtime 1.3.1» |
+| Publicar el segundo con la app en segundo plano y volver | La franja sale sin cerrar la app (mismo proceso). Está en Lista y Gastos y no en el modo supermercado |
+| `inspect:screen` con la franja, en claro y en oscuro al 200 % | Ningún pulsable por debajo de 48 dp ni texto aplastado. Las separaciones de menos de 8 dp que marca son de las filas y de las pestañas |
+| Borrar un artículo y tocar «Reiniciar» con «Deshacer» abierto | «Reiniciando…», espera, y arranca en `01a2b219` sin el artículo |
+| «Ahora no» | La franja se va y no vuelve al salir y entrar |
+| Añadir «ColaNueva5a» sin red en `01a2b212`, cerrar y abrir sin red en `01a2b219` | Un cambio en la cola antes y después del update. Al volver la red, cola vacía y el artículo una sola vez en el servidor |
+| `camino-feliz` y `cola-offline` de Maestro sobre `01a2b219` | Los dos enteros, y la cola en `[]` al acabar |
+
+Para repetir la prueba sin publicar otro update se quitó del `updates.db` del emulador la fila de
+`01a2b219`: la app arranca en el anterior y vuelve a descargarlo.
+
+**Cada test clave se vio en rojo.** Se rompieron trece líneas a propósito y las trece las cazó su test:
+la foto de la lista fuera de la cola, los 30 minutos, la franja sin red, olvidar la lista perdida al
+entrar en otra, distinguir sesión perdida de expulsión, el nombre fuera del error, los 30 días, el
+arranque de emergencia, las lecturas de otro update, la espera del «Deshacer», el cambio de usuario, lo
+que esta versión no entiende y guardar la cola antes de reiniciar. Lo hizo la sesión que escribió el
+código, porque `pr-test-analyzer` no estaba.
+
+**No comprobado**: entrar con el PIN desde la tarjeta de la lista perdida, TalkBack en la franja y en la
+tarjeta, la franja en la bienvenida, un arranque de emergencia de verdad y un segundo móvil a la vez.
+
+Quedan en la base real dos listas más, «E2E Maestro» y «E2E Offline». Las enseña `npm run test-lists`.
+
+### Cómo probarlo a mano
+
+1. Con el pie en el último update, deja la app en segundo plano y publica otro.
+2. Pasados 30 minutos desde la última comprobación, vuelve a la app. Sale «Actualización de la app lista».
+3. Pon el modo avión: la franja se va. Añade un artículo, quita el modo avión y toca «Reiniciar».
+4. El pie enseña el id nuevo y el artículo está una sola vez.

@@ -137,7 +137,13 @@
     "removedAndMoved": "You are no longer in “{{name}}”. We moved you to “{{next}}”.",
     "backToYours": "Go back to one of your lists",
     "checkError": "Couldn't check whether you were already in a list.",
-    "mayBeMissing": "Couldn't refresh your lists. One may be missing."
+    "mayBeMissing": "Couldn't refresh your lists. One may be missing.",
+    "lost": {
+      "title": "This phone has lost access to “{{name}}”",
+      "body": "Join again as {{username}} with your PIN. If you didn’t have one or can’t remember it, ask an admin to give you one. If the code has expired, ask someone in the list for a new one.",
+      "recover": "Go back to that list",
+      "discard": "Dismiss"
+    }
   },
   "items": {
     "add": {
@@ -297,10 +303,28 @@
     "withCode": "{{message}} ({{code}})"
   },
   "build": {
+    "development": "v{{version}} · development",
     "embedded": "v{{version}} · base",
-    "withUpdate": "v{{version}} · {{updateId}}",
-    "accessibleEmbedded": "Version {{version}}, no updates",
-    "accessibleWithUpdate": "Version {{version}}, update {{updateId}}"
+    "update": "v{{version}} · {{updateId}}",
+    "emergency": "v{{version}} · base (recovered)",
+    "detail": "channel {{channel}} · runtime {{runtime}}",
+    "noChannel": "none",
+    "toggleDetail": "Show or hide the channel",
+    "accessible": {
+      "development": "Version {{version}}, development",
+      "embedded": "Version {{version}}, no updates",
+      "update": "Version {{version}}, update {{updateId}}",
+      "emergency": "Version {{version}}, recovered after a failed update"
+    }
+  },
+  "update": {
+    "ready": "App update ready",
+    "restart": "Restart",
+    "restarting": "Restarting…",
+    "restartHint": "Closes and reopens the app with the new version",
+    "later": "Not now",
+    "busy": "Some changes are still in progress. Try again in a moment.",
+    "failed": "Couldn't restart. Close the app and open it again."
   },
   "expenses": {
     "newExpense": "New expense",

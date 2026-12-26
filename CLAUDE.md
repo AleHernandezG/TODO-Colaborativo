@@ -30,8 +30,9 @@ El estado del proyecto, qué está hecho y qué va después, vive en el bloque �
 hook lo imprime al abrir la sesión y tras cada `/compact`. No se copia aquí, porque aquí caduca.
 
 La versión que corre en el móvil se ve al pie de la pantalla de lista: `v1.3.1 · base` si es el
-bundle del APK, `v1.3.1 · <id>` si es un update por aire. Compruébala ahí antes de dar por hecho que
-un cambio llegó al dispositivo.
+bundle del APK, `v1.3.1 · <id>` si es un update por aire, `· base (recuperada)` si un update falló y
+arrancó el del APK, y `· desarrollo` con Metro. La pulsación larga enseña canal y runtime. Compruébala
+ahí antes de dar por hecho que un cambio llegó al dispositivo.
 
 ---
 
@@ -438,7 +439,7 @@ mismo: si cambias una, cambias la otra.
 | Balance | `MemberBalance` | Calculado en `domain/`, nunca guardado |
 | Receta | `recipe` | Ingredientes que se vuelcan a la lista (ADR-0021). Escondida desde el T-16.3 (ADR-0028) |
 | Menú semanal | `meal-planner` / `MealPlanSlot` | Recetas por día y comida, consolidadas en la lista (ADR-0022). Escondido desde el T-16.3 (ADR-0028) |
-| Cola offline | `setMutationDefaults` + `mutationKey` | Cambios sin red que se envían al reconectar (ADR-0009) |
+| Cola offline | `setMutationDefaults` + `mutationKey` | Cambios sin red que se envían al reconectar (ADR-0009). En disco va en su propia clave (ADR-0033) |
 | Presencia | `PresenceRepository` | Quién mira la lista ahora |
 | Paquete | `T-NN` | Una fase del ROADMAP, con su número (ADR-0027) |
 | Incremento | — | Un trozo de paquete que se hace y se prueba en una sesión |

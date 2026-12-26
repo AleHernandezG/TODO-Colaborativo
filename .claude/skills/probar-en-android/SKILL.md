@@ -16,7 +16,8 @@ lo que Alejandro cuenta que ve.
    nativo: build nuevo con la skill `publicar-version`. Para desarrollo, `npx expo start` con el
    development build (`expo-dev-client` está instalado).
 2. **Qué versión tiene el emulador.** El pie de la pantalla de lista dice `v<version> · base` o
-   `v<version> · <id del update>`. Se comprueba antes del primer paso del guion; un fallo con la
+   `v<version> · <id del update>`; `base (recuperada)` es que un update no arrancó, y `desarrollo`, que
+   corre con Metro. Se comprueba antes del primer paso del guion; un fallo con la
    versión equivocada no es un fallo.
 3. **Dos emuladores**, `agora-movil` y `agora-tableta`, si el cambio toca Realtime, presencia, notificaciones o la cola offline. Un cambio
    de sincronización probado en un solo cliente no está probado.
@@ -51,7 +52,8 @@ La sesión recorre el guion ella sola antes de pasarle nada a Alejandro. El mont
    de un Android conectado, todas las órdenes llevan `-s emulator-5554`.
 2. `adb shell dumpsys package com.alejandrohernandez.listacompra | grep versionName` y una captura
    del pie de la lista. **Si la versión no es la del incremento, se para**: lo que se pruebe ahí no
-   vale. Un update solo llega a un APK de su misma `version`, y se aplica en la segunda apertura.
+   vale. Un update solo llega a un APK de su misma `version`, y se aplica en la segunda
+   apertura o con «Reiniciar» en la franja.
 3. Otra versión se pone con `adb install -r <apk>`. Nunca `adb uninstall` ni desinstalar a mano:
    borra los datos, y el hook lo deniega.
 4. El flujo de `.maestro/` del incremento, o uno nuevo con su etiqueta. En el emulador `clearState` no

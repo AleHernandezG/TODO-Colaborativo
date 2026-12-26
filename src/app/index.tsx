@@ -4,6 +4,7 @@ import { ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import {
+  LostCommunityCard,
   MyListsShortcut,
   useActiveCommunityHydrated,
   useActiveCommunityStore,
@@ -14,6 +15,7 @@ import { BuildTag } from '@/shared/ui/BuildTag'
 import { Button } from '@/shared/ui/Button'
 import { LoadingScreen } from '@/shared/ui/LoadingScreen'
 import { StatusStrip } from '@/shared/ui/StatusStrip'
+import { UpdateStrip } from '@/shared/ui/UpdateStrip'
 
 export default function Landing() {
   const { t } = useTranslation()
@@ -37,6 +39,7 @@ export default function Landing() {
         code={null}
         offlineLabel={t('landing.offlineStrip')}
       />
+      <UpdateStrip />
 
       <ScrollView className="flex-1" contentContainerStyle={{ flexGrow: 1 }}>
         <View className="flex-1 justify-center gap-4 p-4">
@@ -47,6 +50,7 @@ export default function Landing() {
             {t('landing.title')}
           </Text>
           <Text className="text-lg text-muted dark:text-muted-dark">{t('landing.subtitle')}</Text>
+          <LostCommunityCard />
           <MyListsShortcut />
         </View>
       </ScrollView>

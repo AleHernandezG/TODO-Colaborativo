@@ -30,7 +30,11 @@ import { ShowDigitsToggle } from '../components/ShowDigitsToggle'
 import { useJoinCommunity } from '../hooks/use-join-community'
 import { useScrollToField } from '../hooks/use-scroll-to-field'
 
-export function JoinCommunityScreen() {
+type JoinCommunityScreenProps = {
+  prefill?: { joinCode: string; username: string }
+}
+
+export function JoinCommunityScreen({ prefill }: JoinCommunityScreenProps) {
   const { t } = useTranslation()
   const router = useRouter()
   const goToTab = useGoToTab()
@@ -43,8 +47,8 @@ export function JoinCommunityScreen() {
   const pinRef = useRef<TextInput>(null)
   const outcomeUnknown = useRef(false)
 
-  const [joinCode, setJoinCode] = useState('')
-  const [username, setUsername] = useState('')
+  const [joinCode, setJoinCode] = useState(prefill?.joinCode ?? '')
+  const [username, setUsername] = useState(prefill?.username ?? '')
   const [pin, setPin] = useState('')
   const [showDigits, setShowDigits] = useState(false)
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<JoinField, string>>>({})

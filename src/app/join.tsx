@@ -1,3 +1,10 @@
-import { JoinCommunityScreen } from '@/features/community'
+import { useLocalSearchParams } from 'expo-router'
 
-export default JoinCommunityScreen
+import { JoinCommunityScreen, useLostCommunity } from '@/features/community'
+
+export default function Join() {
+  const { recover } = useLocalSearchParams<{ recover?: string }>()
+  const { lost } = useLostCommunity()
+
+  return <JoinCommunityScreen prefill={recover && lost ? lost : undefined} />
+}

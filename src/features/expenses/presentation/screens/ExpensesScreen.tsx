@@ -13,6 +13,7 @@ import { Button } from '@/shared/ui/Button'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { ReadsError, ReadsGate } from '@/shared/ui/ReadsGate'
 import { StatusStrip } from '@/shared/ui/StatusStrip'
+import { UpdateStrip } from '@/shared/ui/UpdateStrip'
 import { tabularNums } from '@/theme'
 
 import type { DebtTransfer } from '../../domain/expense'
@@ -53,6 +54,7 @@ function ExpensesSummary({ membership }: { membership: Membership }) {
     >
       <CommunityHeader active={membership} />
       <StatusStrip status={connection.status} code={connection.code} />
+      <UpdateStrip />
 
       <ScrollView
         contentContainerClassName="grow pb-6"

@@ -243,9 +243,9 @@ describe('listMine', () => {
   it('lanza si una fila llega sin su comunidad en vez de inventarse una lista', async () => {
     mockMyRows([{ username: 'Ana', communities: null }])
 
-    await expect(supabaseCommunityRepository.listMine()).rejects.toMatchObject({
-      operation: 'members.selectMine',
-    })
+    const failure = await supabaseCommunityRepository.listMine().catch((cause: unknown) => cause)
+    expect(failure).toMatchObject({ operation: 'members.selectMine' })
+    expect(`${String(failure)} ${JSON.stringify(failure)}`).not.toContain('Ana')
   })
 })
 

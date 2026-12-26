@@ -40,7 +40,7 @@ dejaba usar `launchApp` y el flujo fue en tramos. Salieron cinco hallazgos (`fas
 **La lista perdida del POCO no la borró la 1.3.1**, que lee lo mismo que guardaba la 1.2.0. El
 móvil ya había perdido su sesión anónima antes del update, y la 1.3.1 lo mandó a la bienvenida al
 reconciliar (ADR-0025). Por qué se cayó esa sesión no está probado. El aviso en Sentry y el «volver a
-esa lista» van al incremento 5 (`fase-15.md`, apartado 14).
+esa lista» los hizo el incremento 5a (`fase-15.md`, apartado 16).
 
 **Lo que queda de Realtime para el incremento 7**: `useRecipes` y `useMealPlanWeek` abren su canal
 dentro de la lectura, como hacía `useCommunityMembers`, y Recetas → Menú puede repetir el fallo de
@@ -110,14 +110,21 @@ Orden de las próximas sesiones (P-04, respuesta A con A1), una por prompt. Los 
    suites y 775 tests, 92 % de líneas, `test:hooks` 217/217, `test:rls` 113/113, `test:realtime` 18/18,
    lint con 0 errores y 7 avisos, y la lista de excepciones de diseño en 7 entradas, solo de recetas y
    menú. Sin build. Lo que no se vio está en `fase-16.md`, apartado 3.
-10. Incrementos 5, 7, 8, 12, 9, 10 y 11 del T-15, en el orden de `ORDEN.md` (el 12 sale de
+10. Incremento 5a del T-15, los updates por aire, la cola offline y la sesión perdida:
+   [`T-15-5-updates-y-version.md`](prompts/lanzados/T-15-5-updates-y-version.md). Hecho, publicado y visto
+   en el emulador el 2026-12-26 (pie `v1.3.1 · 01a2b219`). El incremento 5 se partió: la versión mínima
+   va en la 5b. Sin build. Jest con 118 suites y 827 tests, 92 % de líneas, `test:rls` 113/113.
+   [ADR-0033](../adr/ADR-0033-cola-offline-en-su-propia-clave.md) propuesto. Diario en
+   [`fase-15.md`](../phases/fase-15.md), apartado 16.
+11. Incrementos 5b, 7, 8, 12, 9, 10 y 11 del T-15, en el orden de `ORDEN.md` (el 12 sale de
    [P-06](PREGUNTAS.md#p-06--restablecer-otra-vez-un-pin-temporal-que-se-perdió)), sin lo que
    absorbieron el arreglo de Gastos y el T-16 (ficha del T-16, «Absorbe»).
 - El guion de la fase 15 en el emulador (`fase-15.md`, apartado 4). El selector ya se vio en el POCO
   y el cambio de lista en el emulador, con el T-16.3; falta el resto del guion.
 
-**Siguiente: incremento 5 del T-15, los updates por aire y el aviso de versión**, con su prompt en
-[`prompts/pendientes/T-15-5-updates-y-version.md`](prompts/pendientes/T-15-5-updates-y-version.md).
+**Siguiente: incremento 5b del T-15, la versión mínima y el `runtimeVersion` por fingerprint**, con su
+prompt en [`prompts/pendientes/T-15-5b-version-minima.md`](prompts/pendientes/T-15-5b-version-minima.md).
+Lleva migración.
 Las pruebas se hacen en el emulador `agora-movil`, no en el POCO, desde el 2026-12-24.
 ADR-0028, ADR-0029 y ADR-0030 aceptados el 2026-11-17, y ADR-0031 el 2026-12-25. El incremento 6 del T-15 queda cerrado: el tramo c5
 y el cambio de PIN desde la tarjeta pasaron en el POCO con la B aplicada (`fase-15.md`, «c5 con la
@@ -139,7 +146,7 @@ de aquí y se apunta en el diario de la fase que lo cerró.
   fallos. Cómo se añade: `docs/guias/despliegue.md`, apartado 2.
 - **Los APK de EAS caducan.** El 1.3.0 y el 1.3.1 (`5f8bd1c3`) daban `NoSuchKey` el 2026-11-02.
   Cada APK se descarga al terminar su build y se guarda en `~/tools/apk/`; para repartirlo, un sitio
-  estable (lo decide el incremento 5).
+  estable (lo decide el incremento 5b).
 - **Cuándo se puede cerrar el aviso del PIN lo decide el hook** (`use-pin-reminder.ts`, que mira
   «cerrado» y que estén cargados el estado y los miembros), no `pinReminderFor`, y no tiene test. Si
   se invierte, la única admin podría cerrar «Ponte un PIN». Va al incremento 7, que ya toca esos
@@ -166,9 +173,11 @@ de aquí y se apunta en el diario de la fase que lo cerró.
   que tocan estados de error: no estaba disponible en esas sesiones. En el T-16.7 tampoco lo estaba
   `pr-test-analyzer`. En el T-16.6 hizo esa revisión un
   agente `general-purpose`.
-- **`members.selectMine` mete el nombre de la persona en el detalle del error** si una pertenencia llega
-  sin su lista (`supabase-community-repository.ts`). Con Sentry encendido saldría del móvil. Es una línea
-  de `data/`, que ni el T-16.6 ni el T-16.7 tocaban (fase 16, apartado 6).
+- **Si se pierde la sesión anónima, los cambios en cola se gastan con la nueva.** `_layout.tsx` reanuda la
+  cola al restaurar la caché, sin mirar si la sesión es la misma. Un alta la rechaza la RLS; un cambio o
+  un borrado afecta a cero filas, no da error y sale de la cola. Leído en el código, no probado contra la
+  base. Se arregla reanudando solo con la sesión de siempre y otra vez al volver a la lista. Va con el
+  incremento 8, que toca las mutaciones (fase 15, apartado 16).
 - **TypeScript 6** sigue excluido de `expo doctor` a propósito (fase 15, apartado 6).
 - **La atribución de Open Food Facts** es obligatoria si el catálogo llega a traer datos suyos
   (`docs/guias/fuentes-de-datos-del-catalogo.md`).

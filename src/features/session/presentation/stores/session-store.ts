@@ -12,9 +12,11 @@ type SessionState = {
   status: SessionStatus
   session: Session | null
   error: SessionErrorReason | null
+  sessionLost: boolean
   start: () => void
   succeed: (session: Session) => void
   fail: (error: SessionErrorReason) => void
+  acknowledgeLoss: () => void
 }
 
 export const useSessionStore = create<SessionState>()(
@@ -23,14 +25,24 @@ export const useSessionStore = create<SessionState>()(
       status: 'idle',
       session: null,
       error: null,
+      sessionLost: false,
       start: () => set({ status: 'loading', error: null }),
-      succeed: (session) => set({ status: 'ready', session, error: null }),
+      succeed: (session) =>
+        set((state) => ({
+          status: 'ready',
+          session,
+          error: null,
+          sessionLost:
+            state.sessionLost ||
+            (state.session !== null && state.session.userId !== session.userId),
+        })),
       fail: (error) => set({ status: 'error', error }),
+      acknowledgeLoss: () => set({ sessionLost: false }),
     }),
     {
       name: 'session',
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: (state) => ({ session: state.session }),
+      partialize: (state) => ({ session: state.session, sessionLost: state.sessionLost }),
     },
   ),
 )

@@ -173,6 +173,18 @@ el update a mitad del flujo:
 El servidor y las copias son de usar y tirar: no están en el repo. `npm run test:e2e` corre los YAML tal
 cual, así que prueba el bundle del APK.
 
+### Volver a ofrecer un update ya descargado
+
+Para ver otra vez la franja sin publicar nada, se quita la fila del update en el emulador, con `adb root`
+y la app cerrada. `<id>` son los ocho caracteres del pie:
+
+```bash
+$A shell "sqlite3 /data/data/com.alejandrohernandez.listacompra/databases/updates.db \"delete from updates where lower(hex(id)) like '<id>%'\""
+```
+
+La app arranca en el update anterior y vuelve a descargar el quitado. Con la red cortada al abrir se ve
+primero el anterior.
+
 ### Simular el toque de una notificación
 
 ```bash
@@ -449,10 +461,15 @@ adb shell dumpsys package com.alejandrohernandez.listacompra | grep -E "versionN
 adb exec-out screencap -p > captura.png      # el pie de la lista: v<version> · base o · <id>
 ```
 
+El pie también puede decir `· base (recuperada)`, si un update no arrancó y se volvió al bundle del APK, o
+`· desarrollo`, con Metro. Ninguno de los dos vale para probar un update.
+
 Un update por aire solo llega a un APK con la misma `version` (`runtimeVersion` con la política
 `appVersion`). El 2026-11-02 el POCO tenía la **1.2.0 `base`**, instalada el 4 de agosto, y por eso
 nunca recibió nada de la 1.3.x: no era que tardara, era que no le tocaba. Dentro de la misma versión,
-`expo-updates` descarga al abrir y aplica en la apertura siguiente. Para forzarlo, dos veces y con
+`expo-updates` descarga al abrir y aplica en la apertura siguiente, o al tocar «Reiniciar» en la franja
+«Actualización de la app lista». La franja puede salir en mitad de una prueba: se aplica el update antes
+de empezar el guion. Para forzarlo, dos veces y con
 unos segundos entre medias:
 
 ```bash

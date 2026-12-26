@@ -137,7 +137,13 @@
     "removedAndMoved": "Ya no estás en «{{name}}». Te hemos llevado a «{{next}}».",
     "backToYours": "Vuelve a una de tus listas",
     "checkError": "No se pudo mirar si ya estabas en alguna lista.",
-    "mayBeMissing": "No se pudieron actualizar tus listas. Puede que falte alguna."
+    "mayBeMissing": "No se pudieron actualizar tus listas. Puede que falte alguna.",
+    "lost": {
+      "title": "Este móvil ha perdido el acceso a «{{name}}»",
+      "body": "Vuelve a entrar como {{username}} con tu PIN. Si no tenías o no te acuerdas, pide a una persona admin que te dé uno. Si el código ha caducado, pide uno nuevo a alguien de la lista.",
+      "recover": "Volver a esa lista",
+      "discard": "Descartar"
+    }
   },
   "items": {
     "add": {
@@ -297,10 +303,28 @@
     "withCode": "{{message}} ({{code}})"
   },
   "build": {
+    "development": "v{{version}} · desarrollo",
     "embedded": "v{{version}} · base",
-    "withUpdate": "v{{version}} · {{updateId}}",
-    "accessibleEmbedded": "Versión {{version}}, sin actualizaciones",
-    "accessibleWithUpdate": "Versión {{version}}, actualización {{updateId}}"
+    "update": "v{{version}} · {{updateId}}",
+    "emergency": "v{{version}} · base (recuperada)",
+    "detail": "canal {{channel}} · runtime {{runtime}}",
+    "noChannel": "ninguno",
+    "toggleDetail": "Ver u ocultar el canal",
+    "accessible": {
+      "development": "Versión {{version}}, de desarrollo",
+      "embedded": "Versión {{version}}, sin actualizaciones",
+      "update": "Versión {{version}}, actualización {{updateId}}",
+      "emergency": "Versión {{version}}, recuperada tras un fallo de la actualización"
+    }
+  },
+  "update": {
+    "ready": "Actualización de la app lista",
+    "restart": "Reiniciar",
+    "restarting": "Reiniciando…",
+    "restartHint": "Cierra y vuelve a abrir la app con la versión nueva",
+    "later": "Ahora no",
+    "busy": "Todavía hay cambios en curso. Prueba otra vez en un momento.",
+    "failed": "No se ha podido reiniciar. Cierra la app y vuelve a abrirla."
   },
   "expenses": {
     "newExpense": "Nuevo gasto",

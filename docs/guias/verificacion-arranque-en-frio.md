@@ -22,7 +22,7 @@ El pipeline de arranque sigue la siguiente secuencia técnica:
 | **1. Init Nativo + VM** | Arranque del proceso Android Zygote, creación de `MainActivity` e inicialización del motor JavaScript Hermes. | 400 – 600 ms |
 | **2. Carga Bytecode Hermes** | Lectura y carga en memoria del bundle compilado `entry-*.hbc` (5.65 MB, 1832 módulos JS empaquetados). Hermes ejecuta bytecode precompilado sin fase JIT. | 600 – 900 ms |
 | **3. Setup Síncrono** | Registro síncrono de defaults de TanStack Query (`registerExpenseMutationDefaults`, `registerItemMutationDefaults`) y proveedores React. | < 10 ms |
-| **4. Hidratación Almacenamiento** | Lecturas paralelas desde `AsyncStorage` (clave de Zustand `session` y clave de TanStack `query-cache`). | 100 – 250 ms |
+| **4. Hidratación Almacenamiento** | Lecturas paralelas desde `AsyncStorage` (clave de Zustand `session`, y `query-cache` y `mutation-queue-v1` de TanStack). | 100 – 250 ms |
 | **5. Bootstrap de Sesión** | `useSessionBootstrap()` resuelve sesión: <br>• **Offline con sesión:** inmediato desde Zustand (< 20 ms). <br>• **Online con sesión existente:** `supabase.auth.getSession()` (~150 – 350 ms). <br>• **Primer arranque anónimo:** `supabase.auth.signInAnonymously()` (~300 – 450 ms). | 20 – 350 ms |
 | **6. Primer Render Interactivo** | Montaje de `_layout.tsx`, evaluación de `SessionGate` y render de la pantalla de bienvenida o `ItemsScreen`. | ~100 ms |
 | **TOTAL ESTIMADO** | **Desde el toque del icono hasta la interactividad total** | **~1.6 s – 2.4 s** |

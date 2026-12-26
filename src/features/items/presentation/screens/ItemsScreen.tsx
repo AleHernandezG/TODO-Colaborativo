@@ -23,6 +23,7 @@ import { EmptyState } from '@/shared/ui/EmptyState'
 import { Icon } from '@/shared/ui/Icon'
 import { IconButton } from '@/shared/ui/IconButton'
 import { StatusStrip } from '@/shared/ui/StatusStrip'
+import { UpdateStrip } from '@/shared/ui/UpdateStrip'
 import { minTouchTarget } from '@/theme'
 
 import type { Item } from '../../domain/item'
@@ -180,6 +181,7 @@ function ItemsView({ membership }: { membership: Membership }) {
         }
       />
       <StatusStrip status={connection.status} code={connection.code} />
+      <UpdateStrip />
       <AddItemBar onAdd={(input) => addItem.mutate(input)} />
 
       <SectionList

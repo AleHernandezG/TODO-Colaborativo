@@ -10,7 +10,8 @@ Si esto y el bloque «Estado» del [ROADMAP](../../ROADMAP.md) no coinciden, man
 
 | Orden | Prompt | Qué hace | Antes tiene que estar |
 | --- | --- | --- | --- |
-| 1, el siguiente | [`T-15-5-updates-y-version.md`](T-15-5-updates-y-version.md) | Updates por aire, aviso de versión nueva y volver a una lista tras perder la sesión | Nada: el T-16 está cerrado y publicado. Es el incremento 5 del T-15 |
+| 1, el siguiente | [`T-15-5b-version-minima.md`](T-15-5b-version-minima.md) | Versión mínima, aviso y bloqueo de un APK viejo, y el ADR de fingerprint | Nada: la 5a está publicada y vista en el emulador. Lleva migración |
+| 2 | [`T-15-7-realtime.md`](T-15-7-realtime.md) | Un registro de canales de Realtime, y el aviso del PIN probado en `domain/` | Mejor con la 5b cerrada, aunque no depende de ella |
 
 ## Después, pero todavía sin prompt que se pueda pegar
 
@@ -21,12 +22,11 @@ del incremento N del T-15», que lo reescribe aquí con la skill `prompt-de-paqu
 
 | Orden | Incremento del T-15 | Qué hace | Qué ha cambiado desde que se escribió |
 | --- | --- | --- | --- |
-| 2 | 7 | Realtime duplicado | Los puntos 1 a 3 están hechos y los 4, 5 y 6 los hizo el T-16.3. Queda el registro de canales y el resto del 7 |
 | 3 | 8 | Mutaciones y textos de las fases 7 a 12 | El bloque 3 de las pantallas que se ven y los mensajes de miembros los hizo el T-16. Suma tres de miembros: invitado repetido (23505), rotar el código sin respuesta y el error del código sin «Reintentar» (`fase-16.md`, apartado 6). El área táctil son 48 dp, no 44 (P-02) |
 | 4 | 12, nuevo | Volver a restablecer un PIN temporal perdido | No está en la auditoría: sale de P-06, opción B. Una RPC de solo lectura para el admin que diga qué filas tienen PIN, sin devolver el hash, con su `test:rls`. Con ese dato, Miembros deja de decir «Sin la app» de quien la tiene. Lleva migración: primero el diseño |
 | 5 | 9 | Cobertura por carpeta | Los porcentajes son de octubre: se miden otra vez |
 | 6 | 10 | Documentación y guion en el Android de las fases 7 a 15 | `CLAUDE.md` ya no lleva estado, y Recetas y Menú ya no tienen pantalla |
-| 7 | 11 | Guía de prueba interna en Google Play | Pide cerrados los incrementos 5 y 6. El 6 ya lo está |
+| 7 | 11 | Guía de prueba interna en Google Play | Pide cerrados los incrementos 5a, 5b y 6. Solo falta el 5b |
 
 Las pruebas se hacen en el emulador `agora-movil` desde el 2026-12-24, no en el POCO: montaje y límites
 en `docs/guias/e2e-con-maestro.md`. Donde un prompt viejo diga POCO, se lee emulador.

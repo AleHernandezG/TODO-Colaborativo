@@ -26,7 +26,7 @@ aquí antes de usarlo en el código.
 | Balance | `MemberBalance` | Lo que cada miembro ha pagado menos lo que le toca, calculado en `domain/`, nunca guardado |
 | Receta | `recipe` | Ingredientes reutilizables que se pueden volcar a la lista (ADR-0021). Escondida desde el T-16.3 (ADR-0028) |
 | Menú semanal | `meal-planner` / `MealPlanSlot` | Recetas puestas en días y comidas de una semana, que se consolidan en la lista (ADR-0022). Escondido desde el T-16.3 (ADR-0028) |
-| Cola offline | `setMutationDefaults` + `mutationKey` | Cambios hechos sin red que se envían al reconectar (ADR-0009) |
+| Cola offline | `setMutationDefaults` + `mutationKey` | Cambios hechos sin red que se envían al reconectar (ADR-0009). En disco va en su propia clave (ADR-0033) |
 | Presencia | `PresenceRepository` | Quién mira la lista ahora, por Realtime |
 | Paquete | `T-NN` | Una fase del ROADMAP, con el mismo número (ADR-0027) |
 | Incremento | — | Un trozo de un paquete que se hace y se prueba en una sola sesión |

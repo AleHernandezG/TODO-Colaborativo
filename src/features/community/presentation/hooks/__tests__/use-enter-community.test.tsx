@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react-native'
 
 import type { Membership } from '../../../domain/community'
 import { useActiveCommunityStore } from '../../stores/active-community-store'
+import { useLostCommunityStore } from '../../stores/lost-community-store'
 import { createQueryClient, membership, wrapperFor } from '../__fixtures__/query-wrapper'
 import { useEnterCommunity } from '../use-enter-community'
 import { myCommunitiesKey } from '../use-my-communities'
@@ -30,6 +31,21 @@ describe('useEnterCommunity', () => {
     expect(useActiveCommunityStore.getState().membership).toEqual(piso)
     expect(client.getQueryData(myCommunitiesKey)).toEqual([casa, piso])
     expect(client.getQueryState(myCommunitiesKey)?.isInvalidated).toBe(true)
+  })
+
+  it('entrar en una lista borra la que se ofrecía recuperar', async () => {
+    useLostCommunityStore
+      .getState()
+      .remember({ communityName: 'Casa', joinCode: 'CODE-c1', username: 'Ana', lostAt: 1 })
+    const { result } = await renderHook(() => useEnterCommunity(), {
+      wrapper: wrapperFor(createQueryClient()),
+    })
+
+    await act(async () => {
+      await result.current(piso)
+    })
+
+    expect(useLostCommunityStore.getState().lost).toBeNull()
   })
 
   it('funciona cuando todavía no se había cargado ninguna lista', async () => {
