@@ -143,4 +143,4 @@ exactas.
 ## Lo que este prompt da por sentado
 
 - Que la 5a está commiteada, publicada y vista en el emulador. Si no, se cierra antes.
-- Que el ADR-0033 está aceptado o, al menos, que nadie ha pedido cambiarlo.
+- Que el ADR-0033 está aceptado desde el 2026-12-26.

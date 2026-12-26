@@ -129,7 +129,7 @@ Ninguna decisión vive solo en la cabeza de alguien. Estas son las que más cond
 | [0021](docs/adr/ADR-0021-modulo-de-recetas-y-volcado-a-lista.md)   | Módulo de recetas y volcado a lista de compra       | Planificación culinaria, catálogo y volcado en bloque con alerta push    |
 | [0022](docs/adr/ADR-0022-planificador-semanal-de-menus-y-consolidacion.md) | Planificador semanal de menús y consolidación | Menú semanal, suma de ingredientes acumulados y volcado por lotes       |
 
-Los 31 ADR, con su estado, en [`docs/README.md`](docs/README.md). Un ADR no se edita para cambiar de
+Los 32 ADR, con su estado, en [`docs/README.md`](docs/README.md). Un ADR no se edita para cambiar de
 opinión: se escribe uno nuevo que supersede al viejo.
 
 ## Accesibilidad

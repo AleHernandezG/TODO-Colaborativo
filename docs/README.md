@@ -62,7 +62,7 @@ aquí los ADR siguen en `adr/` y el diario de cada paquete es `phases/fase-N.md`
 | [0029](./adr/ADR-0029-pin-temporal-expuesto-y-migracion-b-acotada.md) | El PIN temporal sale expuesto y la migración B no deja filas libres | Aceptado; migración aplicada el 2026-11-17 |
 | [0030](./adr/ADR-0030-alta-de-articulos-sin-sugerencias-del-catalogo.md) | El alta de artículos no sugiere productos del catálogo | Aceptado |
 | [0031](./adr/ADR-0031-alta-solo-con-nombre-y-pasillos-sin-emojis.md) | El alta pide solo el nombre, y los pasillos van sin emojis | Aceptado; sustituye el punto 1 de 0023 y los emojis de 0024 |
-| [0033](./adr/ADR-0033-cola-offline-en-su-propia-clave.md) | La cola offline se guarda en su propia clave | Propuesto; matiza dónde se guarda la cola de 0009. El 0032 está reservado para `runtimeVersion` por fingerprint |
+| [0033](./adr/ADR-0033-cola-offline-en-su-propia-clave.md) | La cola offline se guarda en su propia clave | Aceptado; matiza de 0009 dónde se guarda la cola y qué hace el `buster` con ella. El 0032 está reservado para `runtimeVersion` por fingerprint |
 
 Formato [Nygard](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions):
 Contexto, Decisión, Alternativas consideradas, Consecuencias. Numeración correlativa y sin

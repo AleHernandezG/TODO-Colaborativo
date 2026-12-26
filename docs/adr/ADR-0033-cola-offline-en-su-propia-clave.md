@@ -1,6 +1,6 @@
 # ADR-0033: La cola offline se guarda en su propia clave
 
-- Estado: Propuesto
+- Estado: Aceptado (2026-12-26)
 - Fecha: 2026-12-26
 - Relacionado: [ADR-0008](ADR-0008-persistencia-local-de-la-cache.md),
   [ADR-0009](ADR-0009-cola-de-mutaciones-offline.md),

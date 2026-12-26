@@ -114,7 +114,7 @@ Orden de las próximas sesiones (P-04, respuesta A con A1), una por prompt. Los 
    [`T-15-5-updates-y-version.md`](prompts/lanzados/T-15-5-updates-y-version.md). Hecho, publicado y visto
    en el emulador el 2026-12-26 (pie `v1.3.1 · 01a2b219`). El incremento 5 se partió: la versión mínima
    va en la 5b. Sin build. Jest con 118 suites y 827 tests, 92 % de líneas, `test:rls` 113/113.
-   [ADR-0033](../adr/ADR-0033-cola-offline-en-su-propia-clave.md) propuesto. Diario en
+   [ADR-0033](../adr/ADR-0033-cola-offline-en-su-propia-clave.md) aceptado el mismo día. Diario en
    [`fase-15.md`](../phases/fase-15.md), apartado 16.
 11. Incrementos 5b, 7, 8, 12, 9, 10 y 11 del T-15, en el orden de `ORDEN.md` (el 12 sale de
    [P-06](PREGUNTAS.md#p-06--restablecer-otra-vez-un-pin-temporal-que-se-perdió)), sin lo que
@@ -126,7 +126,7 @@ Orden de las próximas sesiones (P-04, respuesta A con A1), una por prompt. Los 
 prompt en [`prompts/pendientes/T-15-5b-version-minima.md`](prompts/pendientes/T-15-5b-version-minima.md).
 Lleva migración.
 Las pruebas se hacen en el emulador `agora-movil`, no en el POCO, desde el 2026-12-24.
-ADR-0028, ADR-0029 y ADR-0030 aceptados el 2026-11-17, y ADR-0031 el 2026-12-25. El incremento 6 del T-15 queda cerrado: el tramo c5
+ADR-0028, ADR-0029 y ADR-0030 aceptados el 2026-11-17, ADR-0031 el 2026-12-25 y ADR-0033 el 2026-12-26. El incremento 6 del T-15 queda cerrado: el tramo c5
 y el cambio de PIN desde la tarjeta pasaron en el POCO con la B aplicada (`fase-15.md`, «c5 con la
 B aplicada»), salvo cerrar la app y volver a abrirla, que no se comprobó. `ScreenHeader` y
 `ActionBar` ya están en `src/shared/ui` desde el incremento 6.
